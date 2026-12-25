@@ -23,6 +23,8 @@ const { title, description } = Astro.props;
     <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
     <meta name="generator" content={Astro.generator} />
     <title>{title} | Dan Glorioso</title>
+    <meta property="og:title" content={`${title} | Dan Glorioso`} />
+    <meta property="og:description" content={description} />
   </head>
 
   <body class="min-h-screen flex flex-col showcase-body">
@@ -35,66 +37,6 @@ const { title, description } = Astro.props;
 
       <Footer />
     </div>
-
-    <button
-      id="back-to-top"
-      class="fixed bottom-6 right-6 p-3 z-[100] bg-slate-850/90 hover:bg-slate-800/90 backdrop-blur-sm border border-slate-700/50 rounded-full shadow-lg transition-all duration-300 opacity-0 translate-y-2 pointer-events-none group"
-      aria-label="Back to top"
-    >
-      <svg
-        class="w-5 h-5 mx-auto text-gray-300 group-hover:text-white transition-colors duration-200"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
-      </svg>
-    </button>
-
-    <script is:inline>
-      function initBackToTop() {
-        const backToTopBtn = document.getElementById("back-to-top");
-        if (!backToTopBtn) return;
-
-        function toggleButtonVisibility() {
-          const scrollTop =
-            window.pageYOffset || document.documentElement.scrollTop;
-          if (scrollTop > 300) {
-            backToTopBtn.classList.remove(
-              "opacity-0",
-              "translate-y-2",
-              "pointer-events-none"
-            );
-            backToTopBtn.classList.add("opacity-100", "translate-y-0");
-          } else {
-            backToTopBtn.classList.add(
-              "opacity-0",
-              "translate-y-2",
-              "pointer-events-none"
-            );
-            backToTopBtn.classList.remove("opacity-100", "translate-y-0");
-          }
-        }
-
-        function scrollToTop() {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-
-        window.addEventListener("scroll", toggleButtonVisibility);
-        backToTopBtn.addEventListener("click", scrollToTop);
-        toggleButtonVisibility();
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initBackToTop);
-      } else {
-        initBackToTop();
-      }
-    </script>
   </body>
 </html>
 

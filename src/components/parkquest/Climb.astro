@@ -1,0 +1,243 @@
+---
+// ParkQuest's git history as a hike's elevation profile: the running total of
+// commits, one point per day. Drag, hover, or use the arrow keys to walk it.
+import { climb, dayIndex, months, waypoints, DAYS_WITH_COMMITS, TOTAL_COMMITS } from "../../data/parkquest";
+
+const last = climb.length - 1;
+const x = (i: number) => (i / last) * 1000;
+const y = (n: number) => 100 - (n / TOTAL_COMMITS) * 100;
+const line = climb.map((d, i) => `${x(i).toFixed(1)},${y(d.total).toFixed(2)}`).join(" L");
+const marks = waypoints.map((w) => {
+  const i = dayIndex(w.date);
+  return {
+    ...w,
+    left: x(i) / 10,
+    bottom: (climb[i].total / TOTAL_COMMITS) * 100,
+    day: new Date(`${w.date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+  };
+});
+const total = TOTAL_COMMITS.toLocaleString("en-US");
+---
+
+<section class="climb" aria-labelledby="climb-title">
+  <div class="intro">
+    <h2 id="climb-title">One year, {total} commits</h2>
+    <p>
+      Hikers read a trail by its elevation profile, so here’s the project’s. It climbs with every commit, across{" "}
+      {DAYS_WITH_COMMITS} days of work. The cliff near the end is December, when I redesigned the whole app.
+    </p>
+  </div>
+
+  <div class="plot" id="climb" data-days={JSON.stringify(climb.map((d) => d.total))} data-start={climb[0].date}>
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d={`M0,100 L${line} L1000,100 Z`} fill="#F2EBDB"></path>
+    </svg>
+    <ol>
+      {
+        marks.map((m, i) => (
+          <li style={`left:${m.left}%; bottom:${m.bottom}%; --lift:${[56, 116, 96, 150][i]}px`}>
+            <strong>{m.title}</strong>
+            <span>{m.day}</span>
+            <span class="more">{m.text}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="hiker" id="hiker" aria-hidden="true"><i></i></div>
+    <input
+      id="climb-range"
+      type="range"
+      min="0"
+      max={last}
+      value={last}
+      aria-label="Day of the project"
+      aria-valuetext={`December 24, 2026: ${total} commits`}
+    />
+  </div>
+  <div class="ground">
+    <ul>
+      {marks.map((m) => <li><strong>{m.title}</strong> {m.day}</li>)}
+    </ul>
+    <p id="climb-out">December 24, 2026: {total} commits</p>
+    <details>
+      <summary>Commits by month</summary>
+      <table>
+        <tbody>
+          {
+            months.map((m) => (
+              <tr>
+                <th scope="row">{m.label}</th>
+                <td>{m.n}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </details>
+  </div>
+</section>
+
+<script>
+  const plot = document.getElementById("climb")!;
+  const range = document.getElementById("climb-range") as HTMLInputElement;
+  const hiker = document.getElementById("hiker")!;
+  const out = document.getElementById("climb-out")!;
+  const totals: number[] = JSON.parse(plot.dataset.days!);
+  const start = Date.parse(`${plot.dataset.start}T00:00:00Z`);
+
+  function walk(i: number) {
+    const date = new Date(start + i * 86_400_000).toLocaleDateString("en-US", {
+      month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
+    });
+    const label = `${date}: ${totals[i].toLocaleString("en-US")} commits`;
+    hiker.style.left = `${(i / (totals.length - 1)) * 100}%`;
+    hiker.style.bottom = `${(totals[i] / totals[totals.length - 1]) * 100}%`;
+    out.textContent = label;
+    range.setAttribute("aria-valuetext", label);
+  }
+  range.addEventListener("input", () => walk(Number(range.value)));
+  plot.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const box = plot.getBoundingClientRect();
+    const t = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
+    range.value = String(Math.round(t * (totals.length - 1)));
+    walk(Number(range.value));
+  });
+  walk(totals.length - 1);
+</script>
+
+<style>
+  .climb {
+    background: #2d5f80;
+    color: #fffbf1;
+    padding-top: clamp(4.5rem, 9vw, 8rem);
+  }
+  .intro {
+    width: var(--wrap);
+    margin: 0 auto;
+  }
+  .intro p {
+    max-width: 34rem;
+    margin-top: 1.25rem;
+  }
+  .plot {
+    position: relative;
+    height: clamp(300px, 40vw, 560px);
+    margin-top: 2rem;
+    margin-right: clamp(1.5rem, 8vw, 9rem);
+    margin-left: calc((100vw - var(--wrap)) / 2);
+    cursor: crosshair;
+  }
+  /* The summit carries on to the edge of the page. */
+  .plot::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 100%;
+    width: 9rem;
+    background: #f2ebdb;
+    clip-path: polygon(0 0, 100% 34%, 100% 100%, 0 100%);
+    margin-left: -1px;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  ol li {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 0 0.6rem;
+    margin-bottom: 4px;
+    border-left: 2px solid #fffbf1;
+    height: calc(var(--lift) + 3.4rem);
+    font-size: 0.95rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  ul {
+    display: none;
+    width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  ol strong {
+    font: 700 1.1rem/1.2 var(--display);
+  }
+  .hiker {
+    position: absolute;
+    z-index: 1;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .hiker i {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    margin: -11px;
+    border-radius: 50%;
+    background: #d9733f;
+    border: 3px solid #fffbf1;
+  }
+  input {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  .plot:has(input:focus-visible) .hiker i {
+    outline: 3px solid #1b1a16;
+    outline-offset: 2px;
+  }
+  .ground {
+    background: #f2ebdb;
+    color: #1b1a16;
+    padding: 1.5rem max(1.5rem, calc((100vw - 76rem) / 2)) 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 3rem;
+  }
+  .ground > p {
+    font: 700 1.25rem/1.4 var(--display);
+    font-variant-numeric: tabular-nums;
+  }
+  summary {
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  table {
+    margin-top: 0.75rem;
+  }
+  th {
+    font-weight: 400;
+    text-align: left;
+    padding-right: 2.5rem;
+  }
+  td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Flags need a wide mountain; on anything narrower the stops are listed below. */
+  @media (max-width: 1339px) {
+    ol {
+      display: none;
+    }
+    ul {
+      display: block;
+    }
+  }
+</style>
