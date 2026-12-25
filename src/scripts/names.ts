@@ -1,5 +1,5 @@
-// Each project's name acts out the project, tied to scroll: `p` runs from 0,
-// as its panel comes in, to 1, shortly before the next panel starts to cover it.
+// Each project's title and picture act out the project, tied to scroll: `p` runs
+// from 0, as its panel comes in, to 1, partway through the panel's lock.
 
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const ease = (t: number) => 1 - (1 - t) ** 3;
@@ -7,7 +7,7 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
 type Play = (p: number) => void;
 
 const plays: Record<string, (act: HTMLElement, letters: HTMLElement[]) => Play> = {
-  // Stamps land above the words, one after another.
+  // Stamps land under the words, one after another.
   parkquest(act) {
     const stamps = [...act.querySelectorAll<HTMLElement>(".stamps img")];
     return (p) =>
@@ -28,13 +28,17 @@ const plays: Record<string, (act: HTMLElement, letters: HTMLElement[]) => Play> 
     };
   },
 
-  // The report below the name turns from code into English, word by word.
+  // Each code gets its English, one row at a time.
   "metar-decoder"(act) {
-    const parts = [...act.querySelectorAll(".report span")];
-    return (p) => parts.forEach((s, i) => s.classList.toggle("coded", p < 0.45 + i * 0.08));
+    const rows = [...act.querySelectorAll<HTMLElement>(".report dd")];
+    return (p) =>
+      rows.forEach((says, i) => {
+        const t = ease(clamp((p - 0.25 - i * 0.12) / 0.13));
+        says.style.clipPath = `inset(-10% ${100 - t * 110}% -10% 0)`;
+      });
   },
 
-  // Raw hex from the radio resolves into the name.
+  // Raw hex from the radio resolves into the title and the flight number.
   planes(_, letters) {
     const real = letters.map((l) => l.textContent!);
     // Hold each letter's width, so nothing shifts as it changes.
@@ -63,12 +67,12 @@ const plays: Record<string, (act: HTMLElement, letters: HTMLElement[]) => Play> 
 
   // Counts up, goes one over, and gets told.
   "under-30"(act) {
-    const word = act.querySelector<HTMLElement>(".word:last-child")!;
+    const word = act.querySelector<HTMLElement>(".name .word:last-child")!;
     const code = [...act.querySelectorAll<HTMLElement>(".code i")];
     return (p) => {
       const n = p >= 0.97 ? 30 : Math.round(clamp((p - 0.15) / 0.65) * 34);
       word.textContent = String(n);
-      act.classList.toggle("over", n > 30);
+      word.classList.toggle("over", n > 30);
       code.forEach((line, i) => (line.style.visibility = i < n ? "visible" : "hidden"));
     };
   },
@@ -85,31 +89,45 @@ const plays: Record<string, (act: HTMLElement, letters: HTMLElement[]) => Play> 
 };
 
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const acts = [...document.querySelectorAll<HTMLElement>("[data-act]")].map((el) => ({
-    panel: el,
-    mark: el.previousElementSibling!,
-    // Where panels don't pin, what has to be on screen for the act to make sense.
-    watch: el.querySelector<HTMLElement>(".stamps, .report") ?? el.querySelector<HTMLElement>(".name")!,
-    play: plays[el.dataset.act!](el, [...el.querySelectorAll<HTMLElement>(".name i")]),
+  const panels = document.querySelector<HTMLElement>(".panels")!;
+  const linger = panels.querySelector<HTMLElement>(".linger")!;
+  const acts = [...panels.querySelectorAll<HTMLElement>("[data-act]")].map((panel) => ({
+    panel,
+    mark: panel.previousElementSibling!,
+    name: panel.querySelector<HTMLElement>(".name")!,
+    play: plays[panel.dataset.act!](panel, [...panel.querySelectorAll<HTMLElement>(".name i, .flight i")]),
   }));
   let queued = false;
   const draw = () => {
     queued = false;
-    for (const { panel, mark, watch, play } of acts) {
-      if (getComputedStyle(panel).position === "sticky") {
-        play(clamp(0.6 - mark.getBoundingClientRect().top / (innerHeight * 0.9)));
-        continue;
+    const hold = linger.offsetHeight;
+    for (const { panel, mark, name, play } of acts) {
+      if (panel.offsetHeight <= innerHeight + 2) {
+        // Starts as the panel nears the top, ends halfway through its lock.
+        const lead = innerHeight * 0.3;
+        play(clamp((lead - mark.getBoundingClientRect().top) / (lead + hold / 2)));
+      } else {
+        const box = name.getBoundingClientRect();
+        const seen = (innerHeight * 0.95 - box.top - box.height / 2) / (innerHeight * 0.6);
+        // A title low on the panel stops short of the top, so the lock finishes it.
+        const locked = (innerHeight - panel.offsetHeight - mark.getBoundingClientRect().top) / (hold / 2);
+        play(clamp(Math.max(seen, locked)));
       }
-      const box = watch.getBoundingClientRect();
-      const middle = box.top + box.height / 2;
-      play(clamp((innerHeight * 1.05 - middle) / (innerHeight * 0.6)));
     }
   };
   const queue = () => {
     if (!queued) requestAnimationFrame(draw);
     queued = true;
   };
+  const measure = () => {
+    for (const { panel } of acts) panel.style.setProperty("--pin", `${Math.min(0, innerHeight - panel.offsetHeight)}px`);
+    queue();
+  };
+  panels.classList.add("pins");
+  measure();
+  // Panels grow as fonts and pictures load.
+  const sizes = new ResizeObserver(measure);
+  for (const { panel } of acts) sizes.observe(panel);
   addEventListener("scroll", queue, { passive: true });
-  addEventListener("resize", queue);
-  draw();
+  addEventListener("resize", measure);
 }
