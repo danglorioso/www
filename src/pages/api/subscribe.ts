@@ -1,6 +1,8 @@
 import type { APIRoute } from "astro";
 import crypto from "crypto";
 
+export const prerender = false;
+
 export const POST: APIRoute = async ({ request }) => {
   const { email } = await request.json();
 
