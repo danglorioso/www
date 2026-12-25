@@ -1,14 +1,42 @@
+---
+const phrases = [
+  'Full-Stack Developer',
+  'Algorithms TA',
+  'JumboCode PM',
+  'Plane Spotter',
+  'Engineering Student',
+  'Late-Night Snack Connoisseur',
+  'Calendar Devotee',
+  'Corny Joke Teller',
+  'Self-Proclaimed Power User',
+  // 'Drone Pilot',
+  'Video Editor',
+  '3D Printing Hobbyist',
+  'Flight Simulator Enthusiast',
+  'Magnet Collector',
+  'Breakfast-for-Dinner Advocate',
+];
+
+// 16px blur of the photo, shown behind it until the real image decodes
+const placeholder =
+  "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAAAwAgCdASoQABAAAsBMJbACdAYuQ3WuUQeKAAD+6sTLJNy9lK6nybWVhvrKDXTcprl2pH6SK/A+8WYqRPmjiyRPvuKdMTt6vfisDZxKXSLGE/RU22tR1zecG7A3TdpocaKdPU/9NclckkD9EteWhAAA";
+---
+
 <div class="flex flex-col md:flex-row items-center gap-8 md:gap-12">
   <!-- Left: Photo -->
   <div class="flex-shrink-0">
     <div
-      class="w-48 h-48 md:w-64 md:h-64 rounded-lg overflow-hidden shadow-xl border border-border-primary"
+      class="w-48 h-48 md:w-64 md:h-64 rounded-lg overflow-hidden shadow-xl border border-border-primary bg-cover bg-center"
+      style={`background-image: url(${placeholder})`}
     >
       <img
-        src="/me_1080@1x.webp"
+        src="/me-hero-512.webp"
+        srcset="/me-hero-384.webp 384w, /me-hero-512.webp 512w"
+        sizes="(min-width: 768px) 256px, 192px"
         alt="Dan Glorioso"
         width="256"
         height="256"
+        fetchpriority="high"
         class="h-full w-full object-cover"
       />
     </div>
@@ -20,7 +48,7 @@
       Hey, I'm Dan
     </h1>
     <p class="text-lg md:text-2xl text-text-secondary mb-4">
-      CS Student @ Tufts &mdash; <span id="hero-typewriter"></span><span class="hero-cursor" aria-hidden="true">|</span>
+      CS Student @ Tufts &mdash; <span id="hero-typewriter" data-phrases={JSON.stringify(phrases)}>{phrases[0]}</span><span class="hero-cursor" aria-hidden="true">|</span>
     </p>
     <p class="text-lg text-text-tertiary leading-relaxed">
       <!-- When I'm not at my desk, you'll find me being my friends' and family's
@@ -63,27 +91,13 @@
     const el = document.getElementById('hero-typewriter');
     if (!el) return;
 
-    const phrases = [
-      'Full-Stack Developer',
-      'Algorithms TA',
-      'JumboCode PM',
-      'Plane Spotter',
-      'Engineering Student',
-      'Late-Night Snack Connoisseur',
-      'Calendar Devotee',
-      'Corny Joke Teller',
-      'Self-Proclaimed Power User',
-      // 'Drone Pilot',
-      'Video Editor',
-      '3D Printing Hobbyist',
-      'Flight Simulator Enthusiast',
-      'Magnet Collector',
-      'Breakfast-for-Dinner Advocate',
-    ];
+    const phrases: string[] = JSON.parse(el.dataset.phrases || '[]');
+    if (!phrases.length) return;
 
+    // The first phrase is server-rendered, so start by holding it, then deleting
     let phraseIndex = 0;
-    let charIndex = 0;
-    let isDeleting = false;
+    let charIndex = phrases[0].length;
+    let isDeleting = true;
     let timer: ReturnType<typeof setTimeout>;
 
     function tick() {
@@ -111,7 +125,7 @@
       timer = setTimeout(tick, delay);
     }
 
-    timer = setTimeout(tick, 600);
+    timer = setTimeout(tick, 2200);
 
     document.addEventListener('astro:before-swap', () => clearTimeout(timer), { once: true });
   }

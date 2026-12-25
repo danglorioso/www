@@ -23,8 +23,8 @@ import NavBar from "./NavBar.astro";
 
     <!-- Right Side: Social Icons + Mobile Menu -->
     <div class="flex items-center space-x-4">
-      <!-- Social Icons (visible on all screens) -->
-      <SocialIcons client:load />
+      <!-- Social Icons (visible on all screens; static links, no hydration needed) -->
+      <SocialIcons />
 
       <!-- Mobile Hamburger Menu -->
       <div class="md:hidden">
