@@ -16,20 +16,25 @@
  * a viewport-tall sticky view with the canvas. Sticky rather than fixed so the
  * background is part of the scrolled content and moves with it during
  * rubber-band overscroll. The canvas is redrawn on scroll/resize from its real
- * page position. The inline script draws synchronously during parsing, so the
- * background (grid included) is there at first paint; the CSS gradient on the
- * view is the fallback when WebGL is unavailable.
+ * page position. The CSS gradient on the view is the fallback when WebGL is
+ * unavailable.
+ *
+ * First paint: place this at the END of <body>, and put
+ *   <link rel="expect" href="#noise-bg" blocking="render" />
+ * in <head>. The inline script draws synchronously once the content above it
+ * has been parsed, and #noise-bg only finishes parsing after that draw, so the
+ * browser's first frame has the content and the finished background together
+ * (instead of a background-only frame, then the content).
  *
  * Requires: <body> position: relative, and no overflow: hidden on html/body
  * (use overflow: clip) since that would make body the sticky scroll container.
  */
 ---
 
-<div class="noise-bg" aria-hidden="true">
+<div id="noise-bg" class="noise-bg" aria-hidden="true">
   <div class="noise-bg__view">
     <canvas class="noise-bg__canvas"></canvas>
   </div>
-</div>
 
 <script is:inline>
   (function () {
@@ -203,10 +208,11 @@
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
 
-    // draw now, while the page is still parsing, so it's there at first paint
+    // draw now, before the first frame (see "First paint" above)
     draw();
   })();
 </script>
+</div>
 
 <style is:global>
   /* root background (propagated from body): shows only in the strip revealed

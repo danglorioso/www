@@ -22,12 +22,12 @@ const { title, description, homepage } = Astro.props;
     <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
     <meta name="generator" content={Astro.generator} />
     <title>{homepage ? title : `${title} | Dan Glorioso`}</title>
+    <!-- Hold the first frame until the background (last in <body>) has drawn,
+         so the page appears all at once instead of background first -->
+    <link rel="expect" href="#noise-bg" blocking="render" />
   </head>
 
-  <body class="min-h-screen flex flex-col">
-    <!-- Noisy gradient background -->
-    <NoiseBackground />
-
+  <body class="relative min-h-screen flex flex-col">
     <div class="flex flex-col flex-1 gap-4">
       <!-- Header -->
       <Header />
@@ -139,6 +139,9 @@ const { title, description, homepage } = Astro.props;
         initBackToTop();
       }
     </script>
+
+    <!-- Noisy gradient background: last, so it draws after the content is parsed -->
+    <NoiseBackground />
   </body>
 </html>
 
@@ -154,6 +157,9 @@ const { title, description, homepage } = Astro.props;
     font-family:
       -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
     overflow-x: hidden;
+    /* clip, not hidden: hidden makes body a scroll container, which breaks
+       the sticky background in NoiseBackground */
+    overflow-x: clip;
   }
 
   body {
