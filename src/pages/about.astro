@@ -4,6 +4,12 @@ import AboutMe from "../components/AboutMe.astro";
 import Experience from "../components/Experience.astro";
 import Education from "../components/Education.astro";
 import Activity from "../components/Activity.astro";
+import { fetchContributions, pageCacheControl } from "../lib/contributions";
+
+// Rendered on demand so the activity grid is in the HTML; CDN-cached (see pageCacheControl)
+export const prerender = false;
+const contributions = await fetchContributions().catch(() => null);
+Astro.response.headers.set("Cache-Control", pageCacheControl(!!contributions));
 ---
 
 <Layout
@@ -16,7 +22,7 @@ import Activity from "../components/Activity.astro";
       <AboutMe />
 
       <!-- Activities Section -->
-      <Activity />
+      <Activity contributions={contributions} />
 
       <!-- Experience Section -->
       <Experience />

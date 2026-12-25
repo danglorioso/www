@@ -1,6 +1,12 @@
 ---
-// No server-side fetch — page sends full HTML immediately. Activity loads via client script.
-const apiBase = Astro.url.origin;
+import type { Contributions } from "../lib/contributions";
+
+interface Props {
+  /** Server-fetched data. When missing, the grid loads client-side instead. */
+  contributions?: Contributions | null;
+}
+const { contributions } = Astro.props;
+
 const getColor = (count: number) => {
   if (count === 0) return '#161b22';
   if (count < 3) return '#0e4429';
@@ -9,7 +15,7 @@ const getColor = (count: number) => {
   return '#39d353';
 };
 ---
-<div class="bg-bg-card activity-section flex flex-col gap-2 p-4 sm:p-6 border border-border-primary rounded-lg" data-api-base={apiBase}>
+<div class="bg-bg-card activity-section flex flex-col gap-2 p-4 sm:p-6 border border-border-primary rounded-lg">
 
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-2 mb-2">
       <h2 class="text-3xl font-bold text-text-primary">Activity</h2>
@@ -19,22 +25,41 @@ const getColor = (count: number) => {
           <div class="absolute w-2 h-2 rounded-full bg-green-500 opacity-75 animate-ping"></div>
         </div>
         <h3 id="activity-count" class="text-xm sm:text-base text-text-primary">
-          <span class="text-text-secondary">Loading contributions...</span>
+          {contributions ? (
+            <span class="text-text-primary">{contributions.totalContributions.toLocaleString("en-US")} contributions in the last year</span>
+          ) : (
+            <span class="text-text-secondary">Loading contributions...</span>
+          )}
         </h3>
       </div>
     </div>
 
     <div class="rounded-md relative">
       <div id="activity-grid-container" class="weeks py-2" style="min-height: 7rem;">
-        <div class="skeleton-grid">
-          {Array.from({ length: 53 }).map(() => (
+        {contributions ? (
+          contributions.weeks.map((week) => (
             <div class="week">
-              {Array.from({ length: 7 }).map(() => (
-                <div class="day skeleton-day" />
+              {week.contributionDays.map((day) => (
+                <div
+                  class="day"
+                  style={`background-color: ${getColor(day.contributionCount)}`}
+                  data-count={day.contributionCount}
+                  data-date={day.date}
+                />
               ))}
             </div>
-          ))}
-        </div>
+          ))
+        ) : (
+          <div class="skeleton-grid">
+            {Array.from({ length: 53 }).map(() => (
+              <div class="week">
+                {Array.from({ length: 7 }).map(() => (
+                  <div class="day skeleton-day" />
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div id="contribution-tooltip" class="tooltip hidden">
@@ -125,17 +150,11 @@ const getColor = (count: number) => {
 </style>
 
 <script>
-  interface ContributionDay {
-    contributionCount: number;
-    date: string;
-  }
-  interface ContributionWeek {
-    contributionDays: ContributionDay[];
-  }
-  interface ContributionsData {
-    totalContributions: number;
-    weeks: ContributionWeek[];
-  }
+  import type {
+    ContributionDay,
+    ContributionWeek,
+    Contributions as ContributionsData,
+  } from "../lib/contributions";
 
   const CACHE_KEY = 'activity-contributions';
   const CACHE_TIME_KEY = 'activity-contributions-time';
@@ -216,9 +235,7 @@ const getColor = (count: number) => {
     const countEl = document.getElementById('activity-count');
     if (!gridContainer || !countEl) return;
 
-    const wrapper = document.querySelector('[data-api-base]');
-    const base = wrapper?.getAttribute('data-api-base') || window.location.origin;
-    const apiUrl = `${base}/api/github-contributions`;
+    const apiUrl = '/api/github-contributions';
 
     // Use cache if fresh
     try {
@@ -255,6 +272,11 @@ const getColor = (count: number) => {
   }
 
   function init() {
+    // Server-rendered grid is already in the HTML; just wire up the tooltips
+    if (document.querySelector('#activity-grid-container .day[data-count]')) {
+      initTooltip();
+      return;
+    }
     loadContributions();
   }
   if (document.readyState === 'loading') {
