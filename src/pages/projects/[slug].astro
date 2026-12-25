@@ -49,6 +49,16 @@ const store = data.liveUrl?.includes("marketplace.visualstudio") || project.id =
         ))}
       </div>
     )}
+    {project.id === "fantasy-scoreboard" && (
+      <div>
+        <div class="alerts">
+          {[["idle", "Between alerts: four matchups with scores and win chances"], ["touchdown", "Touchdown, J. Chase, plus 6 points"], ["details", "The details: Dan leads 98.2 to 91.0, with a 54% chance to win"], ["field-goal", "Field goal from 47 yards, B. Aubrey, plus 4 points"], ["interception", "Interception, J. Hurts, minus 2 points"], ["lead-change", "Lead change: Double Dan-ger"]].map(([s, alt]) => (
+            <img src={`/projects/shots/fantasy-${s}.webp`} alt={alt} width="1440" height="360" />
+          ))}
+        </div>
+        <p class="alerts-note">From the app’s design. The scores are made up.</p>
+      </div>
+    )}
     {p.points.length > 0 && (
       <div class="points">{p.points.map((x) => <div><h2>{x.title}</h2><p>{x.text}</p></div>)}</div>
     )}

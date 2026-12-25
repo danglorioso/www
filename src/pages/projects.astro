@@ -92,7 +92,17 @@ const lines = [62, 84, 71, 40, 55, 90, 78, 66, 34, 58, 81, 73, 47, 88, 69, 52, 7
               <b>30</b>
             </div>
           )}
-          {p.id === "mhd" && <p class="stat"><b>{p.fact![0]}</b>{p.fact![1]}</p>}
+          {p.id === "fantasy-scoreboard" && (
+            <>
+            <div class="tv">
+              <img src="/projects/shots/fantasy-tv.webp" alt="A football game on TV with a small scoreboard floating in the corner. It shows that J. Chase just scored 6 points." width="1920" height="1080" loading="lazy" />
+              <div class="float">
+                {["idle", "touchdown", "details"].map((s) => <img class={s} src={`/projects/shots/fantasy-${s}.webp`} alt="" width="1440" height="360" />)}
+              </div>
+            </div>
+            <p class="credit">From the app’s design. The scores are made up.</p>
+            </>
+          )}
         </div>
       </section>
       </>

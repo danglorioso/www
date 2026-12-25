@@ -77,14 +77,23 @@ const plays: Record<string, (act: HTMLElement, letters: HTMLElement[]) => Play> 
     };
   },
 
-  // The letters grow like bars in a chart.
-  mhd(_, letters) {
-    const bar = [0.62, 0.9, 0.74, 1, 0.68, 0.84, 1, 0.58, 0.92, 0.7, 1, 0.8, 0.95, 0.66, 1, 0.78, 0.9, 0.6, 0.86, 1, 0.72, 0.94, 0.8];
-    return (p) =>
+  // The title flips up like a scoreboard. On the TV, the quiet scoreboard bursts
+  // into an alert, then slides over to the details, as it does in the app.
+  "fantasy-scoreboard"(act, letters) {
+    const [burst, details] = ["touchdown", "details"].map((c) => act.querySelector<HTMLElement>(`.float .${c}`)!);
+    const back = (t: number) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+    return (p) => {
       letters.forEach((l, i) => {
-        const t = ease(clamp((p - 0.15 - i * 0.018) / 0.4));
-        l.style.transform = `scaleY(${0.06 + (bar[i % bar.length] - 0.06) * t})`;
+        const t = ease(clamp((p - 0.1 - i * 0.02) / 0.22));
+        l.style.transform = `perspective(4em) rotateX(${(t - 1) * 90}deg)`;
       });
+      const pop = clamp((p - 0.35) / 0.12);
+      const slide = clamp((p - 0.75) / 0.2);
+      const x = slide * slide * (3 - 2 * slide) * 100;
+      burst.style.opacity = String(clamp(pop * 3));
+      burst.style.transform = `translateX(${-x}%) scale(${0.3 + 0.7 * back(pop)})`;
+      details.style.transform = `translateX(${100 - x}%)`;
+    };
   },
 };
 

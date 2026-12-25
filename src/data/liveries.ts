@@ -18,7 +18,7 @@ export interface Livery {
 }
 
 /** The big ones, in the order they appear. Everything else goes in the list. */
-export const featured = ["parkquest", "contrails", "metar-decoder", "planes", "under-30", "mhd"];
+export const featured = ["parkquest", "contrails", "metar-decoder", "planes", "under-30", "fantasy-scoreboard"];
 
 export const liveries: Record<string, Livery> = {
   parkquest: {
@@ -81,6 +81,17 @@ export const liveries: Record<string, Livery> = {
     ],
     paint: ["#f0642b", "#1c0d05", "#1c0d05"],
     fact: ["999", "installs from the VS Code Marketplace, as of December 2026"],
+  },
+  "fantasy-scoreboard": {
+    name: "Fantasy Scoreboard",
+    line: "Your league’s scores, over the game.",
+    about: "An Apple TV app that floats a small scoreboard over whatever you’re watching. When a starter in your league scores or a lead changes hands, it lights up and tells you who.",
+    points: [
+      { title: "No server", text: "The Apple TV checks ESPN itself every 30 seconds, then compares each player with the last check." },
+      { title: "A video, really", text: "tvOS lets only video float over other apps. So the app draws its scoreboard as the frames of one." },
+      { title: "Calm on a busy Sunday", text: "Points that land together share one card per team, so alerts don’t pile up." },
+    ],
+    paint: ["#5a2c17", "#fff6ea", "#fff6ea"],
   },
   mhd: {
     name: "Massachusetts History Day",
