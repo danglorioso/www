@@ -1,0 +1,380 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+// Scroll choreography for the ParkQuest page. CSS pins each .stage; here every
+// act gets one timeline, scrubbed by how far its section has scrolled. Times
+// inside a timeline are fractions of the act, from 0 to 1.
+
+const one = <T extends Element = HTMLElement>(q: string, el: ParentNode = document) => el.querySelector<T>(q)!;
+const all = <T extends Element = HTMLElement>(q: string, el: ParentNode = document) => [...el.querySelectorAll<T>(q)];
+const vw = () => document.documentElement.clientWidth;
+const vh = () => one(".pq .stage").clientHeight;
+
+type Build = (tl: gsap.core.Timeline, stage: HTMLElement) => void;
+
+function act(sel: string, build: Build) {
+  const section = one(sel);
+  const tl = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true },
+  });
+  build(tl, one(".stage", section));
+  // Pads the timeline to exactly 1, so fractions mean what they say.
+  tl.set({}, {}, 1);
+}
+
+/** In at `a`, out at `b`. Leave `b` off to stay. */
+function show(tl: gsap.core.Timeline, el: gsap.TweenTarget, a: number, b?: number, d = 0.05, y = 50) {
+  tl.fromTo(el, { autoAlpha: 0, y }, { autoAlpha: 1, y: 0, duration: d, ease: "power2.out" }, a);
+  if (b !== undefined) tl.to(el, { autoAlpha: 0, y: -y, duration: d, ease: "power2.in" }, b - d);
+}
+
+// Both rest sizes also leave room for the text under the ring.
+const ringStart = () => Math.min(vw() * 0.8, vh() * 0.56, 2 * (one(".title").offsetTop - vh() * 0.42 - 10));
+/** Wide enough for the ring's opening to clear the farthest corner. */
+const ringEnd = () => (Math.hypot(vw() / 2, vh() * 0.58) / 0.346) * 1.04;
+
+const ringClosed = () => Math.max(110, Math.min(vw() * 0.62, vh() * 0.44, 2 * (one(".bye").offsetTop - vh() * 0.3 - 16), 2 * (vh() * 0.3 - 76)));
+
+/** Zooms the ring, and keeps the landscape just large enough to fill it. */
+function zoom(tl: gsap.core.Timeline, stage: HTMLElement, from: () => number, to: () => number, vars: gsap.TweenVars, at: number) {
+  const scene = one(".scene", stage);
+  scene.style.transformOrigin = "50% 42%";
+  const set = (ring: number) => {
+    const r = ring * 0.352;
+    stage.style.setProperty("--ring", `${ring}px`);
+    scene.style.transform = `scale(${Math.min(1, Math.max(r / (vh() * 0.42), r / (vw() * 0.5)))})`;
+  };
+  const ring = { v: from() };
+  set(from());
+  tl.fromTo(ring, { v: from }, { v: to, ...vars, onUpdate: () => set(ring.v) }, at);
+}
+
+function open(tl: gsap.core.Timeline, stage: HTMLElement) {
+  const q = gsap.utils.selector(stage);
+  zoom(tl, stage, ringStart, ringEnd, { duration: 0.42, ease: "power2.in" }, 0);
+  tl.to(q(".title"), { autoAlpha: 0, y: -60, scale: 1.12, duration: 0.14, ease: "power1.in" }, 0.04);
+  tl.set(q(".seal"), { autoAlpha: 0 }, 0.43);
+  // Sunrise
+  tl.fromTo(q(".sun"), { y: "14vh" }, { y: "-20vh", duration: 0.6, ease: "power1.inOut" }, 0.15);
+  tl.to(q(".dawn"), { opacity: 1, duration: 0.35 }, 0.36);
+  tl.to(q(".stars"), { opacity: 0, duration: 0.2 }, 0.32);
+  show(tl, q(".over"), 0.44, 0.8);
+  // Then fly down into the trees, each ridge faster than the one behind it.
+  [0, 4, 14, 34].forEach((n, i) => tl.to(q(`.r${i}`), { y: `${n + 6}vh`, scale: 1 + 0.1 * i, duration: 0.34, ease: "power1.in" }, 0.66));
+  tl.to(q(".shore"), { y: "-105vh", duration: 0.34, ease: "power1.in" }, 0.66);
+}
+
+function sixty(tl: gsap.core.Timeline, stage: HTMLElement) {
+  const q = gsap.utils.selector(stage);
+  const cells = q("li");
+  const rnd = gsap.utils.random;
+  gsap.set(q(".card64"), { transformPerspective: 1100, yPercent: -50 });
+  cells.forEach((li, i) => {
+    tl.fromTo(
+      li,
+      { x: () => rnd(-0.75, 0.75) * vw(), y: () => rnd(-0.8, 0.8) * vh(), scale: () => rnd(2.5, 7), rotation: () => rnd(-80, 80), autoAlpha: 0 },
+      { x: 0, y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 0.24, ease: "power3.out" },
+      0.01 + ((i * 37) % 64) * 0.0021,
+    );
+  });
+  show(tl, q("h2.a"), 0.2, 0.52);
+  // Stamps shrink into dots as the card arrives around them.
+  tl.fromTo([stage, stage.parentElement], { backgroundColor: "#0C1912" }, { backgroundColor: "#F2EBDB", duration: 0.12 }, 0.54);
+  tl.fromTo(q(".card64"), { y: () => -vh() * 0.07 }, { y: 0, duration: 0.14, ease: "power2.inOut" }, 0.54);
+  tl.to(q(".plate"), { opacity: 1, duration: 0.08 }, 0.56);
+  tl.to(q("li img"), { scale: 0, rotation: 40, duration: 0.07, ease: "power2.in", stagger: { amount: 0.08, from: "center" } }, 0.53);
+  tl.to(q("li i"), { scale: 1, duration: 0.07, ease: "back.out(2)", stagger: { amount: 0.08, from: "center" } }, 0.58);
+  tl.to(q(".chrome"), { opacity: 1, duration: 0.06 }, 0.62);
+  tl.to(q(".card64"), { scale: 0.86, duration: 0.16, ease: "power2.inOut" }, 0.54);
+  tl.set(q("h2.b"), { color: "#1B1A16" }, 0);
+  show(tl, q("h2.b"), 0.64);
+}
+
+function tour(tl: gsap.core.Timeline, stage: HTMLElement) {
+  const q = gsap.utils.selector(stage);
+  const phone = one(".hero-phone", stage);
+  const glass = one(".glass", phone);
+  const scr = q(".scr:not(.done)");
+  const done = q(".done");
+  const caps = q(".caps li");
+  const tap = q(".tap");
+  const taps: ([number, number] | null)[] = JSON.parse(one(".caps", stage).dataset.taps!);
+  const n = scr.length;
+  const from = 0.1;
+  const step = (1 - from) / n;
+  const at = (i: number) => from + i * step;
+  const small = vw() <= 900;
+
+  gsap.set([scr.slice(1), done], { autoAlpha: 0 });
+  gsap.set(caps, { yPercent: small ? 0 : -50 });
+  tl.fromTo(phone, { y: () => vh() * 1.05, rotationX: 48, scale: 1.25 }, { y: 0, rotationX: 0, scale: 1, duration: from, ease: "power2.out" }, 0);
+
+  caps.forEach((c, i) => show(tl, c, at(i) - (i ? 0 : 0.03), i < n - 1 ? at(i + 1) : undefined, 0.022, 40));
+
+  // A finger taps, then the next screen arrives the way it does in the app.
+  taps.forEach((t, i) => {
+    if (!t) return;
+    const when = at(i + 1) - 0.03;
+    tl.set(tap, { left: `${t[0]}%`, top: `${t[1]}%` }, when - 0.012);
+    tl.fromTo(tap, { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.012, immediateRender: false }, when - 0.01);
+    tl.to(tap, { opacity: 0, scale: 0.7, duration: 0.01 }, when + 0.004);
+  });
+  const enter = (i: number, vars: gsap.TweenVars) =>
+    tl.fromTo(scr[i], { autoAlpha: 1, ...vars }, { autoAlpha: 1, xPercent: 0, yPercent: 0, opacity: 1, duration: 0.026, ease: "power2.out", immediateRender: false }, at(i) - 0.02);
+  enter(1, { yPercent: 100 });
+  enter(2, { opacity: 0 });
+  enter(3, { opacity: 0 });
+  enter(4, { xPercent: 100 });
+  enter(5, { opacity: 0 });
+
+  // The stamp starts bigger than the screen and lands on the page, exactly over
+  // the one in the real screenshot, which then takes its place.
+  const land = at(2) + 0.055;
+  const place = () => {
+    const w = glass.clientWidth;
+    return { w: w * 0.386, x: 0, y: phone.offsetTop + glass.offsetTop + glass.clientHeight * 0.2286 - vh() / 2 };
+  };
+  gsap.set(q(".press-stamp"), { xPercent: -50, yPercent: -50, width: () => place().w });
+  tl.fromTo(
+    q(".press-stamp"),
+    { opacity: 0, scale: () => (vw() * 1.1) / place().w, x: () => vw() * 0.1, y: () => place().y, rotation: 24 },
+    { opacity: 1, scale: 1, x: 0, rotation: -3, duration: 0.055, ease: "power3.in" },
+    land - 0.055,
+  );
+  tl.to(phone, { scale: 0.965, duration: 0.005 }, land);
+  tl.to(phone, { scale: 1, duration: 0.018, ease: "back.out(3)" }, land + 0.005);
+  tl.set(done, { autoAlpha: 1 }, land + 0.001);
+  tl.to(q(".press-stamp"), { opacity: 0, duration: 0.004 }, land + 0.002);
+  tl.set(done, { autoAlpha: 0 }, at(3) + 0.007);
+
+  // The passport tilts, like the phone in your hand.
+  if (!small) {
+    tl.to(phone, { rotationY: -22, duration: step * 0.4, ease: "sine.inOut" }, at(3) + 0.01);
+    tl.to(phone, { rotationY: 14, duration: step * 0.35, ease: "sine.inOut" }, at(3) + 0.01 + step * 0.4);
+    tl.to(phone, { rotationY: 0, duration: step * 0.2, ease: "sine.inOut" }, at(4) - 0.04);
+  }
+}
+
+function pad(tl: gsap.core.Timeline, stage: HTMLElement) {
+  const q = gsap.utils.selector(stage);
+  const ipad = one(".ipad", stage);
+  // Big enough that the frame is off screen and only map shows.
+  const full = () => Math.max(vw() / ipad.offsetWidth, vh() / ipad.offsetHeight) * 1.75;
+  const [, explore, passport] = q(".ipad img");
+  tl.fromTo(ipad, { scale: full, xPercent: -34, yPercent: 14, transformOrigin: "50% 50%" }, { scale: 1, xPercent: 0, yPercent: 0, duration: 0.5, ease: "power2.inOut" }, 0);
+  tl.fromTo(q("h2.a"), { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: 0.8, duration: 0.14, ease: "power1.in" }, 0.12);
+  show(tl, q(".b"), 0.44);
+  tl.to(explore, { opacity: 1, duration: 0.06 }, 0.64);
+  tl.to(passport, { opacity: 1, duration: 0.06 }, 0.82);
+}
+
+function when(tl: gsap.core.Timeline, stage: HTMLElement) {
+  const q = gsap.utils.selector(stage);
+  const bars = one(".bars", stage);
+  const phone = one(".chart-phone", stage);
+  const glass = one(".glass", phone);
+  const visits: number[] = JSON.parse(bars.dataset.visits!);
+  gsap.set(q(".end"), { yPercent: vw() <= 900 ? 0 : -50 });
+  const names: string[] = JSON.parse(bars.dataset.months!);
+  const label = one(".read b", stage);
+  const value = one(".read span", stage);
+
+  tl.fromTo(q(".bars i"), { scaleY: 0 }, { scaleY: 1, duration: 0.16, ease: "power3.out", stagger: 0.012 }, 0.0);
+  // A finger's worth of scrubbing across the year.
+  const cursor = { m: 0 };
+  let shown = -1;
+  tl.fromTo(cursor, { m: 0 }, {
+    m: 11.99,
+    duration: 0.34,
+    onUpdate() {
+      const m = Math.floor(cursor.m);
+      if (m === shown) return;
+      shown = m;
+      label.textContent = names[m];
+      value.textContent = `${visits[m].toLocaleString("en-US")} visits`;
+      [...bars.children].forEach((b, i) => ((b as HTMLElement).style.opacity = i === m ? "1" : "0.4"));
+    },
+  }, 0.2);
+  tl.call(() => [...bars.children].forEach((b) => ((b as HTMLElement).style.opacity = tl.scrollTrigger!.direction > 0 ? "1" : "0.4")), [], 0.55);
+  tl.to(q(".say"), { autoAlpha: 0, y: -50, duration: 0.06 }, 0.56);
+  tl.to(q(".bars span"), { opacity: 0, duration: 0.05 }, 0.56);
+
+  // The bars shrink onto the same chart in the phone. These fractions are
+  // where that chart sits in the screenshot (1320 by 2868).
+  const target = () => {
+    const w = glass.clientWidth;
+    const h = glass.clientHeight;
+    const left = phone.offsetLeft + glass.offsetLeft + (w * 98) / 1320;
+    const bottom = phone.offsetTop + glass.offsetTop + (h * 1168) / 2868;
+    return {
+      x: left - bars.offsetLeft,
+      y: bottom - (bars.offsetTop + bars.offsetHeight),
+      sx: (w * 1126) / 1320 / bars.offsetWidth,
+      sy: (h * 180) / 2868 / bars.offsetHeight,
+    };
+  };
+  tl.fromTo(phone, { autoAlpha: 0, y: () => vh() * 0.5 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: "power2.out" }, 0.56);
+  tl.to(bars, { x: () => target().x, y: () => target().y, scaleX: () => target().sx, scaleY: () => target().sy, duration: 0.22, ease: "power2.inOut" }, 0.58);
+  tl.to(bars, { opacity: 0, duration: 0.03 }, 0.8);
+  show(tl, q(".end"), 0.76);
+}
+
+function wall(tl: gsap.core.Timeline, stage: HTMLElement) {
+  const q = gsap.utils.selector(stage);
+  stage.classList.add("on");
+  gsap.set(q("h2"), { yPercent: -50 });
+  q(".col").forEach((c, i) => tl.fromTo(c, { yPercent: i % 2 ? -22 : 8 }, { yPercent: i % 2 ? 8 : -22, duration: 1 }, 0));
+  tl.fromTo(q(".tilt"), { scale: 1.35 }, { scale: 1, duration: 1 }, 0);
+  show(tl, q("h2"), 0.12, 0.92, 0.12);
+}
+
+function climb(section: HTMLElement, still = false) {
+  const stage = one(".stage", section);
+  const totals: number[] = JSON.parse(stage.dataset.totals!);
+  const stopDays: number[] = JSON.parse(stage.dataset.stops!);
+  const start = Date.parse(`${stage.dataset.start}T00:00:00Z`);
+  const last = totals.length - 1;
+  const max = totals[last];
+  const svg = one<SVGSVGElement>(".hill", stage);
+  const world = one<SVGGElement>("g", svg);
+  const [body, edge] = all<SVGPathElement>("path", world);
+  const hiker = one(".hiker", stage);
+  const sun = one(".sun", stage);
+  const dawn = one(".dawn", stage);
+  const stars = one(".stars", stage);
+  const far = one<SVGSVGElement>(".far", stage);
+  const big = one(".tally b", stage);
+  const day = one(".day", stage);
+  const tally = one(".tally", stage);
+  const items = all(".stops li", stage);
+  let W = 0, H = 0;
+  let px: number[] = [], py: number[] = [];
+
+  function layout() {
+    W = stage.clientWidth;
+    H = stage.clientHeight;
+    const ground = H * 0.7;
+    const summit = H * (W < 900 ? 0.42 : 0.24);
+    px = totals.map((_, i) => W * (0.04 + (i / last) * 0.84));
+    py = totals.map((t) => ground - (t / max) * (ground - summit));
+    const line = px.map((x, i) => `${x.toFixed(1)},${py[i].toFixed(1)}`).join("L");
+    const deep = H * 3;
+    edge.setAttribute("d", `M${-W},${ground}L${line}L${W * 0.93},${H * 0.42}L${W * 1.1},${H * 0.62}L${W * 2},${ground}`);
+    body.setAttribute("d", `M${-W},${ground}L${line}L${W * 0.93},${H * 0.42}L${W * 1.1},${H * 0.62}L${W * 2},${ground}V${deep}H${-W}Z`);
+  }
+
+  function render(p: number) {
+    const walk = Math.min(1, p / 0.74);
+    const back = gsap.parseEase("power2.inOut")(gsap.utils.clamp(0, 1, (p - 0.72) / 0.2));
+    const f = walk * last;
+    const i = Math.min(last - 1, Math.floor(f));
+    const x = px[i] + (px[i + 1] - px[i]) * (f - i);
+    const y = py[i] + (py[i + 1] - py[i]) * (f - i);
+    const zoom = W < 900 ? 5 : 3.4;
+    const s = zoom + (1 - zoom) * back;
+    // Follow the hiker, easing to the whole mountain (no offset) at the end.
+    const tx = (W * 0.62 - x * zoom) * (1 - back);
+    const ty = (H * 0.6 - y * zoom) * (1 - back);
+    world.setAttribute("transform", `translate(${tx} ${ty}) scale(${s})`);
+    hiker.style.transform = `translate(${x * s + tx}px, ${y * s + ty}px)`;
+    dawn.style.opacity = String(walk ** 2.2);
+    stars.style.opacity = String(1 - walk);
+    sun.style.transform = `translateY(${(0.42 - walk * 0.5) * H + back * 0.06 * H}px)`;
+    far.style.transform = `translateX(${-walk * 30}%)`;
+    const n = Math.round(f);
+    big.textContent = totals[n].toLocaleString("en-US");
+    day.textContent = new Date(start + n * 86_400_000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+    tally.style.transform = `scale(${1 - 0.2 * back})`;
+    tally.style.transformOrigin = "0 0";
+    if (still) return;
+    // The latest stop the hiker has passed, or the summary once at the top.
+    const passed = back > 0.6 ? items.length - 1 : back > 0 ? -1 : stopDays.filter((d) => d <= n).length - 1;
+    items.forEach((el, k) => {
+      if (el.classList.contains("on") === (k === passed)) return;
+      el.classList.toggle("on", k === passed);
+      gsap.to(el, { opacity: k === passed ? 1 : 0, y: k === passed ? 0 : 24, duration: 0.35, overwrite: true });
+    });
+  }
+  layout();
+  render(still ? 1 : 0);
+  return { layout, render };
+}
+
+function layers(tl: gsap.core.Timeline, stage: HTMLElement) {
+  const q = gsap.utils.selector(stage);
+  const stack = q(".stack");
+  const slabs = [".app", ".web", ".shared", ".api", ".db"].map((s) => one(`.slab${s}`, stage));
+  const notes = q(".notes li");
+  const small = vw() <= 900;
+  gsap.set(notes, { yPercent: small ? 0 : -50 });
+  const dim = "brightness(0.38)";
+  const lit = "brightness(1)";
+  const gap = () => vh() * (small ? 0.105 : 0.15);
+  const z = (i: number) => (2 - i) * gap();
+
+  tl.fromTo(stack, { rotationX: 0, rotationZ: 0, scale: 1.1, x: () => (small ? 0 : vw() * 0.14) }, { rotationX: 58, rotationZ: -36, scale: small ? 0.9 : 1, x: 0, duration: 0.2, ease: "power2.inOut" }, 0.06);
+  slabs.forEach((s, i) => tl.fromTo(s, { z: (4 - i) * 2 }, { z: () => z(i), duration: 0.18, ease: "power2.inOut" }, 0.14));
+  tl.to(q("h2"), { autoAlpha: 0, y: -60, duration: 0.06 }, 0.12);
+
+  // Each layer lights up and slides out while its note shows.
+  const from = 0.32;
+  const step = (0.98 - from) / slabs.length;
+  tl.fromTo(slabs, { filter: lit }, { filter: dim, duration: 0.03 }, from - 0.02);
+  slabs.forEach((s, i) => {
+    const a = from + i * step;
+    tl.to(s, { filter: lit, x: () => vh() * 0.05, y: () => vh() * 0.05, duration: 0.03, ease: "power2.out" }, a);
+    if (i < slabs.length - 1) tl.to(s, { filter: dim, x: 0, y: 0, duration: 0.03 }, a + step - 0.01);
+    show(tl, notes[i], a, i < slabs.length - 1 ? a + step : undefined, 0.028, 40);
+  });
+}
+
+function close(tl: gsap.core.Timeline, stage: HTMLElement) {
+  const q = gsap.utils.selector(stage);
+  zoom(tl, stage, ringEnd, ringClosed, { duration: 0.62, ease: "power2.out" }, 0.08);
+  tl.fromTo([q(".world"), q(".seal")], { y: 0 }, { y: () => -vh() * 0.12, duration: 0.4, ease: "power2.inOut" }, 0.36);
+  tl.fromTo(q(".sun"), { y: "-20vh" }, { y: "4vh", duration: 0.7 }, 0);
+  tl.fromTo(q(".dawn"), { opacity: 1 }, { opacity: 0, duration: 0.5 }, 0.1);
+  tl.fromTo(q(".stars"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.35);
+  show(tl, q(".bye"), 0.68, undefined, 0.16);
+}
+
+function start() {
+  const bar = one(".bar");
+  const heroEnds = () => bar.classList.toggle("show", scrollY > innerHeight * 0.9);
+  addEventListener("scroll", heroEnds, { passive: true });
+  heroEnds();
+
+  const section = one(".climb");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const c = climb(section, true);
+    addEventListener("resize", () => (c.layout(), c.render(1)));
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+  document.documentElement.classList.add("motion");
+  act(".open", open);
+  act(".sixty", sixty);
+  act(".tour", tour);
+  act(".pad", pad);
+  act(".when", when);
+  act(".wall", wall);
+
+  const c = climb(section);
+  const state = { p: 0 };
+  gsap.to(state, {
+    p: 1,
+    ease: "none",
+    onUpdate: () => c.render(state.p),
+    scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: 0.5, onRefresh: () => (c.layout(), c.render(state.p)) },
+  });
+
+  act(".layers", layers);
+  all(".lesson").forEach((el) =>
+    gsap.fromTo(el, { opacity: 0.12, y: 70 }, { opacity: 1, y: 0, ease: "power1.out", scrollTrigger: { trigger: el, start: "top 92%", end: "top 55%", scrub: 0.5 } }),
+  );
+  act(".close", close);
+}
+
+start();

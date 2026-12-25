@@ -1,0 +1,40 @@
+---
+// An exploded view of the codebase: the app's screen lifts off, and the
+// website, shared package, API, and database separate beneath it.
+const tables =
+  "parks park_stamps park_changes user_profiles user_activity_days visits posts friendships likes comments user_badges custom_badges user_interests collections collection_parks visit_drafts user_preferences greetings blocks reports feedback notifications push_subscriptions expo_push_tokens app_store_daily_stats app_store_device_downloads install_link_clicks app_store_campaign_downloads health_checks admin_alert_settings reserved_usernames".split(" ");
+const palette = ["#1F3D2E", "#2F7A4A", "#C48A20", "#C56B3D", "#2D5F80", "#4A3C7A", "#8C4325", "#F2EBDB"];
+const layers = [
+  { id: "app", title: "The app", stat: "47,600 lines", text: "38 screens in React Native, built to feel native: Liquid Glass, haptics, and two Swift modules I wrote where JavaScript wasn’t enough." },
+  { id: "web", title: "The website", stat: "35,700 lines", text: "41 pages in Next.js with their own layouts and vector map, plus the admin tools I use to run ParkQuest." },
+  { id: "shared", title: "The shared layer", stat: "2,200 lines", text: "One package of types, colors, and ranking rules. The phone and the website can’t disagree, because they run the same code." },
+  { id: "api", title: "The API", stat: "95 routes", text: "Both apps talk to it. It pulls live park data, decides who can see each post, and awards badges." },
+  { id: "db", title: "The database", stat: "31 tables", text: "Postgres holds 323 parks and historic sites, and every visit, stamp, badge, and friendship on top of them." },
+];
+---
+
+<section class="act layers" id="build" style="--len:6" aria-labelledby="layers-title">
+  <div class="stage">
+    <h2 id="layers-title">About 100,000 lines,<br />taken apart.</h2>
+    <div class="iso" aria-hidden="true">
+      <div class="stack">
+        <div class="slab db">{tables.map((t) => <span>{t}</span>)}</div>
+        <div class="slab api">{Array.from({ length: 95 }, () => <i />)}</div>
+        <div class="slab shared">{palette.map((c) => <i style={`background:${c}`} />)}</div>
+        <div class="slab web"><img src="/showcase/parkquest/screens/web.webp" alt="" width="620" height="800" loading="lazy" /></div>
+        <div class="slab app"><img src="/showcase/parkquest/screens/explore.webp" alt="" width="800" height="1738" loading="lazy" /></div>
+      </div>
+    </div>
+    <ol class="notes">
+      {
+        layers.map((l) => (
+          <li data-slab={l.id}>
+            <h3>{l.title}</h3>
+            <p class="stat">{l.stat}</p>
+            <p>{l.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

@@ -1,202 +1,209 @@
 ---
-// ParkQuest case study. Each section is a full-width field of color from the
-// app's own themes (Forest, Gold, Glacier, Canyon, Dusk), like a set of park
-// posters. Display type is National Park, drawn from the Park Service's carved
-// wood signs. Everything here is scoped, so the rest of the site is untouched.
-import "@fontsource-variable/national-park";
-import "@fontsource-variable/public-sans";
+// ParkQuest product page. Each .act is a tall section whose .stage sticks to
+// the screen while src/scripts/parkquest.ts moves things through it. Without
+// JavaScript, or with reduced motion, every act is an ordinary readable section.
+// Type and color are ParkQuest's own: SF Pro on Apple devices, Archivo elsewhere.
+import "@fontsource-variable/archivo";
+import "../../styles/parkquest.css";
 import Showcase from "../../layouts/Showcase.astro";
-import StampWall from "../../components/parkquest/StampWall.astro";
+import Scene from "../../components/parkquest/Scene.astro";
+import Seal from "../../components/parkquest/Seal.astro";
+import SixtyFour from "../../components/parkquest/SixtyFour.astro";
+import Phone from "../../components/parkquest/Phone.astro";
 import Climb from "../../components/parkquest/Climb.astro";
-import Strata from "../../components/parkquest/Strata.astro";
+import Layers from "../../components/parkquest/Layers.astro";
 
 const APP_STORE = "https://apps.apple.com/us/app/parkquest-national-park-log/id6778208311";
-const screen = (name: string) => `/showcase/parkquest/screens/${name}.webp`;
+const CODE = "https://github.com/danglorioso/parkquest";
+const img = (n: string) => `/showcase/parkquest/screens/${n}.webp`;
 
-const problems = [
+// The phone's tour, in order. `tap` is where the finger lands to reach the
+// next screen, in percent of the screen.
+const tour = [
+  { screen: "explore", title: "Start with your Sixty-Four.", text: "Explore opens on how far you’ve come, then picks parks for what you like to do and what’s in season.", tap: [88, 87.3] },
+  { screen: "log", title: "Log a trip.", text: "Add dates, photos, a rating, and who came along. Drop in a GPX file and the app measures the climb and draws your route.", tap: [50, 92.4] },
+  { screen: "page-blank", title: "Get the stamp.", text: "All 64 parks have their own. It lands with a press and a few specks of ink.", tap: [71, 92.4] },
+  { screen: "passport", title: "Fill your passport.", text: "The cover shimmers like foil when you tilt your phone, and every stamp keeps its date.", tap: [77, 56] },
+  { screen: "badges", title: "Chase the badges.", text: "Desert Rat, Spelunker, Cross Country. I can add a new one without an app update.", tap: [51, 94.4] },
+  { screen: "feed", title: "See where friends went.", text: "First visits, photos, and ratings, with privacy on every post.", tap: null },
+];
+const tourAlt = [
+  "Explore: 20 of 64 National Parks as a grid of dots, above suggested parks",
+  "Logging a visit to Zion with dates, a trip title, and five stars",
+  "A blank passport page dated December 20, 2026",
+  "A green passport cover above stamps grouped by year",
+  "Badges, 11 of 32 earned",
+  "A friend’s post from Olympic National Park",
+];
+
+// Rocky Mountain National Park, average visits per month from 2023 to 2025.
+// From the National Park Service, through ParkQuest's own API.
+const visits = [108189, 107807, 154541, 165656, 326300, 612453, 752019, 652167, 596356, 391380, 151121, 129216];
+const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const peak = Math.max(...visits);
+
+const wall = [
+  ["park", "onboarding", "map", "glacier"],
+  ["visited", "feed", "mapsheet", "log"],
+  ["badges", "besttime", "passport", "explore"],
+  ["mapsheet", "stamped", "park", "onboarding"],
+  ["passport", "visited", "badges", "map"],
+];
+
+const lessons = [
   {
-    title: "The app that called home 3.6 million times",
-    body: [
-      "In June, before launch, my hosting dashboard showed 3.6 million server calls in a month. A sign-in library was handing back a new copy of the same function on every render. Each copy looked like a change, so four screens kept fetching, updating, and fetching again.",
-      "I traced it to the library’s source, held the function in a ref, and wrote the rule down for the whole project. When the loop crept back into the admin screens in November, a crash report led me back to it.",
-    ],
+    title: "The app that called home 3.6 million times.",
+    text: "Before launch, my server logged 3.6 million calls in a month. A sign-in library was returning a new copy of the same function on every render, so four screens never stopped fetching. I found it in the library’s source, fixed it, and wrote the rule down for the whole project.",
   },
   {
-    title: "The outage that looked like bad signal",
-    body: [
-      "One domain setting began redirecting the address the iPhone app calls. iOS drops your sign-in when it follows a redirect, so the app did what I’d built it to do without a connection: it went into offline mode. The website worked, and no error log said a word. It took me six days to notice.",
-      "Now the redirect lives in code, where it skips the API. A health check runs every ten minutes, tests the paths real phones use, and emails me after two failures in a row.",
-    ],
+    title: "The outage that looked like bad signal.",
+    text: "One domain setting made iOS drop everyone’s sign-in, so the app did what I’d built it to do without a connection: it went offline. No log said a word, and it took me six days to notice. Now a health check tests the paths real phones use every ten minutes, and emails me.",
   },
   {
-    title: "The sun that stopped halfway up",
-    video: true,
-    body: [
-      "On the launch screen, a sun travels around the ParkQuest seal. On real phones it froze for a split second, because the animation shared a thread with the app loading behind it.",
-      "I wrote a small Swift module that hands the animation to iOS itself, which keeps drawing while the app is busy. To prove it, I put the main thread to sleep on purpose, recorded the screen, and measured the gaps between frames.",
-    ],
+    title: "The sun that stopped halfway up.",
+    text: "The launch animation froze for a split second on real phones, because it shared a thread with the app loading behind it. I moved it into a Swift module that iOS draws by itself. Then I froze the app on purpose to prove the sun kept moving.",
   },
   {
-    title: "No bars at the trailhead",
-    body: [
-      "National parks have some of the worst cell coverage in the country, so the app has to work without any. It quietly saves the park list whenever you browse, and one tap downloads every park’s hours, fees, directions, and photos.",
-      "The two are stored apart on purpose. If they shared a file, the small automatic save would erase the big download the next time you opened the map.",
-    ],
+    title: "No bars at the trailhead.",
+    text: "Parks are where signal goes to die. The app saves the park list whenever you browse, and one tap downloads every park’s hours, fees, directions, and photos.",
   },
 ];
 ---
 
 <Showcase
   title="ParkQuest"
-  description="ParkQuest is a passport for the national parks: an iPhone, iPad, and web app that Dan Glorioso designed, built, and shipped to the App Store."
+  description="ParkQuest is a passport for all 64 national parks: an iPhone, iPad, and web app that Dan Glorioso designed, built, and shipped to the App Store."
 >
   <article class="pq">
-    <section class="hero">
-      <div class="wrap">
-        <div class="pitch">
-          <h1>A passport for all 64 national parks</h1>
-          <div>
-            <p class="lead">
-              ParkQuest is an iPhone, iPad, and web app for logging the parks you visit and collecting a stamp from each
-              one. It’s my solo project, from the first sketch to the App Store.
-            </p>
-            <p class="links">
-              <a class="badge" href={APP_STORE}>
-                <img src="/badges/app-store-badge.svg" alt="Download ParkQuest on the App Store" width="150" height="50" />
-              </a>
-              <a href="https://parkquest.me">Open parkquest.me</a>
-              <a href="https://github.com/danglorioso/parkquest">Read the code</a>
-            </p>
-          </div>
-        </div>
-        <StampWall />
-        <dl>
-          <div>
-            <dt>What I did</dt>
-            <dd>Product, design, iOS, web, backend, and support</dd>
-          </div>
-          <div>
-            <dt>When</dt>
-            <dd>December 2025 to now, on the App Store since July 14, 2026</dd>
-          </div>
-          <div>
-            <dt>Runs on</dt>
-            <dd>iPhone, iPad, and any browser</dd>
-          </div>
-          <div>
-            <dt>Built with</dt>
-            <dd>TypeScript, React Native, Next.js, Postgres, and Swift</dd>
-          </div>
-        </dl>
+    <nav class="bar" aria-label="ParkQuest">
+      <a class="mark" href="#top">
+        <svg viewBox="0 0 26 22" width="26" height="22" fill="none" aria-hidden="true"><path d="M2 20 9 7l4 7 3-4 7 10Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path><circle cx="20" cy="4" r="2.6" fill="#D89A3A"></circle></svg>
+        <span><b>Park</b>Quest</span>
+      </a>
+      <div>
+        <a class="opt" href="#tour">The app</a>
+        <a class="opt" href="#climb">The year</a>
+        <a class="opt" href="#build">The build</a>
+        <a class="opt" href="#lessons">Lessons</a>
+        <a class="pill" href={APP_STORE}>Get the app</a>
       </div>
-    </section>
+    </nav>
 
-    <section class="use">
-      <div class="wrap">
-        <div class="trip">
-          <div class="words">
-            <h2>Log a trip, get the stamp</h2>
-            <p>
-              Add your dates, photos, a rating, and who came along. Upload a GPX file and the app works out the distance
-              and climb, then draws your route. When you save, the park’s stamp lands on a passport page.
-            </p>
-            <p>
-              I wanted the reward to feel physical, so stamps come down with a press and a few specks of ink, and the
-              passport cover shimmers like foil when you tilt your phone.
-            </p>
-          </div>
-          <img class="phone p1" src={screen("log")} alt="Logging a visit to Zion: park, dates, trip title, and a five-star rating" width="660" height="1434" loading="lazy" />
-          <img class="phone p2" src={screen("stamped")} alt="Glacier’s stamp on a passport page, with 20 of 64 parks collected and a new badge" width="660" height="1434" loading="lazy" />
-          <img class="phone p3" src={screen("passport")} alt="The passport: a green cover with visit counts, above stamps grouped by year" width="660" height="1434" loading="lazy" />
+    <section class="act open" id="top" style="--len:4">
+      <div class="stage">
+        <div class="world"><Scene id="dusk" /></div>
+        <Seal id="ring" />
+        <div class="title">
+          <h1>ParkQuest</h1>
+          <p>A passport for all 64 national parks.<br />My solo project, from first sketch to the App Store.</p>
         </div>
-      </div>
-
-      <div class="wide">
-        <img class="pad" src={screen("ipad-map")} alt="ParkQuest on iPad: a sidebar beside a map of the United States with visited, saved, and remaining parks" width="1800" height="1350" loading="lazy" />
-        <div class="words">
-          <h2>Designed again for each screen</h2>
-          <p>
-            The iPad gets a sidebar, a map that fills the display, and pages that rearrange when you turn it. The website
-            has its own layouts and keyboard search. Your visits, drafts, and settings follow you between all three.
+        <div class="over">
+          <p class="big">On iPhone, iPad, and the web.<br />Built by one person in one year.</p>
+          <p class="links">
+            <a class="pill" href={APP_STORE}>Get the app</a>
+            <a class="ghost" href="https://parkquest.me">Open parkquest.me</a>
+            <a class="ghost" href={CODE}>Read the code</a>
           </p>
         </div>
       </div>
+    </section>
 
-      <div class="wrap">
-        <div class="plan">
-          <img class="phone" src={screen("besttime")} alt="Rocky Mountain National Park’s page, with a bar chart of visitors by month" width="660" height="1434" loading="lazy" />
-          <img class="phone low" src={screen("feed")} alt="The feed, showing a friend’s photos from Olympic National Park" width="660" height="1434" loading="lazy" />
-          <div class="words">
-            <h2>Know when to go</h2>
-            <p>
-              Each park’s page averages three years of National Park Service visitor counts, so you can slide across the
-              months and find the quiet ones. Suggestions follow what you like to do and what’s in season.
-            </p>
-            <h2>See where friends went</h2>
-            <p>
-              The feed collects trips, first visits, and badges. A park’s page tells you which friends have been, so you
-              know who to ask. Every post has its own privacy setting, and blocking and reporting are built in.
-            </p>
-          </div>
+    <section class="act sixty" style="--len:5">
+      <div class="stage">
+        <h2 class="a">64 parks.<br />64 stamps.</h2>
+        <h2 class="b">How many have you been to?</h2>
+        <SixtyFour />
+      </div>
+    </section>
+
+    <section class="act tour" id="tour" style="--len:9">
+      <div class="stage">
+        <Phone class="hero-phone">
+          {tour.map((t, i) => <img class="scr" src={img(t.screen)} alt={tourAlt[i]} width="800" height="1738" />)}
+          <img class="scr done" src={img("stamped")} alt="Haleakalā stamped on the passport page" width="800" height="1738" />
+          <span class="tap" aria-hidden="true"></span>
+        </Phone>
+        <img class="press-stamp" src="/showcase/parkquest/stamp-press.webp" alt="" width="1200" height="1200" />
+        <ol class="caps" data-taps={JSON.stringify(tour.map((t) => t.tap))}>
+          {tour.map((t) => (
+            <li><h2>{t.title}</h2><p>{t.text}</p></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="act pad" style="--len:5">
+      <div class="stage">
+        <div class="ipad">
+          <img src={img("ipad-map")} alt="ParkQuest’s map on iPad, with visited, saved, and remaining parks" width="2752" height="2064" loading="lazy" />
+          <img src={img("ipad-explore")} alt="Explore on iPad, with the Sixty-Four beside recent trips" width="1800" height="1350" loading="lazy" />
+          <img src={img("ipad-passport")} alt="The passport on iPad, beside stamps from each year" width="1800" height="1350" loading="lazy" />
         </div>
-        <p class="note">Screens show version 2.1 with sample accounts. Park photos are from the National Park Service.</p>
+        <h2 class="a">Every park on one map.</h2>
+        <div class="b">
+          <h2>Designed again for iPad.</h2>
+          <p>A sidebar, a map that fills the display, and pages that rearrange when you turn it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="act when" style="--len:5">
+      <div class="stage">
+        <div class="say">
+          <h2>Go when it’s quiet.</h2>
+          <p class="read"><b>July</b> <span>752,019 visits</span></p>
+          <p class="src">Rocky Mountain, average visits a month, 2023 to 2025. National Park Service.</p>
+        </div>
+        <Phone class="chart-phone" src="besttime" alt="Rocky Mountain’s page in ParkQuest, with the same chart of visitors by month" />
+        <div class="bars" data-visits={JSON.stringify(visits)} data-months={JSON.stringify(monthNames)}>
+          {visits.map((v, i) => (
+            <div class={v / peak >= 0.75 ? "busy" : v / peak >= 0.4 ? "mid" : "quiet"} style={`--h:${(v / peak).toFixed(4)}`}>
+              <i /><span>{monthNames[i][0]}</span>
+            </div>
+          ))}
+        </div>
+        <div class="end">
+          <h2>It’s on every park’s page.</h2>
+          <p>ParkQuest averages three years of Park Service counts, so you can slide across the months and pick a better one.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="act wall" style="--len:3.5" aria-label="More screens from ParkQuest">
+      <div class="stage">
+        <div class="tilt" aria-hidden="true">
+          {wall.map((col) => <div class="col">{[...col, ...col].map((s) => <img src={img(s)} alt="" width="800" height="1738" loading="lazy" />)}</div>)}
+        </div>
+        <h2>38 screens in the app.<br />Here are a few.</h2>
       </div>
     </section>
 
     <Climb />
-    <Strata />
+    <Layers />
 
-    <section class="broke">
-      <div class="wrap">
-        <h2>What went wrong, and what I did</h2>
-        <p class="lead">The most useful things I learned came from the app misbehaving on real phones.</p>
-        {
-          problems.map((p) => (
-            <div class="problem">
-              <h3>{p.title}</h3>
-              <div>
-                {p.video && (
-                  <video
-                    id="sun"
-                    src="/showcase/parkquest/launch-sun.mp4"
-                    poster="/showcase/parkquest/launch-sun.webp"
-                    width="480"
-                    height="480"
-                    muted
-                    loop
-                    playsinline
-                    preload="none"
-                    aria-label="The launch screen: a sun circling a mountain inside a gold seal"
-                  />
-                )}
-                {p.body.map((t) => (
-                  <p>{t}</p>
-                ))}
-              </div>
-            </div>
-          ))
-        }
-      </div>
+    <section class="lessons" id="lessons">
+      <h2>What broke, and what I did.</h2>
+      {lessons.map((l) => (
+        <div class="lesson"><h3>{l.title}</h3><p>{l.text}</p></div>
+      ))}
     </section>
 
-    <section class="end">
-      <div class="wrap">
-        <h2>It started with a road trip</h2>
-        <div>
+    <section class="act close" style="--len:3">
+      <div class="stage">
+        <div class="world"><Scene id="dawn" /></div>
+        <Seal id="ring2" />
+        <div class="bye">
+          <h2>Every park. One journal.</h2>
           <p>
-            I spent childhood summers visiting national parks with my family. To celebrate graduating from
-            Tufts, two friends and I planned 3,000 miles around California, camping in all nine of its national parks. I
-            wanted one place to keep track of everywhere I’d been, so I started building it.
-          </p>
-          <p>
-            I’m Dan, a graduate student and developer, and I’ll be graduating soon. If you’d like to talk about ParkQuest
-            or what I could build with you, I’d love to hear from you.
+            I grew up visiting parks with my family. Then two friends and I planned a 3,000-mile trip to all nine in
+            California, and I wanted one place to keep track. I’m Dan, a graduate student, and I’m graduating soon.
           </p>
           <p class="links">
-            <a class="solid" href="/contact">Get in touch</a>
-            <a href={APP_STORE}>Get ParkQuest</a>
-            <a href="/projects">See my other projects</a>
+            <a class="pill" href="/contact">Get in touch</a>
+            <a class="ghost" href={APP_STORE}>Get the app</a>
+            <a class="ghost" href="/projects">Other projects</a>
           </p>
+          <p class="fine">Screens show version 2.1 with sample accounts. Park photos are from the National Park Service.</p>
         </div>
       </div>
     </section>
@@ -204,314 +211,5 @@ const problems = [
 </Showcase>
 
 <script>
-  // The launch animation only runs while it's on screen, and stays still for
-  // anyone who has asked for less motion.
-  const sun = document.getElementById("sun") as HTMLVideoElement;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    new IntersectionObserver(([e]) => (e.isIntersecting ? sun.play().catch(() => {}) : sun.pause())).observe(sun);
-  }
+  import "../../scripts/parkquest";
 </script>
-
-<style is:global>
-  /* The site's header and footer, re-inked to sit on this page's green. */
-  .showcase-body {
-    --bg-primary: #1f3d2e;
-    --bg-card-hover: rgba(31, 61, 46, 0.96);
-    --border-secondary: rgba(255, 251, 241, 0.14);
-    --text-secondary: #c3d3c7;
-    --accent-primary: #e0a44a;
-    background: #1f3d2e;
-  }
-  .showcase-body > div > footer,
-  .showcase-body footer {
-    background: #0f1d16;
-    border-color: rgba(255, 251, 241, 0.14);
-  }
-</style>
-
-<style>
-  .pq {
-    --display: "National Park Variable", "Public Sans Variable", sans-serif;
-    --body: "Public Sans Variable", system-ui, sans-serif;
-    --wrap: min(76rem, calc(100vw - 3rem));
-    font: 400 1.125rem/1.6 var(--body);
-    overflow-x: clip;
-  }
-  .wrap {
-    width: var(--wrap);
-    margin: 0 auto;
-  }
-  .pq :global(h1),
-  .pq :global(h2) {
-    font-family: var(--display);
-    font-weight: 800;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
-  }
-  .pq :global(p) {
-    text-wrap: pretty;
-  }
-  h1 {
-    font-size: clamp(2.9rem, 6.6vw, 6rem);
-    line-height: 0.95;
-  }
-  .pq :global(section h2:not(dialog h2)) {
-    font-size: clamp(2.1rem, 4.2vw, 3.6rem);
-    line-height: 1.02;
-  }
-  .pq :global(:focus-visible) {
-    outline: 3px solid #e0a44a;
-    outline-offset: 3px;
-  }
-  .lead {
-    font-size: clamp(1.15rem, 1.5vw, 1.35rem);
-    line-height: 1.5;
-  }
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1.75rem;
-    margin-top: 1.5rem;
-  }
-  .links a:not(.badge, .solid) {
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.3em;
-    padding: 0.5rem 0;
-  }
-  .links a:not(.badge, .solid):hover {
-    text-decoration-color: #e0a44a;
-  }
-  .solid {
-    background: #e0a44a;
-    color: #1b1a16;
-    font-weight: 700;
-    padding: 0.8rem 1.5rem;
-    border-radius: 999px;
-  }
-  .solid:hover {
-    background: #efb964;
-  }
-
-  /* Forest */
-  .hero {
-    background: #1f3d2e;
-    color: #fffbf1;
-    padding: clamp(8rem, 11vw, 10rem) 0 clamp(3.5rem, 6vw, 5.5rem);
-  }
-  .pitch {
-    display: grid;
-    gap: 1.75rem 4rem;
-    margin-bottom: clamp(2.5rem, 4vw, 3.75rem);
-  }
-  .badge img {
-    height: 50px;
-    width: auto;
-  }
-  dl {
-    display: grid;
-    gap: 1.5rem 2.5rem;
-    margin-top: clamp(2.5rem, 5vw, 4rem);
-  }
-  dt {
-    color: #b9cdbf;
-  }
-  dd {
-    margin: 0.15rem 0 0;
-    font-weight: 600;
-    line-height: 1.4;
-  }
-
-  /* Gold */
-  .use {
-    background: #e0a44a;
-    color: #1b1a16;
-    padding: clamp(4.5rem, 9vw, 8rem) 0 3rem;
-  }
-  .words p {
-    margin-top: 1.1rem;
-    max-width: 34rem;
-  }
-  .words h2 + p {
-    margin-top: 1.25rem;
-  }
-  .words p + h2 {
-    margin-top: 3rem;
-  }
-  .phone {
-    width: 100%;
-    height: auto;
-    border: clamp(3px, 0.5vw, 7px) solid #14110d;
-    border-radius: 14.5% / 6.8%;
-    background: #14110d;
-  }
-  .trip {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-    align-items: start;
-  }
-  .trip .words {
-    grid-column: 1 / -1;
-    margin-bottom: 1.5rem;
-  }
-  .wide {
-    margin: clamp(5rem, 10vw, 9rem) 0;
-  }
-  .pad {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: clamp(5px, 0.7vw, 10px) solid #14110d;
-    border-radius: clamp(14px, 1.9vw, 26px);
-  }
-  .wide .words {
-    margin-top: 2rem;
-  }
-  .wide {
-    width: var(--wrap);
-    margin-inline: auto;
-  }
-  .plan {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    align-items: start;
-  }
-  .plan .words {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    margin-bottom: 1.5rem;
-  }
-  .note {
-    margin-top: 4rem;
-    font-size: 0.95rem;
-  }
-
-  /* Dusk */
-  .broke {
-    background: #4a3c7a;
-    color: #fffbf1;
-    padding: clamp(4.5rem, 9vw, 8rem) 0;
-  }
-  .broke .lead {
-    margin-top: 1.25rem;
-    max-width: 36rem;
-  }
-  .problem {
-    display: grid;
-    gap: 1rem 4rem;
-    margin-top: clamp(3rem, 6vw, 5rem);
-  }
-  .problem h3 {
-    font: 700 clamp(1.5rem, 2.4vw, 2.1rem) / 1.12 var(--display);
-    text-wrap: balance;
-  }
-  .problem p {
-    max-width: 40rem;
-  }
-  video {
-    width: 13rem;
-    height: auto;
-    margin-bottom: 1.5rem;
-    border-radius: 22%;
-  }
-  .problem p + p {
-    margin-top: 1rem;
-  }
-
-  /* Night */
-  .end {
-    background: #0f1d16;
-    color: #fffbf1;
-    padding: clamp(4.5rem, 9vw, 8rem) 0;
-  }
-  .end .wrap {
-    display: grid;
-    gap: 1.75rem 4rem;
-  }
-  .end p + p {
-    margin-top: 1.1rem;
-  }
-  .end p {
-    max-width: 40rem;
-  }
-
-  @media (min-width: 700px) {
-    dl {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (min-width: 1000px) {
-    .pitch {
-      grid-template-columns: 1.35fr 1fr;
-      align-items: end;
-    }
-    dl {
-      grid-template-columns: 1fr 1.15fr 0.8fr 1.1fr;
-    }
-    /* The three steps climb toward the passport. */
-    .trip {
-      grid-template-columns: repeat(12, 1fr);
-      gap: 0 2.5rem;
-    }
-    .trip .words {
-      grid-column: 1 / 8;
-      grid-row: 1;
-      margin-bottom: 7rem;
-    }
-    .p1 {
-      grid-column: 1 / 5;
-      grid-row: 2;
-    }
-    .p2 {
-      grid-column: 5 / 9;
-      grid-row: 2;
-      margin-top: -5rem;
-    }
-    .p3 {
-      grid-column: 9 / 13;
-      grid-row: 1 / 3;
-      margin-top: 8rem;
-    }
-    /* The iPad runs off the right edge. */
-    .wide {
-      width: auto;
-      margin-inline: 0;
-      padding-left: calc((100vw - var(--wrap)) / 2);
-      display: grid;
-      grid-template-columns: 22rem 1fr;
-      gap: 4rem;
-      align-items: center;
-    }
-    .wide .words {
-      order: -1;
-      margin: 0;
-    }
-    .pad {
-      width: calc(100% + 9vw);
-      max-width: none;
-    }
-    .plan {
-      grid-template-columns: 1fr 1fr 1.5fr;
-      gap: 2.5rem;
-    }
-    .plan .words {
-      grid-column: 3;
-      padding-left: 2rem;
-      margin: 0;
-      align-self: center;
-    }
-    .low {
-      margin-top: 6rem;
-    }
-    .problem {
-      grid-template-columns: 1fr 1.6fr;
-    }
-    .end .wrap {
-      grid-template-columns: 1fr 1.6fr;
-    }
-  }
-</style>

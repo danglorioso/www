@@ -1,0 +1,15 @@
+---
+interface Props {
+  class?: string;
+  src?: string;
+  alt?: string;
+}
+const { class: cls, src, alt } = Astro.props;
+---
+
+<div class:list={["phone", cls]}>
+  <div class="glass">
+    {src && <img src={`/showcase/parkquest/screens/${src}.webp`} alt={alt ?? ""} width="800" height="1738" loading="lazy" />}
+    <slot />
+  </div>
+</div>

@@ -1,0 +1,41 @@
+---
+// ParkQuest's landing landscape, split into layers so each can move on its own.
+// The art is the app's own (DuskScene): four ridges, shore pines, stars, a sun.
+import scene from "../../data/parkquest-scene.json";
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const fills = [
+  ["#5B7A78", "#2E4A45"],
+  ["#355C4C", "#1F3B30"],
+  ["#20402F", "#152B21"],
+  ["#152B20", "#0E1D15"],
+];
+---
+
+<div class="scene" id={id} aria-hidden="true">
+  <div class="sky night"></div>
+  <div class="sky dawn"></div>
+  <svg class="stars" viewBox="0 0 960 880" preserveAspectRatio="xMidYMid slice">
+    {scene.stars.map(([x, y, r, o]) => <circle cx={x} cy={y} r={r} fill="#FFF3D6" opacity={o} />)}
+  </svg>
+  <div class="sun"></div>
+  {
+    scene.ridges.map((d, i) => (
+      <svg class={`ridge r${i}`} viewBox="0 0 960 880" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id={`${id}-g${i}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color={fills[i][0]} />
+            <stop offset="0.5" stop-color={fills[i][1]} />
+          </linearGradient>
+        </defs>
+        <path d={d} fill={`url(#${id}-g${i})`} opacity={i === 0 ? 0.75 : 1} />
+      </svg>
+    ))
+  }
+  <svg class="ridge shore" viewBox="0 0 960 880" preserveAspectRatio="xMidYMid slice">
+    <path d={scene.shore.replace("L980 880 L-20 880", "L980 1700 L-20 1700")} fill="#0C1912"></path>
+    <path d={scene.pines} fill="#08130D"></path>
+  </svg>
+</div>
