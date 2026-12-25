@@ -1,0 +1,20 @@
+---
+// A tail fin in a project's livery, with its icon where the airline logo goes.
+interface Props {
+  paint: [string, string, string];
+  icon?: string;
+  id: string;
+}
+const { paint, icon, id } = Astro.props;
+const shape = "M4 150 L58 14 Q62 4 73 4 L103 4 Q112 4 111 13 L99 150 Z";
+---
+
+<svg class="fin" viewBox="0 0 116 150" aria-hidden="true">
+  <clipPath id={`fin-${id}`}><path d={shape}></path></clipPath>
+  <g clip-path={`url(#fin-${id})`}>
+    <rect width="116" height="150" fill={paint[0]}></rect>
+    <path d="M-10 134 L116 96 V108 L-10 146 Z" fill={paint[2]}></path>
+    {icon && <image href={`/projects/favicons/${icon}`} x="60" y="28" width="34" height="34"></image>}
+    <path d="M86 0 L70 150 H116 V0 Z" fill="#000" opacity=".1"></path>
+  </g>
+</svg>

@@ -1,0 +1,41 @@
+---
+// Full-width layout for the project pages: system type set big, on the site's
+// own navy, with the monogram's cut corner as the one recurring shape.
+import "@fontsource-variable/archivo";
+import "../globals.css";
+import "../styles/livery.css";
+import Monogram from "../components/Monogram.astro";
+import Footer from "../components/Footer";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const nav = [["/about", "About"], ["/projects", "Projects"], ["/blog", "Blog"], ["/contact", "Contact"]];
+const here = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
+    <title>{`${title} | Dan Glorioso`}</title>
+  </head>
+  <body class="livery">
+    <header class="topbar">
+      <a href="/" aria-label="Dan Glorioso, home"><Monogram width="54px" height="36px" /></a>
+      <nav aria-label="Main">
+        {nav.map(([href, label]) => <a href={href} aria-current={here.startsWith(href) ? "page" : undefined}>{label}</a>)}
+      </nav>
+    </header>
+    <main><slot /></main>
+    <Footer />
+  </body>
+</html>
