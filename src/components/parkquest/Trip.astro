@@ -1,0 +1,69 @@
+---
+// The road trip that started ParkQuest. The map follows the route while a print
+// lands for each park. Photos come from src/assets/parkquest-trip, named by park
+// code (yose.jpg). A park without one shows its stamp on a passport page.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../../assets/parkquest-trip/*.{jpg,jpeg,png,webp}", { eager: true });
+const photos = Object.fromEntries(Object.entries(files).map(([path, m]) => [path.split("/").pop()!.split(".")[0], m.default]));
+
+// In visit order. x and y are real positions on the state outline below.
+const stops = [
+  { code: "redw", name: "Redwood", x: 20, y: 25, lx: 9, ly: 3 },
+  { code: "lavo", name: "Lassen Volcanic", x: 95, y: 53, lx: 9, ly: 3 },
+  { code: "yose", name: "Yosemite", x: 140, y: 147, lx: 9, ly: 3 },
+  { code: "king", name: "Kings Canyon", x: 168, y: 184, lx: 9, ly: 1 },
+  { code: "sequ", name: "Sequoia", x: 160, y: 192, lx: -9, ly: 9, end: true },
+  { code: "deva", name: "Death Valley", x: 195, y: 215, lx: 9, ly: 3 },
+  { code: "jotr", name: "Joshua Tree", x: 210, y: 286, lx: 9, ly: 5 },
+  { code: "chis", name: "Channel Islands", x: 95, y: 282, lx: 0, ly: 17, mid: true },
+  { code: "pinn", name: "Pinnacles", x: 70, y: 195, lx: -9, ly: 3, end: true },
+];
+const tilt = [-4, 3, -2, 5, -5, 2, -3, 4, -1];
+const legs = stops.map((a, i) => {
+  const b = stops[(i + 1) % stops.length];
+  // A slight bend, so it reads as a road and not a ruler.
+  const mx = (a.x + b.x) / 2 - (b.y - a.y) * 0.1;
+  const my = (a.y + b.y) / 2 + (b.x - a.x) * 0.1;
+  return `M${a.x},${a.y}Q${mx},${my} ${b.x},${b.y}`;
+});
+const state = "M 8.1,0.0 L 122.4,2.5 L 122.6,111.4 L 283.3,251.8 L 283.6,256.5 L 288.8,261.9 L 292.0,271.1 L 298.3,274.5 L 300.0,277.6 L 291.3,284.5 L 288.5,290.4 L 289.6,304.0 L 286.5,309.1 L 283.8,310.0 L 285.7,314.9 L 285.1,321.4 L 292.6,325.3 L 290.8,333.4 L 211.7,344.9 L 208.3,339.2 L 210.1,338.9 L 212.0,342.5 L 211.7,339.9 L 208.9,337.8 L 207.8,340.1 L 208.8,335.5 L 207.5,336.8 L 206.6,334.5 L 206.4,327.6 L 200.2,317.2 L 186.8,306.4 L 187.6,304.9 L 186.2,306.6 L 179.8,300.6 L 175.3,300.8 L 175.1,303.2 L 171.4,301.9 L 171.9,298.4 L 167.8,291.5 L 159.2,292.7 L 149.4,289.2 L 144.7,283.1 L 136.2,278.0 L 126.7,278.2 L 118.8,275.9 L 109.3,276.9 L 103.8,272.5 L 103.9,251.8 L 97.0,248.6 L 98.3,244.4 L 96.6,240.8 L 84.9,232.4 L 78.5,220.1 L 66.9,208.8 L 64.9,198.8 L 66.1,196.7 L 68.6,197.4 L 71.1,190.4 L 67.3,184.8 L 61.4,185.0 L 54.8,179.1 L 49.8,163.9 L 50.2,154.9 L 53.0,153.9 L 54.1,161.3 L 62.1,167.1 L 65.1,166.8 L 61.7,165.3 L 58.8,155.9 L 55.5,154.1 L 56.1,150.9 L 52.8,148.4 L 54.6,146.7 L 64.5,145.1 L 73.8,147.2 L 76.5,143.8 L 76.6,146.8 L 77.5,144.9 L 79.0,147.1 L 79.2,145.6 L 82.2,146.0 L 76.6,143.5 L 71.4,146.0 L 74.9,140.9 L 71.1,145.1 L 67.2,145.4 L 63.6,142.4 L 65.3,140.5 L 60.6,145.6 L 57.3,142.9 L 57.1,138.1 L 56.0,140.3 L 58.0,144.6 L 53.7,141.5 L 51.0,142.9 L 51.3,153.3 L 44.3,150.3 L 38.5,145.5 L 38.5,143.3 L 37.4,147.0 L 35.8,146.8 L 38.1,141.1 L 36.9,137.8 L 41.5,143.5 L 38.9,138.6 L 16.8,112.5 L 18.0,107.7 L 14.6,96.8 L 16.6,89.4 L 14.7,79.3 L 7.8,69.0 L 1.0,63.1 L 0.0,56.6 L 5.4,45.2 L 5.6,47.9 L 6.9,43.6 L 9.6,42.6 L 7.8,41.3 L 5.5,44.9 L 9.0,36.7 L 7.9,31.7 L 11.7,17.2 L 6.4,7.9 L 8.1,0.2 Z";
+---
+
+<section class="act trip" id="trip" style="--len:8">
+  <div class="stage" data-stops={JSON.stringify(stops.map((s) => [s.x, s.y]))}>
+    <svg class="ca" viewBox="0 0 300 345" role="img" aria-label="Map of California with the trip’s route through its nine national parks">
+      <g>
+        <path class="state" d={state}></path>
+        {legs.map((d) => <path class="leg" d={d} pathLength="1"></path>)}
+        {stops.map((s) => <circle class="pin" cx={s.x} cy={s.y} r="3"></circle>)}
+        {stops.map((s) => <text x={s.x + s.lx} y={s.y + s.ly} text-anchor={s.mid ? "middle" : s.end ? "end" : "start"}>{s.name}</text>)}
+        <circle class="car" r="4"></circle>
+      </g>
+    </svg>
+    <div class="intro">
+      <h2>It started with a road trip.</h2>
+      <p>
+        Every summer, my family drove to a new national park. To celebrate graduating from college, two friends and I
+        planned a bigger one: 3,000 miles around California, camping at all nine of its parks.
+      </p>
+    </div>
+    <ol class="prints">
+      {stops.map((s, i) => (
+        <li style={`--tilt:${tilt[i]}deg`}>
+          {photos[s.code] ? (
+            <Image src={photos[s.code]} alt={`Our trip to ${s.name}`} widths={[480, 960]} sizes="(max-width: 900px) 74vw, 34vw" />
+          ) : (
+            <span class="paper"><img src={`/showcase/parkquest/stamps/${s.code}-light.webp`} alt={`${s.name} stamp`} loading="lazy" /></span>
+          )}
+          <b>{s.name}</b><span>{i + 1} of 9</span>
+        </li>
+      ))}
+    </ol>
+    <div class="outro">
+      <h2>I wanted one place to keep it all.</h2>
+      <p>So I built one.</p>
+    </div>
+  </div>
+</section>

@@ -278,6 +278,96 @@
   margin-top: 2rem;
 }
 
+/* Road trip */
+.trip .stage {
+  background: radial-gradient(circle at 32% 50%, #1f3d2e, #0c1912 75%);
+}
+.trip p {
+  margin-top: 1.1rem;
+  font-size: clamp(1.05rem, 1.6vw, 1.4rem);
+  color: #c9d6cb;
+}
+.intro,
+.outro {
+  max-width: 46rem;
+}
+.ca {
+  width: min(88vw, 34rem);
+  overflow: visible;
+}
+.ca .state {
+  fill: #2f6b4d;
+  fill-opacity: 0.45;
+  stroke: #a6dcc0;
+  stroke-opacity: 0.5;
+  stroke-width: calc(1.5px / var(--s, 1.6));
+}
+.ca .leg {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: calc(4px / var(--s, 1.6));
+  stroke-linecap: round;
+}
+.ca .pin {
+  r: calc(6px / var(--s, 1.6));
+  fill: var(--surface);
+}
+.ca .car {
+  display: none;
+  r: calc(11px / var(--s, 1.6));
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: calc(4px / var(--s, 1.6));
+}
+.ca text {
+  fill: var(--cream);
+  font-size: 9px;
+  font-weight: 700;
+}
+.prints {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.5rem;
+  width: min(100%, 66rem);
+}
+.prints li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  padding: 0.75rem 0.75rem 0.9rem;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+}
+.prints li > :first-child {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin-bottom: 0.75rem;
+}
+.prints .paper {
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(transparent 0 25px, rgba(120, 95, 50, 0.13) 25px 26px), linear-gradient(135deg, #f9f1dc, #e6d9b8);
+}
+.prints .paper img {
+  width: 54%;
+  max-height: 80%;
+  object-fit: contain;
+}
+.prints b {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.prints li > span:last-child {
+  color: var(--soft);
+}
+
 /* The Sixty-Four */
 .sixty .stage {
   background: var(--night);
@@ -805,6 +895,7 @@ html:not(.motion) .scene .sun {
    GSAP owns transform on anything it moves, so nothing here centers with
    transform or translate: use auto margins, or yPercent in the script. */
 .motion .open,
+.motion .trip,
 .motion .sixty,
 .motion .wall,
 .motion .layers {
@@ -1070,6 +1161,42 @@ html:not(.motion) .scene .sun {
   opacity: 0;
 }
 
+.motion .ca {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.motion .ca .car {
+  display: block;
+}
+.motion .intro,
+.motion .outro {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  margin-inline: auto;
+  top: 50%;
+  width: min(92vw, 52rem);
+}
+.motion .outro {
+  inset-inline: 52vw auto;
+  margin: 0;
+  width: min(42vw, 34rem);
+  text-align: left;
+}
+.motion .prints {
+  display: block;
+  width: auto;
+}
+.motion .prints li {
+  position: absolute;
+  left: 57vw;
+  top: 52%;
+  width: min(36vw, 80svh, 38rem);
+  opacity: 0;
+}
+
 /* Phones: captions go under the device instead of beside it. */
 @media (max-width: 900px) {
   .motion .hero-phone {
@@ -1107,6 +1234,18 @@ html:not(.motion) .scene .sun {
   }
   .motion .ipad {
     top: max(11svh, calc(40svh - 33vw));
+  }
+  .motion .prints li {
+    left: 13vw;
+    top: 68%;
+    width: min(74vw, 46svh);
+    margin-inline: calc((74vw - min(74vw, 46svh)) / 2);
+  }
+  .motion .outro {
+    inset-inline: 1.5rem;
+    top: 80%;
+    width: auto;
+    text-align: center;
   }
   .motion .tilt {
     width: 190vw;

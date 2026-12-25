@@ -65,6 +65,70 @@ function open(tl: gsap.core.Timeline, stage: HTMLElement) {
   tl.to(q(".shore"), { y: "-105vh", duration: 0.34, ease: "power1.in" }, 0.66);
 }
 
+function trip(tl: gsap.core.Timeline, stage: HTMLElement) {
+  const q = gsap.utils.selector(stage);
+  const pts: [number, number][] = JSON.parse(stage.dataset.stops!);
+  const n = pts.length;
+  const svg = one<SVGSVGElement>(".ca", stage);
+  const world = one<SVGGElement>("g", svg);
+  const car = one<SVGCircleElement>(".car", svg);
+  const legs = all<SVGPathElement>(".leg", svg);
+  const labels = all<SVGTextElement>("text", svg);
+  const lengths = legs.map((l) => l.getTotalLength());
+  svg.removeAttribute("viewBox");
+  gsap.set([q(".intro"), q(".outro"), q(".prints li")], { yPercent: -50 });
+
+  // `leg` is how far along the loop we are, in stops. `near` is 0 for the whole
+  // state and 1 for close up on the car.
+  const s = { leg: 0, near: 0, labels: 0 };
+  const render = () => {
+    const W = vw();
+    const H = vh();
+    const small = W <= 900;
+    const i = Math.min(n - 1, Math.floor(s.leg));
+    const f = s.leg - i;
+    const at = legs[i].getPointAtLength(lengths[i] * f);
+    const far = Math.min((H * (small ? 0.56 : 0.8)) / 345, (W * (small ? 0.86 : 0.42)) / 300);
+    const k = far * (1 + s.near * (small ? 1.1 : 1.5));
+    const x = 150 + (at.x - 150) * s.near;
+    const y = 172 + (at.y - 172) * s.near;
+    const cx = W * (small ? 0.5 : 0.28);
+    const cy = H * (small ? 0.4 - 0.14 * s.near : 0.53);
+    world.setAttribute("transform", `translate(${cx - x * k} ${cy - y * k}) scale(${k})`);
+    svg.style.setProperty("--s", String(k));
+    car.setAttribute("cx", String(at.x));
+    car.setAttribute("cy", String(at.y));
+    legs.forEach((l, j) => {
+      const done = gsap.utils.clamp(0, 1, s.leg - j);
+      l.style.strokeDasharray = `${done} 2`;
+      l.style.visibility = done > 0 ? "visible" : "hidden";
+    });
+    labels.forEach((t) => (t.style.opacity = String(s.labels)));
+  };
+  tl.eventCallback("onUpdate", render);
+  ScrollTrigger.addEventListener("refresh", render);
+  render();
+
+  tl.fromTo(svg, { opacity: 0.22 }, { opacity: 1, duration: 0.05 }, 0.12);
+  tl.to(q(".intro"), { autoAlpha: 0, y: -60, duration: 0.05, ease: "power2.in" }, 0.1);
+  tl.to(s, { near: 1, duration: 0.08, ease: "power2.inOut" }, 0.11);
+
+  // Park, then drive. Each print lands on the pile as the car pulls in.
+  const from = 0.18;
+  const step = (0.82 - from) / n;
+  q(".prints li").forEach((li, i) => {
+    const a = from + i * step;
+    const lean = getComputedStyle(li).getPropertyValue("--tilt");
+    tl.fromTo(li, { opacity: 0, y: () => vh() * 0.7, rotation: i % 2 ? 16 : -16 }, { opacity: 1, y: 0, rotation: lean, duration: step * 0.42, ease: "power3.out" }, a);
+    if (i < n - 1) tl.to(s, { leg: i + 1, duration: step * 0.5, ease: "sine.inOut" }, a + step * 0.62);
+  });
+  tl.to(q(".prints li"), { x: () => vw() * 0.8, rotation: 24, opacity: 0, duration: 0.05, ease: "power2.in", stagger: { each: 0.003, from: "end" } }, 0.82);
+  tl.to(s, { leg: n - 0.0001, duration: 0.08, ease: "sine.inOut" }, 0.83);
+  tl.to(s, { near: 0, duration: 0.09, ease: "power2.inOut" }, 0.83);
+  tl.to(s, { labels: 1, duration: 0.03 }, 0.9);
+  show(tl, q(".outro"), 0.89);
+}
+
 function sixty(tl: gsap.core.Timeline, stage: HTMLElement) {
   const q = gsap.utils.selector(stage);
   const cells = q("li");
@@ -355,6 +419,7 @@ function start() {
   gsap.registerPlugin(ScrollTrigger);
   document.documentElement.classList.add("motion");
   act(".open", open);
+  act(".trip", trip);
   act(".sixty", sixty);
   act(".tour", tour);
   act(".pad", pad);
