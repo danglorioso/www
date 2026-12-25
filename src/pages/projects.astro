@@ -1,6 +1,7 @@
 ---
 // Projects: a lineup of tail fins, a painted panel for each big project, then a
-// plain list of the rest. Words and colors live in src/data/liveries.ts.
+// plain list of the rest. Each big name acts out its project on scroll
+// (src/scripts/names.ts). Words and colors live in src/data/liveries.ts.
 import Livery from "../layouts/Livery.astro";
 import Fin from "../components/projects/Fin.astro";
 import { getCollection } from "astro:content";
@@ -14,13 +15,24 @@ const big = featured.map((id) => all.find((p) => p.id === id)!).filter(Boolean);
 const rest = all.filter((p) => !featured.includes(p.id)).sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
 const lineup = [...big, ...rest.filter((p) => ["logbook", "lyrics", "colors", "header-hero"].includes(p.id))];
 
+// How each name breaks into rows. --size is a share of the page's width, --tall a
+// share of its height, and --small the size on a phone.
+const set: Record<string, { rows: string[]; size: string }> = {
+  parkquest: { rows: ["ParkQuest"], size: "--size:18.4;--tall:29;--small:17.8" },
+  contrails: { rows: ["Contrails"], size: "--size:19;--tall:29;--small:19.4" },
+  "metar-decoder": { rows: ["METAR", "Decoder"], size: "--size:11.9;--tall:29;--small:19.4" },
+  planes: { rows: ["ADS-B Live", "Flight Map"], size: "--size:17;--tall:20;--small:16.6" },
+  "under-30": { rows: ["Under 30"], size: "--size:20.6;--tall:29;--small:20" },
+  mhd: { rows: ["Massachusetts", "History Day"], size: "--size:12.3;--tall:20;--small:11.8" },
+};
+const stamps = [["zion", -7], ["yose", 4], ["arch", -3], ["grca", 6], ["hale", -5]] as const;
 // Part of a real report from Boston Logan, December 25, 2026, 07:54 UTC.
 const report = [
   ["KBOS", "Boston Logan"],
-  ["21013KT", "Wind from 210° at 13 knots"],
-  ["9SM", "You can see 9 miles"],
-  ["-RA", "Light rain"],
-  ["OVC065", "Solid cloud at 6,500 feet"],
+  ["21013KT", "wind from 210° at 13 knots"],
+  ["9SM", "9 miles of visibility"],
+  ["-RA", "light rain"],
+  ["OVC065", "solid cloud at 6,500 feet"],
   ["16/15", "16°C, dew point 15°C"],
 ];
 const lines = [62, 84, 71, 40, 55, 90, 78, 66, 34, 58, 81, 73, 47, 88, 69, 52, 76, 61, 38, 83, 57, 72, 45, 86, 64, 50, 79, 68, 42, 59, 74, 87, 63, 36];
@@ -44,17 +56,37 @@ const lines = [62, 84, 71, 40, 55, 90, 78, 66, 34, 58, 81, 73, 47, 88, 69, 52, 7
 
   <div class="panels">
     {big.map((p, i) => (
-      <section class:list={["panel", `is-${p.id}`]} id={p.id} style={`--paint:${p.paint[0]};--ink:${p.paint[1]};--stripe:${p.paint[2]};--prev:${big[Math.max(0, i - 1)].paint[0]}`}>
-        <div class="words">
-          <h2>{p.name}</h2>
-          <p class="line">{p.line}</p>
-          <p class="about">{p.about}</p>
-          <p class="go">
-            <a class="solid" href={`/projects/${p.id}`} aria-label={`How ${p.name} works`}>How it works</a>
-            {p.liveUrl && !p.signIn && <a class="quiet" href={p.liveUrl}>{p.id === "under-30" ? "Install it" : "Open it"}</a>}
-          </p>
-        </div>
-        <div class="picture">
+      <>
+      <div class="mark" id={p.id}></div>
+      <section class:list={["panel", `is-${p.id}`]} data-act={p.id} style={`${set[p.id].size};--paint:${p.paint[0]};--ink:${p.paint[1]};--stripe:${p.paint[2]};--prev:${big[Math.max(0, i - 1)].paint[0]}`}>
+        <h2>
+          <span class="sr">{p.name}</span>
+          <span class="name" aria-hidden="true">
+            {set[p.id].rows.map((row) => (
+              <span class="row" data-text={row}>
+                {row.split(" ").map((word, j) => <>{j > 0 && " "}<span class="word">{[...word].map((c) => <i>{c}</i>)}</span></>)}
+              </span>
+            ))}
+          </span>
+        </h2>
+        {p.id === "metar-decoder" && (
+          <p class="report">{report.map(([code, says]) => <span><b aria-hidden="true">{code}</b><em>{says}</em></span>)}</p>
+        )}
+        <div class:list={["stage", !["parkquest", "contrails", "under-30"].includes(p.id) && "wide"]}>
+          <div class="words">
+            {p.id === "parkquest" && (
+              <div class="stamps">{stamps.map(([code, turn]) => <img src={`/projects/stamps/${code}.webp`} alt="" style={`--turn:${turn}deg`} />)}</div>
+            )}
+            <p class="line">{p.line}</p>
+            <div>
+              <p class="about">{p.about}</p>
+              <p class="go">
+                <a class="solid" href={`/projects/${p.id}`} aria-label={`How ${p.name} works`}>How it works</a>
+                {p.liveUrl && !p.signIn && <a class="quiet" href={p.liveUrl}>{p.id === "under-30" ? "Install it" : "Open it"}</a>}
+              </p>
+              {p.id === "contrails" && <p class="credit">Map © OpenStreetMap contributors, © CARTO</p>}
+            </div>
+          </div>
           {p.id === "parkquest" && (
             <div class="phones">
               {[["passport", "A passport with stamps grouped by year"], ["explore", "The home screen, with 20 of 64 parks visited"], ["feed", "A friend’s post from Olympic National Park"]].map(([s, alt]) => (
@@ -62,27 +94,17 @@ const lines = [62, 84, 71, 40, 55, 90, 78, 66, 34, 58, 81, 73, 47, 88, 69, 52, 7
               ))}
             </div>
           )}
-          {p.id === "contrails" && <><img class="screen" src="/projects/shots/contrails.webp" alt={p.shotAlt} width="1600" height="1003" loading="lazy" /><p class="credit">Map © OpenStreetMap contributors, © CARTO</p></>}
-          {p.id === "metar-decoder" && (
-            <dl class="report">{report.map(([code, says]) => <div><dt>{code}</dt><dd>{says}</dd></div>)}</dl>
-          )}
-          {p.id === "planes" && (
-            <div class="signal">
-              <p class="hex">8D4840D6 202CC371 C32CE057 6098</p>
-              <p class="flight">KLM1023</p>
-              <p>One message, as the antenna hears it and as you read it.</p>
-            </div>
-          )}
+          {p.id === "contrails" && <img class="screen" src="/projects/shots/contrails.webp" alt={p.shotAlt} width="1600" height="1003" loading="lazy" />}
           {p.id === "under-30" && (
-            <div class="code" role="img" aria-label="A function 34 lines long, with the last four marked as over the limit">
-              {lines.map((w, i) => <i class:list={[i > 29 && "over"]} style={`width:${w}%;margin-left:${i && i < 33 ? 6 + (w % 3) * 5 : 0}%`}></i>)}
-              <b>30</b>
+            <div class="code" aria-hidden="true">
+              {lines.map((w, j) => <>{j === 30 && <hr />}<i class:list={[j > 29 && "extra"]} style={`width:${w}%;margin-left:${j && j < 33 ? 6 + (w % 3) * 5 : 0}%`}></i></>)}
             </div>
           )}
-          {p.id === "mhd" && <p class="stat"><b>{p.fact![0]}</b>{p.fact![1]}</p>}
         </div>
       </section>
+      </>
     ))}
+    <div class="linger"></div>
   </div>
 
   <section class="rest">
@@ -96,3 +118,7 @@ const lines = [62, 84, 71, 40, 55, 90, 78, 66, 34, 58, 81, 73, 47, 88, 69, 52, 7
     </ul>
   </section>
 </Livery>
+
+<script>
+  import "../scripts/names";
+</script>

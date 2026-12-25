@@ -3,7 +3,7 @@
    src/data/liveries.ts. */
 .livery {
   --cut: clamp(28px, 5vw, 72px);
-  --edge: max(1.5rem, calc((100vw - 78rem) / 2));
+  --edge: max(1.25rem, 4vw);
   background: #0f172a;
   color: #fff;
   font: 400 1.125rem/1.5 -apple-system, "SF Pro Text", BlinkMacSystemFont, "Archivo Variable", system-ui, sans-serif;
@@ -147,50 +147,113 @@
   }
 }
 
-/* Panels slide over one another. The cut corner is painted in the previous
-   panel's color, since a real cut would show through the whole stack. */
+/* Panels slide over one another, and each holds still for half a screen while
+   its name finishes. The cut corner is painted in the previous panel's color,
+   since a real cut would show through the whole stack. */
+.panels {
+  --hold: 0svh;
+  display: flex;
+  flex-direction: column;
+}
+.linger {
+  height: var(--hold);
+}
+.mark {
+  /* A jump lands once the name has played. */
+  scroll-margin-top: calc(var(--hold) * -0.76);
+}
 .panel {
   position: relative;
   min-height: 100svh;
-  padding: 7rem var(--edge) 4rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: clamp(2rem, 5vw, 5rem);
-  align-items: center;
+  padding: 6.5rem var(--edge) 3.5rem;
+  display: flex;
+  flex-direction: column;
   background: var(--paint);
   color: var(--ink);
   overflow: clip;
 }
-.panel + .panel {
+.mark ~ .panel ~ .panel {
   background: linear-gradient(135deg, var(--prev) calc(var(--cut) * 0.7071), var(--paint) calc(var(--cut) * 0.7071 + 0.5px));
 }
 @media (min-width: 901px) and (min-height: 700px) {
+  .panels {
+    --hold: 50svh;
+  }
   .panel {
     position: sticky;
     top: 0;
     height: 100svh;
+    margin-bottom: var(--hold);
   }
-  .panel + .panel {
+  .panel:nth-last-child(2) {
+    margin-bottom: 0;
+  }
+  .mark ~ .panel ~ .panel {
     margin-top: calc(var(--cut) * -1);
   }
 }
-.panel h2 {
-  font-size: clamp(2.9rem, 6.4vw, 6.2rem);
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-.is-mhd h2,
-.is-planes h2 {
-  font-size: clamp(2.1rem, 11vw, 2.7rem);
+.name {
+  position: relative;
+  display: block;
+  font-size: min(var(--size) * 1vw, var(--tall) * 1svh);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  margin-left: -0.05em;
+  white-space: nowrap;
+}
+.row {
+  display: block;
+}
+.word,
+.name i {
+  display: inline-block;
+  font-style: normal;
+}
+.stage {
+  flex: 1;
+  margin-top: clamp(1.75rem, 4svh, 3rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 2.5rem clamp(2rem, 5vw, 5rem);
+}
+@media (min-width: 901px) and (min-height: 700px) {
+  .stage {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+.words {
+  align-self: end;
+}
+.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wide .words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1rem clamp(2rem, 5vw, 5rem);
+}
+.wide .line,
+.wide .about {
+  margin-top: 0;
 }
 .line {
   margin-top: 1.1rem;
-  font-size: clamp(1.4rem, 2.3vw, 2.1rem);
-  letter-spacing: -0.025em !important;
+  font-size: clamp(1.5rem, 2.7vw, 2.6rem);
+  letter-spacing: -0.03em !important;
   line-height: 1.12 !important;
 }
 .about {
-  margin-top: 1.25rem;
-  max-width: 33rem;
-  font-size: clamp(1.05rem, 1.3vw, 1.2rem);
+  margin-top: 1rem;
+  max-width: 36rem;
+  font-size: clamp(1.05rem, 1.3vw, 1.25rem);
 }
 .go {
   display: flex;
@@ -227,7 +290,7 @@
   clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
 }
 .panel .screen {
-  width: max(100%, 58vw);
+  width: max(100%, 60vw);
   max-width: none;
 }
 .phones {
@@ -248,63 +311,100 @@
   margin-bottom: 9%;
 }
 
-.report div {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 1rem;
-  align-items: baseline;
-  padding: 0.55em 0;
-  border-top: 2px solid color-mix(in srgb, var(--ink) 28%, transparent);
+/* ParkQuest: stamps land above the words, in the passport's cream ink */
+.stamps {
+  display: flex;
+  gap: 4%;
+  align-items: center;
+  margin-bottom: 1.75rem;
 }
-.report dt {
-  font-size: clamp(1.7rem, 3.7vw, 3.4rem);
-  font-weight: 800;
+.stamps img {
+  width: 16.8%;
+  height: auto;
+  transform: rotate(var(--turn));
+  filter: brightness(0) invert(0.96) sepia(0.12);
+}
+
+/* Contrails: the name climbs, so leave it sky. A flat copy stays on the ground. */
+.is-contrails {
+  --climb: min(var(--size) * 0.5vw, var(--tall) * 0.5svh);
+  padding-top: calc(5.5rem + var(--climb));
+}
+.is-contrails .row {
+  isolation: isolate;
+}
+.is-contrails .row::before {
+  content: attr(data-text);
+  position: absolute;
+  z-index: -1;
+  color: color-mix(in srgb, var(--ink) 13%, var(--paint));
+}
+
+/* METAR: code, then English */
+.report {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15em 0.32em;
+  margin-top: 0.8em;
+  font-size: clamp(1.5rem, 4vw, 4.2rem);
+  font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1;
+  line-height: 1.12;
+}
+.report b {
+  display: none;
+  font-weight: 700;
   color: var(--stripe);
 }
-.report dd {
-  margin: 0;
-  font-size: clamp(1rem, 1.5vw, 1.3rem);
-  font-weight: 600;
+.report em {
+  font-style: normal;
+}
+.report span:not(:last-child) em::after {
+  content: ",";
+}
+.report .coded b {
+  display: inline;
+}
+.report .coded em {
+  display: none;
 }
 
-.signal .hex {
-  font: 500 clamp(1.15rem, 2.2vw, 2rem)/1.35 ui-monospace, Menlo, monospace;
-}
-.signal .flight {
-  font-size: clamp(4rem, 10.5vw, 10rem);
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 1;
-  margin: 0.08em 0 0.12em -0.04em;
+/* ADS-B: still hex */
+.name i.raw {
+  color: color-mix(in srgb, var(--ink) 38%, var(--paint));
 }
 
+/* Under 30: the function grows with the count. Over the limit, the panel goes red. */
+.is-under-30.over {
+  --paint: #c0141b !important;
+  --ink: #fff !important;
+}
+.is-under-30 .word:last-child {
+  font-variant-numeric: tabular-nums;
+}
 .code {
-  position: relative;
+  align-self: end;
   display: grid;
   gap: 5px;
 }
 .code i {
-  height: clamp(6px, 1.15svh, 11px);
-  max-width: 82%;
-  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  height: clamp(5px, 0.85svh, 10px);
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
 }
-.code .over {
+.code hr {
+  margin: 0;
+  border: 0;
+  height: 3px;
   background: var(--ink);
 }
-.code b {
-  position: absolute;
-  right: 0;
-  bottom: 11.8%;
-  padding-bottom: 0.02em;
-  border-bottom: 3px solid var(--ink);
-  width: 100%;
-  text-align: right;
-  font-size: clamp(5rem, 13vw, 13rem);
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 0.86;
+.code .extra {
+  background: var(--ink);
+  visibility: hidden;
+}
+
+/* History Day: letters as bars */
+.is-mhd .name i {
+  transform-origin: 50% 83%;
 }
 
 .stat {
@@ -361,9 +461,11 @@
 }
 
 @media (min-width: 901px) {
-  .is-mhd h2,
-  .is-planes h2 {
-    font-size: clamp(2.7rem, 5vw, 4.9rem);
+  .is-metar-decoder .row {
+    display: inline-block;
+  }
+  .is-metar-decoder .row + .row {
+    margin-left: 0.24em;
   }
 }
 
@@ -467,12 +569,24 @@
 
 @media (max-width: 900px) {
   .panel {
+    justify-content: center;
+    padding-block: 6.5rem 4rem;
+  }
+  .is-contrails {
+    --climb: calc(var(--small) * 0.5vw);
+  }
+  .name {
+    font-size: calc(var(--small) * 1vw);
+  }
+  .stage {
+    flex: none;
+  }
+  .stage,
+  .wide .words {
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    padding-block: 6rem 4rem;
   }
   .panel .screen {
-    width: calc(100% + 1.5rem);
+    width: calc(100% + var(--edge));
   }
   .rest a {
     grid-template-columns: 1fr auto;
@@ -506,5 +620,14 @@
 @media (prefers-reduced-motion: no-preference) {
   html:has(.livery) {
     scroll-behavior: smooth;
+  }
+}
+@media (max-width: 350px) {
+  .topbar {
+    padding-inline: 0.75rem;
+  }
+  .topbar nav {
+    gap: 0.7rem;
+    font-size: 0.85rem;
   }
 }
