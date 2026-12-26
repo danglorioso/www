@@ -1,225 +1,26 @@
 ---
 import { getCollection } from "astro:content";
-import Layout from "../layouts/Layout.astro";
-import BlogCard from "../components/blog/BlogCard.astro";
+import Livery from "../layouts/Livery.astro";
+import Newsletter from "../components/site/Newsletter.astro";
 
-// Get all blog posts that aren't drafts and sort by date (with newest first)
-const allPosts = await getCollection("blog", ({ data }) => {
-  return data.draft !== true;
-});
-
-const sortedPosts = allPosts.sort((a, b) => {
-  return b.data.pubDate.getTime() - a.data.pubDate.getTime();
-});
-
-// Get unique categories from all posts (flattening arrays)
-const categorySet = new Set<string>();
-sortedPosts.forEach((p) => {
-  if (p.data.categories && Array.isArray(p.data.categories)) {
-    p.data.categories.forEach((cat) => {
-      if (cat && typeof cat === "string" && cat.trim() !== "") {
-        categorySet.add(cat);
-      }
-    });
-  }
-});
-const categories = Array.from(categorySet).sort();
+const posts = (await getCollection("blog", ({ data }) => data.draft !== true)).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const day = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 ---
 
-<Layout title="Blog" description="">
-  <section id="blog">
-    <div class="h-full w-full flex flex-col gap-6">
-      <!-- Page Header with Category Filter -->
-      <section class="flex items-start justify-between gap-4 flex-wrap">
-        <h1 class="text-4xl font-bold text-text-primary">Blog</h1>
-        <div class="relative w-full sm:w-64">
-          <select
-            id="category-filter"
-            class="w-full px-4 py-2.5 bg-bg-card rounded-lg text-text-primary border border-border-tertiary focus:ring-1 focus:ring-accent-primary focus:outline-none focus:border-accent-primary appearance-none cursor-pointer"
-          >
-            <option value="">All Categories</option>
-            {categories.map((category) => (
-              <option value={category}>{category}</option>
-            ))}
-          </select>
-          <svg
-            class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-secondary pointer-events-none"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </div>
-      </section>
-
-      <!-- Blog Posts List -->
-      <div id="blog-container" class="flex flex-col gap-6">
-        {
-          sortedPosts.map((post) => (
-            <div
-              class="blog-item"
-              data-categories={post.data.categories ? JSON.stringify(post.data.categories) : "[]"}
-            >
-              <a href={`/blog/${post.id}`} class="block group">
-                <BlogCard
-                  title={post.data.title}
-                  description={post.data.description}
-                  pubDate={post.data.pubDate.toISOString()}
-                  tags={post.data.tags ?? []}
-                  categories={post.data.categories ?? []}
-                  featured={post.data.featured}
-                />
-              </a>
-            </div>
-          ))
-        }
-      </div>
-
-      <!-- No Results Message -->
-      <div id="no-results" class="hidden text-center py-12">
-        <p class="text-text-secondary text-lg">No posts found in this category.</p>
-      </div>
-
-      <!-- Newsletter Signup -->
-      <section class="mt-8 pt-16 border-t border-border-primary">
-        <div class="text-center">
-          <h3 class="text-3xl font-bold text-text-primary mb-4">
-            Subscribe to my newsletter
-          </h3>
-          <p class="text-text-tertiary mb-8 max-w-md mx-auto">
-            Get notified when I publish new posts.
-          </p>
-
-          <form
-            id="newsletter-form"
-            class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
-          >
-            <input
-              name="email"
-              type="email"
-              placeholder="Email address"
-              class="flex-1 bg-bg-overlay backdrop-blur-sm border border-border-tertiary text-text-primary placeholder:text-text-secondary rounded-md px-4 py-3 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary transition-all duration-200"
-              required
-            />
-            <button
-              type="submit"
-              class="bg-accent-secondary hover:bg-accent-hover text-text-primary font-semibold py-3 px-6 rounded-md transition-all duration-200 hover:scale-105"
-            >
-              Sign up
-            </button>
-          </form>
-
-          <p id="form-message" class="mt-4 text-sm"></p>
-
-          <script>
-            const form = document.getElementById(
-              "newsletter-form"
-            ) as HTMLFormElement | null;
-            const message = document.getElementById(
-              "form-message"
-            ) as HTMLParagraphElement | null;
-
-            if (form && message) {
-              form.addEventListener("submit", async (e) => {
-                e.preventDefault();
-
-                const emailInput = form.elements.namedItem(
-                  "email"
-                ) as HTMLInputElement;
-                const email = emailInput?.value;
-
-                if (!email) {
-                  message.textContent = "Please enter an email address.";
-                  message.className = "mt-4 text-sm text-red-400";
-                  return;
-                }
-
-                try {
-                  const res = await fetch("/api/subscribe", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email }),
-                  });
-
-                  const data = await res.json();
-
-                  if (res.ok) {
-                    message.textContent = "Thanks for subscribing!";
-                    message.className = "mt-4 text-sm text-green-400";
-                    form.reset();
-                  } else {
-                    message.textContent =
-                      data?.detail ||
-                      data?.error ||
-                      "Something went wrong. Try again.";
-                    message.className = "mt-4 text-sm text-red-400";
-                  }
-                } catch (error) {
-                  message.textContent = "Something went wrong. Try again.";
-                  message.className = "mt-4 text-sm text-red-400";
-                }
-              });
-            }
-          </script>
-        </div>
-      </section>
-    </div>
+<Livery title="Blog" description="Dan Glorioso writes about projects, new tools, and problems worth solving.">
+  <section class="blog">
+    <h1>Blog</h1>
+    <ul>
+      {posts.map((p) => (
+        <li>
+          <a href={`/blog/${p.id}`}>
+            <h2>{p.data.title}</h2>
+            <p>{p.data.description}</p>
+            <time datetime={p.data.pubDate.toISOString()}>{day(p.data.pubDate)}</time>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
-
-  <script>
-    (function () {
-      const categoryFilter = document.getElementById("category-filter");
-      const blogContainer = document.getElementById("blog-container");
-      const blogItems = document.querySelectorAll(".blog-item");
-      const noResults = document.getElementById("no-results");
-
-      function filterPosts() {
-        if (!categoryFilter || !blogContainer || !noResults) {
-          return;
-        }
-        const categoryFilterElement = categoryFilter as HTMLSelectElement;
-        const selectedCategory = categoryFilterElement.value;
-        let visibleCount = 0;
-
-        blogItems.forEach((item) => {
-          const itemElement = item as HTMLElement;
-          const categoriesJson = itemElement.dataset.categories || "[]";
-          let postCategories: string[] = [];
-          try {
-            postCategories = JSON.parse(categoriesJson);
-          } catch (e) {
-            // Fallback to empty array if parsing fails
-            postCategories = [];
-          }
-
-          const matchesCategory =
-            !selectedCategory || postCategories.includes(selectedCategory);
-
-          if (matchesCategory) {
-            itemElement.style.display = "";
-            visibleCount++;
-          } else {
-            itemElement.style.display = "none";
-          }
-        });
-
-        // Show/hide no results message
-        if (visibleCount === 0 && selectedCategory) {
-          noResults.classList.remove("hidden");
-          blogContainer.classList.add("hidden");
-        } else {
-          noResults.classList.add("hidden");
-          blogContainer.classList.remove("hidden");
-        }
-      }
-
-      categoryFilter?.addEventListener("change", filterPosts);
-    })();
-  </script>
-</Layout>
+  <Newsletter />
+</Livery>

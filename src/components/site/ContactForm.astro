@@ -1,0 +1,70 @@
+<form class="form" id="contact-form" action="https://formspree.io/f/mvgqjlgv" method="POST" novalidate>
+  <input type="text" name="_gotcha" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <input type="hidden" name="_subject" value="New message from danglorioso.com" />
+  <p class="field">
+    <label for="name">Name</label>
+    <input id="name" name="name" autocomplete="name" required aria-describedby="name-error" />
+    <span class="error" id="name-error"></span>
+  </p>
+  <p class="field">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" />
+    <span class="error" id="email-error"></span>
+  </p>
+  <p class="field">
+    <label for="company">Company (optional)</label>
+    <input id="company" name="company" autocomplete="organization" />
+  </p>
+  <p class="field wide">
+    <label for="message">Message</label>
+    <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
+    <span class="error" id="message-error"></span>
+  </p>
+  <div class="go wide">
+    <button class="solid" type="submit">Send message</button>
+    <p id="form-status" role="status"></p>
+  </div>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contact-form")!;
+  const button = form.querySelector("button")!;
+  const status = document.querySelector<HTMLElement>("#form-status")!;
+  const wrong: Record<string, (value: string) => string> = {
+    name: (v) => (v ? "" : "Add your name."),
+    email: (v) => (!v ? "Add your email so I can write back." : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "" : "Check this address. It should look like name@example.com."),
+    message: (v) => (v ? "" : "Write a message first."),
+  };
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+
+  function check(name: string) {
+    const el = field(name);
+    const text = wrong[name](el.value.trim());
+    document.getElementById(`${name}-error`)!.textContent = text;
+    el.setAttribute("aria-invalid", String(!!text));
+    return !text;
+  }
+  for (const name of Object.keys(wrong)) {
+    field(name).addEventListener("input", () => field(name).getAttribute("aria-invalid") === "true" && check(name));
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const bad = Object.keys(wrong).filter((name) => !check(name));
+    if (bad.length) return field(bad[0]).focus();
+    button.disabled = true;
+    status.textContent = "Sending…";
+    try {
+      const res = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.errors?.[0]?.message ?? data?.error ?? "");
+      form.reset();
+      status.textContent = "Message sent. Thank you!";
+    } catch (err) {
+      const why = err instanceof Error && !(err instanceof TypeError) ? err.message : "";
+      status.textContent = why || "Your message didn’t send. Try again, or email dan@danglorioso.com.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

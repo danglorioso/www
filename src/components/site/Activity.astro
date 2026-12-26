@@ -1,0 +1,74 @@
+---
+// A year of GitHub contributions. The page arrives without them, and the script
+// asks /api/github-contributions, then keeps the answer for an hour.
+---
+
+<section class="activity" data-activity>
+  <h2><b data-total>A year</b> <span data-label>of code on GitHub</span></h2>
+  <div class="year" tabindex="0" role="img" aria-label="A square for each day of the last year, brighter on days with more contributions">
+    {Array.from({ length: 53 }, () => <div>{Array.from({ length: 7 }, () => <i></i>)}</div>)}
+  </div>
+  <p class="day" data-day>Each square is a day. The brighter it is, the more I made that day.</p>
+</section>
+
+<script>
+  interface Day { contributionCount: number; date: string }
+  interface Year { totalContributions: number; weeks: { contributionDays: Day[] }[] }
+  const KEY = "activity-contributions";
+  const HOUR = 60 * 60 * 1000;
+  const root = document.querySelector<HTMLElement>("[data-activity]")!;
+  const year = root.querySelector<HTMLElement>(".year")!;
+  const day = root.querySelector<HTMLElement>("[data-day]")!;
+  const level = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 9 ? 3 : 4);
+
+  function kept(): Year | null {
+    try {
+      if (Date.now() - Number(localStorage.getItem(`${KEY}-time`)) > HOUR) return null;
+      return JSON.parse(localStorage.getItem(KEY) ?? "null");
+    } catch {
+      return null;
+    }
+  }
+
+  async function load(): Promise<Year> {
+    const old = kept();
+    if (old?.weeks) return old;
+    const res = await fetch("/api/github-contributions");
+    const data = await res.json();
+    if (!res.ok || !data?.weeks) throw new Error("No contributions");
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      localStorage.setItem(`${KEY}-time`, String(Date.now()));
+    } catch {}
+    return data;
+  }
+
+  load()
+    .then((data) => {
+      root.querySelector("[data-total]")!.textContent = data.totalContributions.toLocaleString("en-US");
+      root.querySelector("[data-label]")!.textContent = "contributions on GitHub in the last year";
+      year.replaceChildren(
+        ...data.weeks.map((week) => {
+          const column = document.createElement("div");
+          for (const d of week.contributionDays) {
+            const square = document.createElement("i");
+            square.dataset.level = String(level(d.contributionCount));
+            square.dataset.date = d.date;
+            square.dataset.count = String(d.contributionCount);
+            column.append(square);
+          }
+          return column;
+        }),
+      );
+      year.scrollLeft = year.scrollWidth;
+      year.addEventListener("pointerover", (e) => {
+        const { date, count } = (e.target as HTMLElement).dataset;
+        if (!date) return;
+        const when = new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+        day.textContent = `${count} ${count === "1" ? "contribution" : "contributions"} on ${when}.`;
+      });
+    })
+    .catch(() => {
+      day.innerHTML = 'GitHub didn’t answer just now. <a href="/github">See the graph there</a>.';
+    });
+</script>

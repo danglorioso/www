@@ -1,15 +1,14 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import ContactForm from "../components/ContactForm.astro";
+import Livery from "../layouts/Livery.astro";
+import ContactForm from "../components/site/ContactForm.astro";
 ---
 
-<Layout title="Contact" description="Get in touch with me">
-  <section id="contact">
-    <div class="h-full w-full flex flex-col gap-6">
-      <section class="">
-        <h1 class="text-4xl font-bold text-text-primary">Contact Me</h1>
-      </section>
-      <ContactForm />
+<Livery title="Contact" description="Send Dan Glorioso a message.">
+  <section class="white contact">
+    <div>
+      <h1>Say hello</h1>
+      <p class="about">Have a project, a job, or a question? Write to me here, or at <a href="mailto:dan@danglorioso.com">dan@danglorioso.com</a>.</p>
     </div>
+    <ContactForm />
   </section>
-</Layout>
+</Livery>

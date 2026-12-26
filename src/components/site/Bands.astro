@@ -1,0 +1,20 @@
+---
+// The big projects as painted stripes, each with its tail fin at the end.
+import Fin from "../projects/Fin.astro";
+import { getCollection } from "astro:content";
+import { featured, liveries } from "../../data/liveries";
+const icons = Object.fromEntries((await getCollection("projects")).map((e) => [e.id, e.data.favicon]));
+const bands = featured.map((id, i) => ({ id, ...liveries[id], prev: i ? liveries[featured[i - 1]].paint[0] : "#0f172a" }));
+---
+
+<ul class="bands">
+  {bands.map((b) => (
+    <li style={`--paint:${b.paint[0]};--ink:${b.paint[1]};--prev:${b.prev}`}>
+      <a href={`/projects/${b.id}`}>
+        <b>{b.name}</b>
+        <span>{b.line}</span>
+        <Fin paint={b.paint} icon={icons[b.id]} id={`band-${b.id}`} />
+      </a>
+    </li>
+  ))}
+</ul>

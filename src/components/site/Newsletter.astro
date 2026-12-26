@@ -1,0 +1,30 @@
+<section class="white news">
+  <h2>Get new posts by email</h2>
+  <form class="sign" id="newsletter-form">
+    <label class="sr" for="news-email">Email address</label>
+    <input id="news-email" name="email" type="email" autocomplete="email" placeholder="Email address" required />
+    <button class="solid" type="submit">Sign up</button>
+  </form>
+  <p id="news-status" role="status"></p>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#newsletter-form")!;
+  const status = document.querySelector<HTMLElement>("#news-status")!;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    status.textContent = "Signing you up…";
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: new FormData(form).get("email") }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) form.reset();
+      status.textContent = res.ok ? "You’re signed up. Thank you!" : data?.detail || data?.error || "That didn’t work. Try again in a minute.";
+    } catch {
+      status.textContent = "That didn’t work. Check your connection and try again.";
+    }
+  });
+</script>
