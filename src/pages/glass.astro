@@ -1,10 +1,10 @@
 ---
-// Test page: the white glass look, its dark twin, the sliding menu, and new monograms.
+// Test page: the white glass look, its dark twin, a sliding menu, and new monograms.
 import "@fontsource-variable/archivo";
 import "../styles/glass.css";
 import Mark from "../components/site/Mark.astro";
 
-const nav = ["Home", "About", "Projects", "Blog", "Contact"];
+const nav = ["About", "Projects", "Blog", "Contact"];
 const marks = [
   ["cursor", "Cursor", "The bar of the G is a text cursor. It blinks when you point at it."],
   ["gate", "AND gate", "D is the circuit symbol for AND. Its output is wired to the G."],
@@ -21,8 +21,11 @@ const marks = [
     <meta name="robots" content="noindex" />
     <title>Glass, light and dark | Dan Glorioso</title>
     <script is:inline>
-      // Before first paint: the saved choice, or whatever the device is set to.
-      document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      // Light or dark follows the device, before first paint and if it changes later.
+      const night = matchMedia("(prefers-color-scheme: dark)");
+      const match = () => (document.documentElement.dataset.theme = night.matches ? "dark" : "light");
+      match();
+      night.addEventListener("change", match);
     </script>
   </head>
   <body>
@@ -31,17 +34,11 @@ const marks = [
       {["/looks/park", "/projects/shots/parkquest-explore", "/looks/badges", "/looks/map"].map((s) => <img src={`${s}.webp`} alt="" />)}
     </div>
 
-    <a class="glass corner home" href="#top" aria-label="Dan Glorioso, home">
-      {marks.map(([id]) => <span data-for={id}><Mark kind={id} /></span>)}
-    </a>
     <nav class="glass slide" aria-label="Main">
       <i class="thumb" aria-hidden="true"></i>
-      {nav.map((n, i) => <a href={`#${n.toLowerCase()}`} aria-current={i === 0 ? "page" : undefined}>{n}</a>)}
+      <a class="home" href="#home" aria-label="Home" aria-current="page">{marks.map(([id]) => <span data-for={id}><Mark kind={id} /></span>)}</a>
+      {nav.map((n) => <a href={`#${n.toLowerCase()}`}>{n}</a>)}
     </nav>
-    <button class="glass corner theme" type="button" aria-label="Dark mode">
-      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg>
-      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2Z"></path></svg>
-    </button>
 
     <main id="top">
       <section class="top">
@@ -56,7 +53,7 @@ const marks = [
 
       <section class="block">
         <h2>Projects</h2>
-        <article class="card grainy" style="--mesh:url(/looks/mesh-green.webp)">
+        <article class="card grainy" style="--mesh:url(/looks/mesh-parkquest.webp)">
           <div class="phones">
             <img src="/projects/shots/parkquest-explore.webp" width="560" height="1217" alt="ParkQuest’s Explore screen" />
             <img src="/projects/shots/parkquest-passport.webp" width="560" height="1217" alt="ParkQuest’s passport, with park stamps" />
@@ -68,7 +65,7 @@ const marks = [
             <a class="btn main" href="/projects/parkquest">See ParkQuest</a>
           </div>
         </article>
-        <article class="card grainy" data-theme="dark" style="--mesh:url(/looks/mesh-dusk.webp)">
+        <article class="card grainy" data-theme="dark" style="--mesh:url(/looks/mesh-contrails.webp)">
           <img class="window" src="/projects/shots/contrails.webp" width="1600" height="1003" alt="Colored flight paths rising above a dark map of the United States" />
           <div class="glass caption">
             <h3>Contrails</h3>
@@ -80,7 +77,7 @@ const marks = [
 
       <section class="block">
         <h2>Pick a monogram</h2>
-        <p class="hint">Choose one to see it in the top corner.</p>
+        <p class="hint">Choose one to see it in the menu.</p>
         <div class="marks">
           {marks.map(([id, name, why]) => (
             <button type="button" class="glass tile" data-pick={id} aria-pressed={id === "cursor" ? "true" : "false"}>
@@ -109,15 +106,6 @@ const marks = [
     a.setAttribute("aria-current", "page");
     nav.style.setProperty("--at", String(i));
   }));
-
-  const theme = document.querySelector<HTMLButtonElement>(".theme")!;
-  const say = () => theme.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
-  say();
-  theme.addEventListener("click", () => {
-    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("theme", root.dataset.theme);
-    say();
-  });
 
   const picks = [...document.querySelectorAll<HTMLButtonElement>("[data-pick]")];
   picks.forEach((b) => b.addEventListener("click", () => {
