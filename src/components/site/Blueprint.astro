@@ -9,7 +9,6 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
 <div class="bp" aria-hidden="true">
   <canvas class="ruler across"></canvas>
   <canvas class="ruler down"></canvas>
-  <i class="hair x"></i><i class="hair y"></i>
   <svg class="leader"><polyline /><circle r="3.5" /></svg>
   <svg class="tape"><line class="edge" /><line class="edge" /><line class="run" /><text></text></svg>
 </div>
@@ -142,8 +141,7 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
   addEventListener("resize", resized);
   resized();
 
-  // The crosshair follows the pointer. The tape measures any empty stretch of paper.
-  const hairs = [one<HTMLElement>(".hair.x"), one<HTMLElement>(".hair.y")];
+  // The rulers mark where the pointer is. The tape measures any empty stretch of paper.
   const tape = one<SVGSVGElement>(".tape");
   const [a, b, run] = tape.querySelectorAll("line");
   const label = tape.querySelector("text")!;
@@ -169,15 +167,11 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
   addEventListener("pointermove", (e) => {
     if (!on() || e.pointerType !== "mouse") return;
     mouse = { x: e.clientX, y: e.clientY };
-    hairs[0].style.transform = `translateX(${e.clientX}px)`;
-    hairs[1].style.transform = `translateY(${e.clientY}px)`;
-    root.classList.add("aim");
     if (from) stretch(e.clientX, e.clientY, e.shiftKey);
     rulers();
   });
   document.addEventListener("pointerleave", () => {
     mouse = null;
-    root.classList.remove("aim");
     rulers();
   });
   const paper = (t: EventTarget | null) => t instanceof Element && !t.closest("a, button, input, .box, .menu, .looks, .block, h1, h2, h3, p, img, .foot li");

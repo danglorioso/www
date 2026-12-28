@@ -165,15 +165,11 @@
   .gels::after { content: "⌀ 330"; position: absolute; z-index: 1; top: var(--y); left: var(--x); padding: 3px 7px; background: #fff; color: #113a7c; font: 400 0.75rem/1 var(--mono); translate: -50% -50%; }
   .lit .gels::before, .lit .gels::after { display: none; }
 
-  /* Rulers, crosshair, and tape */
+  /* Rulers and tape */
   .bp { display: block; }
   .ruler { position: fixed; z-index: 4; display: block; background: #0f3470; }
   .ruler.across { top: 0; left: 0; width: 100%; height: 22px; border-bottom: 1px solid #7fa6e0; }
   .ruler.down { top: 22px; left: 0; width: 22px; height: calc(100% - 22px); border-right: 1px solid #7fa6e0; }
-  .hair { position: fixed; z-index: 3; top: 0; left: 0; background: rgb(255 212 121 / 0.34); opacity: 0; pointer-events: none; }
-  .hair.x { width: 1px; height: 100%; }
-  .hair.y { width: 100%; height: 1px; }
-  &.aim .hair { opacity: 1; }
   .tape { position: absolute; z-index: 3; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
   .tape.out { opacity: 1; }
   .tape line { stroke: #ffd479; stroke-width: 1.5; }
@@ -225,7 +221,7 @@
   }
   @media (max-width: 700px) {
     body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
-    .ruler.down, .hair { display: none; }
+    .ruler.down { display: none; }
     .menu { top: auto; }
     .social.top { top: 30px; }
     main > .hello:first-child { margin-top: 36px; }
