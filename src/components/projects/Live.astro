@@ -1,0 +1,58 @@
+---
+// A big project you can try right on its card. The words link to the project's page.
+import { projects } from "../../data/projects";
+interface Props { id: string; wide?: boolean }
+const { id, wide } = Astro.props;
+const p = projects[id];
+const stamps = [["arch", "Arches"], ["yose", "Yosemite"], ["zion", "Zion"], ["grca", "Grand Canyon"]];
+// Part of a real report from Boston Logan, December 25, 2026, 07:54 UTC.
+const report = [["KBOS", "Boston Logan airport"], ["21013KT", "Wind from 210° at 13 knots"], ["9SM", "You can see 9 miles"], ["-RA", "Light rain"], ["OVC065", "Solid cloud at 6,500 feet"], ["16/15", "16°C, with a dew point of 15°C"], ["A2979", "Air pressure of 29.79 inches"]].slice(0, 6);
+const plays = [["touchdown", "Touchdown"], ["field-goal", "Field goal"], ["interception", "Interception"], ["lead-change", "Lead change"]];
+const widths = Array.from({ length: 40 }, (_, i) => 38 + ((i * 37) % 53));
+---
+
+<article class:list={["box project live", wide && "wide"]} data-live={id}>
+  <div class:list={["stage", `on-${id}`]}>
+    {id === "parkquest" && (
+      <>
+        {stamps.map(([s, name]) => <img class="stamp" src={`/projects/stamps/${s}.webp`} alt={`${name} stamp`} width="480" height="480" />)}
+        {["explore", "passport", "feed"].map((s) => <img class="phone" src={`/projects/shots/parkquest-${s}.webp`} alt="" width="560" height="1217" />)}
+        <button class="btn" type="button" data-again>Stamp again</button>
+      </>
+    )}
+    {id === "contrails" && (
+      <>
+        <canvas role="img" aria-label="Flight paths arcing over a flat grid, seen from the side"></canvas>
+        <label class="slide"><span>Height</span><input type="range" min="0" max="100" value="0" /></label>
+      </>
+    )}
+    {id === "metar-decoder" && (
+      <>
+        <p class="codes">{report.map(([code, says], i) => <button type="button" data-says={says} aria-pressed={i === 0 ? "true" : "false"}>{code}</button>)}</p>
+        <p class="says" aria-live="off">{report[0][1]}</p>
+      </>
+    )}
+    {id === "under-30" && (
+      <>
+        <div class="func" aria-hidden="true">{widths.map((w, i) => <i style={`width:${w}%;margin-left:${i ? 5 + (i % 3) * 4 : 0}%`}></i>)}</div>
+        <output>30</output>
+        <label class="slide"><span>Lines</span><input type="range" min="1" max="40" value="30" /></label>
+      </>
+    )}
+    {id === "planes" && (
+      <>
+        <label><span>Name your plane</span><input type="text" value="KLM1023" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+        <p class="hex" aria-label="The message as sent over the radio">8D4840D6 202CC371 C32CE057 6098</p>
+        <p class="note">What an antenna would hear</p>
+      </>
+    )}
+    {id === "fantasy-scoreboard" && (
+      <>
+        <img class="game" src="/projects/shots/fantasy-tv.webp" alt="" width="1920" height="1080" />
+        <div class="alert">{plays.map(([s, name], i) => <img class:list={[i === 0 && "up"]} src={`/projects/shots/fantasy-${s}.webp`} alt={`The scoreboard during this: ${name}`} width="1440" height="360" />)}</div>
+        <p class="plays">{plays.map(([, name], i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"}>{name}</button>)}</p>
+      </>
+    )}
+  </div>
+  <a class="words" href={`/projects/${id}`}><h3>{p.name}</h3><p>{p.line}</p></a>
+</article>

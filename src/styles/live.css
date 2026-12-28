@@ -1,0 +1,93 @@
+/* Home: the planes at the top, and the project cards you can use. */
+.takeoff { position: relative; display: grid; align-content: center; min-height: min(100svh, 860px); margin-top: -150px; padding: 110px 0 60px; }
+.takeoff .hello { position: relative; pointer-events: none; }
+.takeoff .hello a { pointer-events: auto; }
+.sky { position: absolute; inset: 0 calc(50% - 50vw); overflow: hidden; }
+.sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plane { position: absolute; top: 0; left: 0; width: 0; height: 0; color: var(--ink); }
+.plane[hidden] { display: none; }
+/* A target bigger than the plane, so it's easy to catch. */
+.plane::before { content: ""; position: absolute; inset: -26px -30px; }
+.plane svg { position: absolute; top: -13px; left: -13px; width: 26px; fill: currentColor; }
+.plane span { position: absolute; top: 17px; left: -10px; padding: 5px 10px; border: 1px solid transparent; border-radius: 10px; white-space: nowrap; transition: background 0.2s, border-color 0.2s; }
+.plane.flip span { left: auto; right: -10px; text-align: right; }
+.plane b { display: block; color: var(--soft); font-size: 0.8125rem; font-weight: 500; line-height: 1.3; }
+.plane small { display: none; color: var(--soft); font-size: 0.8125rem; line-height: 1.35; }
+.plane:hover { z-index: 1; }
+.plane:hover svg { color: #9cc5ff; }
+.plane:hover span { border-color: var(--line-lit); background: var(--card); }
+.plane:hover b { color: var(--ink); }
+.plane:hover small { display: block; }
+.sky button { position: absolute; bottom: 10px; left: 50%; min-height: 32px; padding: 0 12px; color: var(--quiet); font-size: 0.8125rem; translate: -50% 0; }
+.sky button:hover { color: var(--ink); }
+
+#try { scroll-margin-top: 100px; }
+.live { display: grid; grid-template-rows: 1fr auto; }
+.wide { grid-column: 1 / -1; }
+.live .words { display: block; transition: background 0.2s; }
+.live .words:hover { background: rgb(148 180 240 / 0.07); }
+.live .words:focus-visible { outline-offset: -3px; }
+.stage { position: relative; height: 290px; overflow: hidden; background: #14265a; }
+.wide .stage { height: 400px; }
+.wide .words { text-align: center; }
+
+/* Stamps are inked in white here, to match the page. */
+.stamp { position: absolute; width: 132px; height: auto; filter: brightness(0) invert(1); }
+.stamp:nth-of-type(1) { top: 40px; left: 4.5%; }
+.stamp:nth-of-type(2) { top: 40px; right: 4.5%; }
+.stamp:nth-of-type(3) { top: 208px; left: 9%; }
+.stamp:nth-of-type(4) { top: 208px; right: 9%; }
+.on-parkquest .phone { position: absolute; top: 74px; left: 50%; width: 168px; height: auto; border: 4px solid #05080f; border-radius: 27px; translate: -50% 0; transition: translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), rotate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.on-parkquest .phone:nth-of-type(5) { translate: -128% 26px; rotate: -5deg; }
+.on-parkquest .phone:nth-of-type(6) { z-index: 1; top: 38px; }
+.on-parkquest .phone:nth-of-type(7) { translate: 28% 26px; rotate: 5deg; }
+@media (hover: hover) {
+  .on-parkquest:hover .phone:nth-of-type(5) { translate: -138% 10px; rotate: -8deg; }
+  .on-parkquest:hover .phone:nth-of-type(6) { translate: -50% -12px; }
+  .on-parkquest:hover .phone:nth-of-type(7) { translate: 38% 10px; rotate: 8deg; }
+}
+.on-parkquest .btn { position: absolute; z-index: 2; bottom: 18px; left: 50%; translate: -50% 0; }
+
+.slide { position: absolute; bottom: 14px; left: 50%; display: flex; align-items: center; gap: 12px; width: min(300px, 100% - 48px); height: 32px; color: var(--soft); font-size: 0.875rem; translate: -50% 0; }
+.slide input { flex: 1; min-width: 0; height: 32px; accent-color: #fff; cursor: grab; }
+.on-contrails canvas { width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.on-contrails canvas:active { cursor: grabbing; }
+
+.func { position: absolute; top: 22px; bottom: 58px; left: 10%; display: grid; grid-auto-rows: 3px; align-content: space-between; width: 50%; }
+.func i { border-radius: 2px; background: #7f9ede; }
+.func .red { background: #ff8a7a; }
+.on-under-30 output { position: absolute; top: calc(50% - 20px); right: 12%; color: var(--ink); font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; translate: 0 -50%; }
+.over .on-under-30 output { color: #ff8a7a; }
+
+.on-metar-decoder { display: grid; align-content: center; gap: 26px; padding: 0 22px; text-align: center; }
+.codes { display: flex; max-width: 300px; margin: 0 auto; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.codes button { min-height: 40px; padding: 0 12px; border: 1px solid rgb(148 180 240 / 0.28); border-radius: 9px; color: #a9c8ff; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9375rem; transition: background 0.15s, color 0.15s; }
+.codes [aria-pressed="true"], .plays [aria-pressed="true"] { border-color: #fff; background: #fff; color: #14265a; }
+.says { color: var(--ink); font-size: 1.1875rem; font-weight: 600; }
+
+.on-planes { display: grid; align-content: center; justify-items: center; gap: 14px; padding: 0 20px; text-align: center; }
+.on-planes label span { display: block; margin-bottom: 8px; font-size: 0.9375rem; }
+.on-planes input { width: 9.5ch; max-width: 100%; padding: 4px 10px; border: 1px solid var(--line-lit); border-radius: 12px; background: #0e1830; color: var(--ink); font: 700 1.75rem/1.3 -apple-system, "Archivo Variable", system-ui, sans-serif; text-align: center; text-transform: uppercase; }
+.on-planes .hex { font-size: clamp(0.75rem, 3.5vw, 0.9375rem); white-space: nowrap; }
+.note { color: var(--soft); font-size: 0.875rem; }
+
+.on-fantasy-scoreboard .game { width: 100%; height: 135%; object-fit: cover; object-position: 50% 0; }
+.alert { position: absolute; top: 20px; left: 50%; width: min(300px, 78%); aspect-ratio: 4; translate: -50% 0; }
+.alert img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 9px; visibility: hidden; }
+.alert .up { visibility: visible; }
+.plays { position: absolute; bottom: 14px; left: 50%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; width: min(300px, 78%); translate: -50% 0; }
+.plays button { min-height: 36px; border: 1px solid var(--line-lit); border-radius: 9px; background: var(--card); color: var(--ink); font-size: 0.875rem; }
+
+@media (max-width: 700px) {
+  /* The words fill the screen here, so planes cross above and below them. */
+  .takeoff { min-height: 720px; margin-top: -72px; padding: 150px 0 130px; }
+  .plane:hover small { display: none; }
+  .wide .stage { height: 380px; }
+  .stamp { width: 84px; }
+  .stamp:nth-of-type(1) { top: 18px; left: 5%; }
+  .stamp:nth-of-type(2) { top: 18px; right: 5%; }
+  .stamp:nth-of-type(3) { top: 18px; left: calc(50% - 42px); }
+  .stamp:nth-of-type(4) { display: none; }
+  .on-parkquest .phone { width: 132px; border-width: 3px; border-radius: 21px; top: 142px; }
+  .on-parkquest .phone:nth-of-type(6) { top: 120px; }
+}
