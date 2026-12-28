@@ -1,0 +1,208 @@
+---
+// The blueprint look: rulers, measurements, a tape measure, and a title block.
+// Every number is real. It comes from the page as it is on your screen.
+interface Props { sheet: string }
+const { sheet } = Astro.props;
+const date = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+---
+
+<div class="bp" aria-hidden="true">
+  <canvas class="ruler across"></canvas>
+  <canvas class="ruler down"></canvas>
+  <i class="hair x"></i><i class="hair y"></i>
+  <svg class="tape"><line class="edge" /><line class="edge" /><line class="run" /><text></text></svg>
+</div>
+
+<dl class="block">
+  <div><dt>Drawn by</dt><dd>Dan Glorioso</dd></div>
+  <div><dt>Sheet</dt><dd>{sheet}</dd></div>
+  <div><dt>Date</dt><dd>{date}</dd></div>
+  <div><dt>Scale</dt><dd>1:1</dd></div>
+  <div><dt>Your window</dt><dd data-window></dd></div>
+</dl>
+
+<div class="looks" role="group" aria-label="Choose a look">
+  <button type="button" data-set="crisp">Crisp</button><button type="button" data-set="blueprint">Blueprint</button>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const on = () => root.dataset.look === "blueprint";
+  const one = <T extends Element>(q: string) => document.querySelector<T>(q)!;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+
+  // The switch.
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-set]")];
+  const mark = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === root.dataset.look)));
+  buttons.forEach((b) =>
+    b.addEventListener("click", () => {
+      root.dataset.look = b.dataset.set!;
+      try { localStorage.look = b.dataset.set!; } catch {}
+      const url = new URL(location.href);
+      url.searchParams.delete("look");
+      history.replaceState(null, "", url);
+      mark();
+      rulers();
+    }),
+  );
+  mark();
+
+  // Measurements: a width above and a height beside, kept true as things resize.
+  const sizes = new ResizeObserver((seen) => {
+    for (const { target } of seen) {
+      const el = target as HTMLElement;
+      const [w, h] = [el.offsetWidth, el.offsetHeight];
+      el.querySelectorAll<HTMLElement>(":scope > .dim b").forEach((b) => {
+        b.textContent = b.dataset.of === "o" ? `⌀ ${w}` : String(b.dataset.of === "w" ? w : h);
+      });
+    }
+  });
+  function measure(el: HTMLElement, sides: string) {
+    for (const s of sides) {
+      const dim = document.createElement("i");
+      dim.className = `dim ${s}`;
+      dim.setAttribute("aria-hidden", "true");
+      dim.innerHTML = `<u></u><u></u><b data-of="${s}"></b>`;
+      el.append(dim);
+    }
+    sizes.observe(el);
+  }
+  document.querySelectorAll<HTMLElement>("main .box").forEach((el) => measure(el, "wh"));
+  document.querySelectorAll<HTMLElement>(".draw").forEach((el) => measure(el, "wh"));
+  document.querySelectorAll<HTMLElement>(".round").forEach((el) => measure(el, "o"));
+
+  // Lines draw themselves the first time they scroll into view.
+  const drawn = new IntersectionObserver((seen) => seen.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("drawn");
+    drawn.unobserve(e.target);
+  }), { rootMargin: "0px 0px -12% 0px" });
+  document.querySelectorAll("main .box, .draw, .round").forEach((el) => drawn.observe(el));
+
+  // Rulers. Zero is the left edge of the page's column, and the top of the page.
+  const across = one<HTMLCanvasElement>(".ruler.across");
+  const down = one<HTMLCanvasElement>(".ruler.down");
+  const main = one<HTMLElement>("main");
+  let mouse: { x: number; y: number } | null = null;
+  function ruler(canvas: HTMLCanvasElement, flat: boolean, zero: number, at: number | null) {
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    if (!w || !h) return;
+    const dpr = Math.min(3, devicePixelRatio);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) [canvas.width, canvas.height] = [Math.round(w * dpr), Math.round(h * dpr)];
+    const ctx = canvas.getContext("2d")!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = "10px ui-monospace, 'SF Mono', Menlo, monospace";
+    const [long, deep] = flat ? [w, h] : [h, w];
+    for (let n = Math.ceil(-zero / 10) * 10; n + zero < long; n += 10) {
+      const p = Math.round(n + zero) + 0.5;
+      const tall = n % 100 === 0 ? deep : n % 50 === 0 ? 9 : 5;
+      ctx.fillStyle = n % 100 === 0 ? "rgb(205 224 255 / 0.55)" : "rgb(205 224 255 / 0.38)";
+      flat ? ctx.fillRect(p, deep - tall, 1, tall) : ctx.fillRect(deep - tall, p, tall, 1);
+      if (n % 100) continue;
+      ctx.fillStyle = "#cde0ff";
+      if (flat) ctx.fillText(String(n), p + 4, 10);
+      else {
+        ctx.save();
+        ctx.translate(10, p - 4);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(String(n), 0, 0);
+        ctx.restore();
+      }
+    }
+    if (at === null) return;
+    ctx.fillStyle = "#ffd479";
+    flat ? ctx.fillRect(at - 0.5, 0, 1.5, h) : ctx.fillRect(0, at - 0.5, w, 1.5);
+  }
+  let asked = 0;
+  function rulers() {
+    if (asked || !on()) return;
+    asked = requestAnimationFrame(() => {
+      asked = 0;
+      ruler(across, true, main.getBoundingClientRect().left, mouse && mouse.x);
+      ruler(down, false, -scrollY - down.getBoundingClientRect().top, mouse && mouse.y - down.getBoundingClientRect().top);
+    });
+  }
+  addEventListener("scroll", rulers, { passive: true });
+  const resized = () => {
+    // The grid starts where the rulers read zero.
+    root.style.setProperty("--zero", `${main.getBoundingClientRect().left}px`);
+    one<HTMLElement>("[data-window]").textContent = `${innerWidth} × ${innerHeight}`;
+    rulers();
+  };
+  addEventListener("resize", resized);
+  resized();
+
+  // The crosshair follows the pointer. The tape measures any empty stretch of paper.
+  const hairs = [one<HTMLElement>(".hair.x"), one<HTMLElement>(".hair.y")];
+  const tape = one<SVGSVGElement>(".tape");
+  const [a, b, run] = tape.querySelectorAll("line");
+  const label = tape.querySelector("text")!;
+  let from: { x: number; y: number } | null = null;
+  const set = (l: SVGLineElement, x1: number, y1: number, x2: number, y2: number) => Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => l.setAttribute(k, String(v)));
+  function stretch(x: number, y: number, square: boolean) {
+    let [dx, dy] = [x - from!.x, y + scrollY - from!.y];
+    if (square) Math.abs(dx) > Math.abs(dy) ? (dy = 0) : (dx = 0);
+    const long = Math.hypot(dx, dy);
+    tape.classList.toggle("out", long > 6);
+    if (long <= 6) return;
+    const [x2, y2] = [from!.x + dx, from!.y + dy];
+    const [nx, ny] = [(-dy / long) * 8, (dx / long) * 8];
+    set(run, from!.x, from!.y, x2, y2);
+    set(a, from!.x - nx, from!.y - ny, from!.x + nx, from!.y + ny);
+    set(b, x2 - nx, y2 - ny, x2 + nx, y2 + ny);
+    label.textContent = `${Math.round(long)} px`;
+    // Off to the upper side of the line, whichever way it was pulled.
+    const up = ny > 0 ? -1 : 1;
+    label.setAttribute("x", String(from!.x + dx / 2 + nx * 2.4 * up));
+    label.setAttribute("y", String(from!.y + dy / 2 + (ny * 2.4 || 0) * up + 4));
+  }
+  addEventListener("pointermove", (e) => {
+    if (!on() || e.pointerType !== "mouse") return;
+    mouse = { x: e.clientX, y: e.clientY };
+    hairs[0].style.transform = `translateX(${e.clientX}px)`;
+    hairs[1].style.transform = `translateY(${e.clientY}px)`;
+    root.classList.add("aim");
+    if (from) stretch(e.clientX, e.clientY, e.shiftKey);
+    rulers();
+  });
+  document.addEventListener("pointerleave", () => {
+    mouse = null;
+    root.classList.remove("aim");
+    rulers();
+  });
+  const paper = (t: EventTarget | null) => t instanceof Element && !t.closest("a, button, input, .box, .menu, .looks, .block, h1, h2, h3, p, img, .foot li");
+  addEventListener("pointerdown", (e) => {
+    if (!on() || !fine.matches || e.pointerType !== "mouse" || e.button || e.clientX >= root.clientWidth) return;
+    tape.classList.remove("out");
+    if (!paper(e.target)) return;
+    e.preventDefault();
+    (document.activeElement as HTMLElement | null)?.blur();
+    from = { x: e.clientX, y: e.clientY + scrollY };
+  });
+  addEventListener("pointerup", () => (from = null));
+  addEventListener("pointercancel", () => (from = null));
+
+  // Pull the heading's corner to resize it.
+  const grip = document.querySelector<HTMLButtonElement>(".grip");
+  if (grip) {
+    const draw = grip.parentElement!;
+    const h1 = draw.querySelector("h1")!;
+    const size = () => parseFloat(getComputedStyle(h1).fontSize);
+    const widest = () => (size() * (root.clientWidth - 96)) / draw.offsetWidth;
+    const to = (n: number) => draw.style.setProperty("--size", `${Math.max(24, Math.min(120, widest(), n)).toFixed(1)}px`);
+    let start: { x: number; w: number; size: number } | null = null;
+    grip.addEventListener("pointerdown", (e) => {
+      start = { x: e.clientX, w: draw.offsetWidth, size: size() };
+      grip.setPointerCapture(e.pointerId);
+    });
+    // It grows from the middle, so the corner moves half as far as the width does.
+    grip.addEventListener("pointermove", (e) => start && to((start.size * (start.w + 2 * (e.clientX - start.x))) / start.w));
+    for (const end of ["pointerup", "pointercancel"]) grip.addEventListener(end, () => (start = null));
+    grip.addEventListener("dblclick", () => draw.style.removeProperty("--size"));
+    grip.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 2, ArrowUp: 2, ArrowLeft: -2, ArrowDown: -2 }[e.key];
+      if (step) (e.preventDefault(), to(size() + step));
+    });
+  }
+</script>

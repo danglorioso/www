@@ -8,10 +8,20 @@ const stamps = [["arch", "Arches"], ["yose", "Yosemite"], ["zion", "Zion"], ["gr
 // Part of a real report from Boston Logan, December 25, 2026, 07:54 UTC.
 const report = [["KBOS", "Boston Logan airport"], ["21013KT", "Wind from 210° at 13 knots"], ["9SM", "You can see 9 miles"], ["-RA", "Light rain"], ["OVC065", "Solid cloud at 6,500 feet"], ["16/15", "16°C, with a dew point of 15°C"], ["A2979", "Air pressure of 29.79 inches"]].slice(0, 6);
 const plays = [["touchdown", "Touchdown"], ["field-goal", "Field goal"], ["interception", "Interception"], ["lead-change", "Lead change"]];
+// Blueprint look only: the problem each one had to solve, on a flag.
+const flags: Record<string, string> = {
+  parkquest: "64 parks, so 64 stamps. No two alike.",
+  "under-30": "Counting lines by hand? Not anymore.",
+  "metar-decoder": "Built for pilots. Now readable by anyone.",
+  contrails: "Maps flatten flights. This keeps the height.",
+  planes: "No tracking service. Just my antenna.",
+  "fantasy-scoreboard": "Apple TV only floats video. So it’s video.",
+};
 const widths = Array.from({ length: 40 }, (_, i) => 38 + ((i * 37) % 53));
 ---
 
 <article class:list={["box project live", wide && "wide"]} data-live={id}>
+  <p class="flag"><span>{flags[id]}</span></p>
   <div class:list={["stage", `on-${id}`]}>
     {id === "parkquest" && (
       <>

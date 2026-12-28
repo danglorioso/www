@@ -4,6 +4,8 @@ import "@fontsource-variable/archivo";
 import "../globals.css";
 import "../styles/site.css";
 import "../styles/live.css";
+import "../styles/blueprint.css";
+import Blueprint from "../components/site/Blueprint.astro";
 import Social from "../components/site/Social.astro";
 import NoiseBackground from "../components/NoiseBackground.astro";
 
@@ -20,7 +22,7 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-look="blueprint">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, viewport-fit=cover" />
@@ -30,6 +32,15 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
     <meta property="og:description" content={description} />
     <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
     <link rel="expect" href="#noise-bg" blocking="render" />
+    {/* Before anything is drawn, so the page never flashes the other look. */}
+    <script is:inline>
+      {
+        const asked = new URLSearchParams(location.search).get("look");
+        let kept = asked;
+        try { kept ??= localStorage.look; } catch {}
+        if (kept === "crisp") document.documentElement.dataset.look = "crisp";
+      }
+    </script>
     <title>{whole ? title : `${title} | Dan Glorioso`}</title>
   </head>
   <body>
@@ -52,5 +63,6 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
       </ul>
     </footer>
     <NoiseBackground />
+    <Blueprint sheet={whole ? "Home" : title} />
   </body>
 </html>

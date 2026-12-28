@@ -1,0 +1,179 @@
+/* The blueprint look. Everything it adds is hidden unless it's chosen. */
+.flag, .grip, .dim, .bp, .block { display: none; }
+.draw { position: relative; width: fit-content; margin: 0 auto; }
+
+.looks { position: fixed; z-index: 6; bottom: calc(18px + env(safe-area-inset-bottom)); right: 18px; display: flex; padding: 4px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); }
+.looks button { min-height: 36px; padding: 0 16px; border-radius: 99px; color: var(--quiet); font-size: 0.875rem; font-weight: 500; }
+.looks button:hover { color: var(--ink); }
+.looks [aria-pressed="true"] { background: #fff; color: #101b34; }
+.looks [aria-pressed="true"]:hover { color: #101b34; }
+@media (max-width: 700px) {
+  .looks { right: auto; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; }
+}
+
+[data-look="blueprint"] {
+  --page: #113a7c;
+  --card: #0f3470;
+  --line: #7fa6e0;
+  --line-lit: #dbe9ff;
+  --soft: #dbe7fb;
+  --quiet: #b4cdf3;
+  --accent: #ffd479;
+  --r: 0px;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  .noise-bg { display: none; }
+  body {
+    padding-bottom: 40px;
+    background:
+      linear-gradient(rgb(190 215 255 / 0.13) 1px, transparent 1px) 0 0 / 100px 100px,
+      linear-gradient(90deg, rgb(190 215 255 / 0.13) 1px, transparent 1px) var(--zero, 0) 0 / 100px 100px,
+      linear-gradient(rgb(190 215 255 / 0.055) 1px, transparent 1px) 0 0 / 20px 20px,
+      linear-gradient(90deg, rgb(190 215 255 / 0.055) 1px, transparent 1px) var(--zero, 0) 0 / 20px 20px,
+      var(--page);
+  }
+
+  /* Menu and buttons: outlined, square, like parts on the sheet */
+  .menu, .looks { border-radius: 0; background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .menu a, .looks button { border-radius: 0; }
+  .menu a[aria-current]::before { border-radius: 0; border-color: #fff; background: none; }
+  .btn { border-radius: 0; background: var(--page); }
+  .btn.main { background: #fff; color: #113a7c; }
+  .looks [aria-pressed="true"] { color: #113a7c; }
+
+  /* Measurements */
+  .dim { position: absolute; z-index: 1; display: block; color: #dbe9ff; font: 400 0.75rem/1 var(--mono); pointer-events: none; }
+  .dim b { position: absolute; top: 50%; left: 50%; padding: 3px 7px; background: var(--page); font-weight: 400; white-space: nowrap; translate: -50% -50%; }
+  .dim::before { content: ""; position: absolute; background: currentColor; opacity: 0.75; }
+  /* Slanted ticks, the way architects end a measurement */
+  .dim u { position: absolute; width: 11px; height: 1.5px; background: currentColor; rotate: -45deg; }
+  .dim.w { right: -1px; bottom: calc(100% + 7px); left: -1px; height: 20px; border: solid rgb(219 233 255 / 0.45); border-width: 0 1px; }
+  .dim.w::before { top: 50%; right: 0; left: 0; height: 1px; }
+  .dim.w u { top: calc(50% - 0.5px); left: -6px; }
+  .dim.w u + u { right: -6px; left: auto; }
+  .dim.h { top: -1px; right: calc(100% + 7px); bottom: -1px; width: 20px; border: solid rgb(219 233 255 / 0.45); border-width: 1px 0; }
+  .dim.h::before { top: 0; bottom: 0; left: 50%; width: 1px; }
+  .dim.h b { writing-mode: vertical-rl; rotate: 180deg; padding: 7px 3px; }
+  .dim.h u { top: -1px; left: 4.5px; }
+  .dim.h u + u { top: auto; bottom: -1px; }
+
+  /* Boxes: thin outlines with a square handle on each corner */
+  main .box { position: relative; overflow: visible; border-color: #dbe9ff; background: var(--card); }
+  main .box::after, .draw::after {
+    --d: conic-gradient(#fff 0 0);
+    content: ""; position: absolute; z-index: 2; inset: -5px; pointer-events: none;
+    background: var(--d) 0 0, var(--d) 100% 0, var(--d) 0 100%, var(--d) 100% 100%; background-repeat: no-repeat; background-size: 9px 9px;
+  }
+  main .box:hover { border-color: #fff; }
+  .project:hover .dim, .draw:hover .dim { color: var(--accent); }
+  .stage, .pic { --blue: #0d2f68; background: #0d2f68; }
+  .words { border-color: #7fa6e0; }
+
+  /* Headings leave room for the measurement below them */
+  .head { margin-bottom: 48px; }
+
+  /* Flags on a pole at the corner */
+  .flag { position: absolute; z-index: 2; right: -1px; bottom: 100%; display: block; max-width: calc(100% + 1px); height: 78px; border-right: 1.5px solid #fff; }
+  .flag span { display: block; padding: 6px 12px 6px 22px; background: #fff; color: #113a7c; font-size: 0.875rem; font-weight: 500; line-height: 1.3; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 11px 50%); }
+  .pair { gap: 118px 72px; }
+  #try .head { margin-bottom: 20px; }
+  #try .pair > :first-child { margin-top: 84px; }
+  #try > .go { margin-top: 3rem; }
+
+  /* The top: a circle with its center lines, and a heading you can pull */
+  .round { position: relative; width: 88px; margin: 0 auto 3.4rem; }
+  .round .face { margin: 0; border-color: #fff; }
+  .round::before, .round::after { content: ""; position: absolute; opacity: 0.8; }
+  /* Long dash, short dash: a center line */
+  .round::before { top: 50%; right: -26px; left: -26px; height: 1px; background: repeating-linear-gradient(90deg, #dbe9ff 0 12px, transparent 12px 16px, #dbe9ff 16px 19px, transparent 19px 23px); }
+  .round::after { top: -26px; bottom: -26px; left: 50%; width: 1px; background: repeating-linear-gradient(#dbe9ff 0 12px, transparent 12px 16px, #dbe9ff 16px 19px, transparent 19px 23px); }
+  .round .face { position: relative; z-index: 1; }
+  .dim.o { bottom: 94%; left: 92%; width: 34px; height: 24px; }
+  .dim.o::before { bottom: 0; left: 0; width: 41px; height: 1px; rotate: -36deg; transform-origin: 0 100%; }
+  .dim.o b { top: 0; left: 100%; padding: 0 0 0 5px; background: none; translate: 0 -50%; }
+  .dim.o u { display: none; }
+  .draw { left: 50%; margin: 0; padding: 4px 14px; outline: 1px dashed rgb(219 233 255 / 0.7); translate: -50% 0; }
+  .draw h1 { font-size: var(--size, clamp(2.125rem, 1.6rem + 2.7vw, 3rem)); white-space: nowrap; }
+  .draw + .role { margin-top: 1.1rem; }
+  .hello .grip { position: absolute; z-index: 3; right: -16px; bottom: -16px; display: block; width: 32px; height: 32px; cursor: nwse-resize; pointer-events: auto; touch-action: none; }
+  .grip::before { content: ""; position: absolute; inset: 9px; border: 2px solid #113a7c; outline: 1.5px solid #ffd479; background: #ffd479; }
+
+  /* Planes: outlines, with dashed paths */
+  .plane svg { overflow: visible; fill: var(--page); stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
+  .plane:hover svg { fill: var(--accent); stroke: var(--accent); }
+  .plane span { border-radius: 0; }
+  .sky canvas { -webkit-mask: repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 22px); mask: repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 22px); }
+
+  /* Insides of the cards */
+  .codes button, .plays button, .on-planes input, .alert img { border-radius: 0; }
+  .codes [aria-pressed="true"], .plays [aria-pressed="true"] { color: #113a7c; }
+  .on-planes input { background: var(--page); }
+  .func i { border-radius: 0; background: #a9c8ff; }
+  .func .red { background: #ff9d90; }
+  .func { overflow: visible; }
+  .func::after { content: ""; position: absolute; top: calc(75% + 2px); right: -64%; left: -10%; border-top: 1px dashed #ffd479; }
+  .year i, .key i { border-radius: 0; }
+  [data-level="0"] { background: #174489; }
+  [data-level="1"] { background: #2f63b3; }
+  [data-level="2"] { background: #5b8ddb; }
+  [data-level="3"] { background: #9cc1fb; }
+  [data-level="4"] { background: #fff; }
+  .field input, .field textarea, .sign input { border-radius: 0; background: #0d2f68; }
+
+  /* Rulers, crosshair, and tape */
+  .bp { display: block; }
+  .ruler { position: fixed; z-index: 4; display: block; background: #0f3470; }
+  .ruler.across { top: 0; left: 0; width: 100%; height: 22px; border-bottom: 1px solid #7fa6e0; }
+  .ruler.down { top: 22px; left: 0; width: 22px; height: calc(100% - 22px); border-right: 1px solid #7fa6e0; }
+  .hair { position: fixed; z-index: 3; top: 0; left: 0; background: rgb(255 212 121 / 0.34); opacity: 0; pointer-events: none; }
+  .hair.x { width: 1px; height: 100%; }
+  .hair.y { width: 100%; height: 1px; }
+  &.aim .hair { opacity: 1; }
+  .tape { position: absolute; z-index: 3; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  .tape.out { opacity: 1; }
+  .tape line { stroke: #ffd479; stroke-width: 1.5; }
+  .tape text { fill: #ffd479; stroke: var(--page); stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; font: 500 0.875rem var(--mono); text-anchor: middle; }
+  .menu { top: 38px; }
+
+  /* Title block, in the corner where every drawing keeps it */
+  .foot { border-top: 0; padding-bottom: 24px; }
+  .block { display: grid; grid-template-columns: 1.5fr 1.3fr 1.2fr 0.7fr 1.2fr; width: min(100% - 40px, 960px); margin: 0 auto; border: 1.5px solid #dbe9ff; background: var(--card); }
+  .block div { padding: 10px 14px 12px; }
+  .block div + div { border-left: 1px solid #7fa6e0; }
+  .block dt { color: var(--quiet); font-size: 0.8125rem; }
+  .block dd { color: #fff; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dim { transition: clip-path 0.7s cubic-bezier(0.3, 0, 0.2, 1), color 0.2s; }
+    .dim.w { clip-path: inset(-20px 50%); }
+    .dim.h { clip-path: inset(50% -20px); }
+    .drawn > .dim.w { clip-path: inset(-20px -20px); }
+    .drawn > .dim.h { clip-path: inset(-20px -20px); }
+    .flag { transform-origin: 100% 100%; transition: scale 0.45s 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); scale: 1 0; }
+    .drawn > .flag { scale: 1 1; }
+  }
+
+  @media (max-width: 1080px) {
+    /* No room beside the column for heights, so only the gap between cards keeps them. */
+    main > .box > .dim.h, .wide > .dim.h { display: none; }
+    main { width: min(100% - 84px, 960px); }
+    .pair { gap: 118px 48px; }
+    .pair > :nth-child(5) > .dim.h, .pair > :nth-child(2) > .dim.h { display: none; }
+  }
+  @media (max-width: 700px) {
+    body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+    .ruler.down, .hair { display: none; }
+    .menu { top: auto; }
+    .social.top { top: 30px; }
+    main { width: calc(100% - 32px); }
+    .pair { gap: 112px; }
+    main .box > .dim.h { display: none; }
+    .flag { height: 80px; }
+    .takeoff { padding-top: 170px; }
+    .foot { padding-bottom: 24px; }
+    .block { grid-template-columns: 1fr 1fr; width: calc(100% - 32px); }
+    .block div:nth-child(odd) { border-left: 0; }
+    .block div:nth-child(n + 3) { border-top: 1px solid #7fa6e0; }
+    .block div:last-child { grid-column: 1 / -1; }
+  }
+}
