@@ -23,7 +23,7 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
 </dl>
 
 <div class="looks" role="group" aria-label="Choose a look">
-  <button type="button" data-set="crisp">Night Flight</button><button type="button" data-set="blueprint">Blueprint</button>
+  <button type="button" data-set="crisp">Night Flight</button><button type="button" data-set="blueprint">Blueprint</button><button type="button" data-set="blueprint-full">Full Blueprint</button>
 </div>
 
 <script>
@@ -34,10 +34,13 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
 
   // The switch.
   const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-set]")];
-  const mark = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === root.dataset.look)));
+  const look = () => (on() && root.dataset.dims === "full" ? "blueprint-full" : root.dataset.look);
+  const mark = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === look())));
   buttons.forEach((b) =>
     b.addEventListener("click", () => {
-      root.dataset.look = b.dataset.set!;
+      // Full Blueprint is Blueprint with a measurement on every box.
+      root.dataset.look = b.dataset.set!.replace("-full", "");
+      root.dataset.dims = b.dataset.set === "blueprint-full" ? "full" : "few";
       try { localStorage.look = b.dataset.set!; } catch {}
       const url = new URL(location.href);
       url.searchParams.delete("look");
@@ -55,7 +58,7 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
       const el = target as HTMLElement;
       const [w, h] = [el.offsetWidth, el.offsetHeight];
       el.querySelectorAll<HTMLElement>(":scope > .dim b").forEach((b) => {
-        b.textContent = String(b.dataset.of === "w" ? w : h);
+        b.textContent = b.dataset.of === "o" ? `⌀ ${w}` : String(b.dataset.of === "w" ? w : h);
       });
     }
   });
@@ -69,9 +72,13 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
     }
     sizes.observe(el);
   }
-  // Only headings and the big cards have them, so the sheet stays easy to read.
-  document.querySelectorAll<HTMLElement>("main .wide, main .big, .peek.star .box").forEach((el) => measure(el, "wh"));
+  document.querySelectorAll<HTMLElement>("main .box").forEach((el) => {
+    measure(el, "wh");
+    // Blueprint keeps these on the big cards; Full Blueprint shows them all.
+    if (!el.matches(".wide, .big, .peek.star .box")) el.querySelectorAll(":scope > .dim").forEach((d) => d.classList.add("more"));
+  });
   document.querySelectorAll<HTMLElement>(".draw").forEach((el) => measure(el, "wh"));
+  document.querySelectorAll<HTMLElement>(".round").forEach((el) => measure(el, "o"));
 
   // Lines draw themselves the first time they scroll into view.
   const drawn = new IntersectionObserver((seen) => seen.forEach((e) => {

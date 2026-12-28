@@ -9,6 +9,7 @@
 .looks [aria-pressed="true"] { background: #fff; color: #101b34; }
 .looks [aria-pressed="true"]:hover { color: #101b34; }
 @media (max-width: 700px) {
+  .looks button { padding: 0 11px; font-size: 0.8125rem; }
   .looks { right: auto; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; }
 }
 
@@ -70,14 +71,13 @@
   .stage, .pic { --blue: #0d2f68; background: #0d2f68; }
   .words { border-color: #7fa6e0; }
 
+  /* Headings leave room for the measurement below them */
+  .head { margin-bottom: 48px; }
+
   /* Flags on a pole at the corner */
   .flag { position: absolute; z-index: 2; right: -1px; bottom: 100%; display: block; max-width: calc(100% + 1px); height: 78px; border-right: 1.5px solid #fff; }
   .flag span { display: block; padding: 6px 12px 6px 22px; background: #fff; color: #113a7c; font-size: 0.875rem; font-weight: 500; line-height: 1.3; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 11px 50%); }
-  /* Small cards have no measurement to clear, so their flags fly lower. */
-  .live:not(.wide) > .flag { height: 48px; }
-  .peek .live > .flag { height: 78px; }
-  .pair { gap: 84px 40px; }
-  .pair > .wide:not(:first-child) { margin-top: 30px; }
+  .pair { gap: 118px 72px; }
   #try .head { margin-bottom: 20px; }
   #try .pair > :first-child { margin-top: 84px; }
   #try > .go { margin-top: 3rem; }
@@ -90,6 +90,10 @@
   .round::before { top: 50%; right: -26px; left: -26px; height: 1px; background: repeating-linear-gradient(90deg, #dbe9ff 0 12px, transparent 12px 16px, #dbe9ff 16px 19px, transparent 19px 23px); }
   .round::after { top: -26px; bottom: -26px; left: 50%; width: 1px; background: repeating-linear-gradient(#dbe9ff 0 12px, transparent 12px 16px, #dbe9ff 16px 19px, transparent 19px 23px); }
   .round .face { position: relative; z-index: 1; }
+  .dim.o { bottom: 94%; left: 92%; width: 34px; height: 24px; }
+  .dim.o::before { bottom: 0; left: 0; width: 41px; height: 1px; rotate: -36deg; transform-origin: 0 100%; }
+  .dim.o b { top: 0; left: 100%; padding: 0 0 0 5px; background: none; translate: 0 -50%; }
+  .dim.o u { display: none; }
   .draw { left: 50%; margin: 0; padding: 4px 14px; outline: 1px dashed rgb(219 233 255 / 0.7); translate: -50% 0; }
   .draw h1 { font-size: var(--size, clamp(2.125rem, 1.6rem + 2.7vw, 3rem)); white-space: nowrap; }
   .draw + .role { margin-top: 1.1rem; }
@@ -137,7 +141,8 @@
   .leader circle { fill: var(--accent); }
   .leader:has(polyline:not([points])) { display: none; }
 
-  /* About: the slider is a scale with a tick each January, and the light has an outline. */
+  /* About: the slider is a scale with a tick each January, and the light has its size marked. */
+  .under { margin: -40px 0 48px; }
   .logo { border-radius: 0; background-color: #0d2f68; }
   .many li::before { border: 1.5px solid #dbe9ff; border-radius: 50%; background: var(--card); }
   .many li:not(:last-child)::after { width: 0; border-left: 1.5px dashed #7fa6e0; background: none; }
@@ -157,7 +162,8 @@
   .gels i { --gel: #fff !important; --dx: 0px !important; --dy: 0px !important; }
   .gels i + i { display: none; }
   .gels::before { --d: 330px; content: ""; position: absolute; z-index: 1; top: calc(var(--y) - var(--d) / 2); left: calc(var(--x) - var(--d) / 2); width: var(--d); height: var(--d); border: 1.5px dashed var(--accent); border-radius: 50%; }
-  .lit .gels::before { display: none; }
+  .gels::after { content: "⌀ 330"; position: absolute; z-index: 1; top: var(--y); left: var(--x); padding: 3px 7px; background: #fff; color: #113a7c; font: 400 0.75rem/1 var(--mono); translate: -50% -50%; }
+  .lit .gels::before, .lit .gels::after { display: none; }
 
   /* Rulers, crosshair, and tape */
   .bp { display: block; }
@@ -182,6 +188,24 @@
   .block dt { color: var(--quiet); font-size: 0.8125rem; }
   .block dd { color: #fff; font-weight: 500; font-variant-numeric: tabular-nums; }
 
+  /* Blueprint: measurements only on headings and big cards, and less room where they were.
+     Full Blueprint skips all of this. */
+  &:not([data-dims="full"]) {
+    .dim.more, .dim.o, .gels::after { display: none; }
+    .head { margin-bottom: 20px; }
+    .under { margin: -12px 0 20px; }
+    .live:not(.wide) > .flag { height: 48px; }
+    .peek .live > .flag { height: 78px; }
+    .pair { gap: 84px 40px; }
+    .pair > .wide:not(:first-child) { margin-top: 30px; }
+    @media (max-width: 1080px) { .big > .dim.h { display: none; } }
+    @media (max-width: 700px) {
+      .peeks { gap: 84px; }
+      .peek .dim.w { display: none; }
+      .peek .live > .flag { height: 48px; }
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .dim { transition: clip-path 0.7s cubic-bezier(0.3, 0, 0.2, 1), color 0.2s; }
     .dim.w { clip-path: inset(-20px 50%); }
@@ -193,9 +217,11 @@
   }
 
   @media (max-width: 1080px) {
-    /* No room beside the column for heights. */
-    .big > .dim.h, .wide > .dim.h { display: none; }
+    /* No room beside the column for heights, so only the gap between cards keeps them. */
+    main > .box > .dim.h, .wide > .dim.h { display: none; }
     main { width: min(100% - 84px, 960px); }
+    .pair { gap: 118px 48px; }
+    .pair > :nth-child(5) > .dim.h, .pair > :nth-child(2) > .dim.h { display: none; }
   }
   @media (max-width: 700px) {
     body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
@@ -204,20 +230,19 @@
     .social.top { top: 30px; }
     main > .hello:first-child { margin-top: 36px; }
     main { width: calc(100% - 32px); }
-    .pair { gap: 84px; }
+    .pair { gap: 112px; }
     main .box > .dim.h { display: none; }
     .flag { height: 80px; }
     .takeoff { padding-top: 170px; }
     .foot { padding-bottom: 24px; }
     .hub { grid-template-columns: minmax(0, 1fr); gap: 72px; padding-top: 24px; }
-    .peeks { gap: 84px; }
-    .peek .dim.w { display: none; }
-    .peek .live > .flag { height: 48px; }
+    .peeks { gap: 112px; }
     .board a { padding-left: 52px; }
     .board a.on::before { border-color: transparent; color: var(--quiet); }
     .board a::before { left: 12px; }
     .leader { display: none; }
     .gels::before { --d: 226px; }
+    .gels::after { content: "⌀ 226"; }
     .block { grid-template-columns: 1fr 1fr; width: calc(100% - 32px); }
     .block div:nth-child(odd) { border-left: 0; }
     .block div:nth-child(n + 3) { border-top: 1px solid #7fa6e0; }

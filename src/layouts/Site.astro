@@ -41,6 +41,7 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
         let kept = asked;
         try { kept ??= localStorage.look; } catch {}
         if (kept === "crisp") document.documentElement.dataset.look = "crisp";
+        if (kept === "blueprint-full") document.documentElement.dataset.dims = "full";
       }
     </script>
     <title>{whole ? title : `${title} | Dan Glorioso`}</title>
