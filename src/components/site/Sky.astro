@@ -15,7 +15,12 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
       </a>
     ))}
   </div>
-  <button type="button" data-pause aria-pressed="false">Pause the planes</button>
+  <button class="round-btn" type="button" data-pause aria-label="Pause the planes">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8.5 6v12M15.5 6v12" /><path class="play" d="M8.5 5.5v13l10-6.5Z" /></svg>
+  </button>
+  <a class="round-btn down" href="#try" aria-label="Scroll down to my projects">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+  </a>
 </div>
 
 <script>
@@ -120,8 +125,8 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
     draw();
   }
   const label = () => {
-    pause.textContent = paused ? "Fly the planes" : "Pause the planes";
-    pause.setAttribute("aria-pressed", String(paused));
+    pause.setAttribute("aria-label", paused ? "Fly the planes" : "Pause the planes");
+    pause.classList.toggle("stopped", paused);
   };
   pause.addEventListener("click", () => {
     paused = !paused;
