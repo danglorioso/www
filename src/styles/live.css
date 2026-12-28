@@ -18,8 +18,19 @@
 .plane:hover span { border-color: var(--line-lit); background: var(--card); }
 .plane:hover b { color: var(--ink); }
 .plane:hover small { display: block; }
-.sky button { position: absolute; bottom: 10px; left: 50%; min-height: 32px; padding: 0 12px; color: var(--quiet); font-size: 0.8125rem; translate: -50% 0; }
-.sky button:hover { color: var(--ink); }
+/* Bottom left: stop or start the planes. Bottom middle: there's more below. */
+.round-btn { position: absolute; z-index: 2; bottom: 22px; left: 22px; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--soft); transition: border-color 0.2s, color 0.2s; }
+.round-btn:hover { border-color: var(--line-lit); color: var(--ink); }
+.round-btn svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.round-btn .play { display: none; fill: currentColor; }
+.stopped .play { display: block; }
+.stopped .pause { display: none; }
+.round-btn.down { left: calc(50% - 22px); color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .down svg { animation: nudge 2.4s ease-in-out infinite; }
+}
+@keyframes nudge { 0%, 55%, 100% { translate: 0 0; } 75% { translate: 0 4px; } }
 
 #try { scroll-margin-top: 100px; }
 .live { display: grid; grid-template-rows: 1fr auto; }
