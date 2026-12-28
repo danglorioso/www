@@ -30,7 +30,9 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="expect" href="#noise-bg" blocking="render" />
     {/* Before anything is drawn, so the page never flashes the other look. */}
     <script is:inline>

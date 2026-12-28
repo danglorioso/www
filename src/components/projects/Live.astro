@@ -1,8 +1,8 @@
 ---
 // A big project you can try right on its card. The words link to the project's page.
 import { projects } from "../../data/projects";
-interface Props { id: string; wide?: boolean }
-const { id, wide } = Astro.props;
+interface Props { id: string; wide?: boolean; /** Just the working part, for the project’s own page. */ bare?: boolean }
+const { id, wide, bare } = Astro.props;
 const p = projects[id];
 const stamps = [["arch", "Arches"], ["yose", "Yosemite"], ["zion", "Zion"], ["grca", "Grand Canyon"]];
 // Part of a real report from Boston Logan, December 25, 2026, 07:54 UTC.
@@ -64,5 +64,5 @@ const widths = Array.from({ length: 40 }, (_, i) => 38 + ((i * 37) % 53));
       </>
     )}
   </div>
-  <a class="words" href={`/projects/${id}`}><h3>{p.name}</h3><p>{p.line}</p></a>
+  {!bare && <a class="words" href={`/projects/${id}`}><h3>{p.name}</h3><p>{p.line}</p></a>}
 </article>

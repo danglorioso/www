@@ -1,63 +1,122 @@
 ---
 import Site from "../layouts/Site.astro";
+import Spotlight from "../components/site/Spotlight.astro";
 
-const story = [
-  { when: "Age 8", what: "A snack shop website", text: "I sold snacks out of my house as Dan’s Snack Shack, and built its site in iWeb on an iBook G4. It had a menu and a blog." },
-  { when: "4th grade", what: "A Minecraft server", text: "I ran it for the kids in my grade. To make my own plugins and mini-games, I learned Java from how-to books." },
-  { when: "College", what: "Software for nonprofits", text: "At Tufts I joined JumboCode, where students build software for nonprofits for free. I started as a developer, then led a team of 10." },
-];
-
-interface Entry { title: string; from?: string; to?: string; text?: string }
-const work: { place: string; entries: Entry[] }[] = [
-  { place: "Tufts University", entries: [{ title: "Course assistant, Algorithms", from: "2025-09", to: "2026-05", text: "Led weekly recitations, held office hours, and graded homework and exams for a class of more than 160." }] },
-  { place: "JumboCode", entries: [
+interface Role { title: string; from?: string; to?: string; text?: string }
+interface Place { name: string; logo?: string; short?: string; roles: Role[] }
+const work: Place[] = [
+  { name: "Tufts University", logo: "tufts.jpeg", roles: [{ title: "Course assistant, Algorithms", from: "2025-09", to: "2026-05", text: "Led weekly recitations, held office hours, and graded homework and exams for a class of more than 160." }] },
+  { name: "JumboCode", logo: "jumbocode.png", roles: [
     { title: "Project manager", from: "2025-05", to: "2026-05", text: "Led 10 student developers building software for a nonprofit, free of charge." },
     { title: "JumboHack liaison", from: "2025-04", to: "2026-05", text: "Kept the JumboCode and JumboHack boards in step." },
     { title: "Software developer", from: "2023-09", to: "2025-05", text: "Built software from scratch for nonprofits in Medford and Somerville with React, Next.js, and Tailwind CSS." },
   ] },
-  { place: "JumboHack", entries: [
+  { name: "JumboHack", logo: "jumbohack.jpeg", roles: [
     { title: "Senior director", from: "2025-05", to: "2026-05" },
     { title: "Head coordinator", from: "2024-04", to: "2025-05", text: "Led the first executive board of Tufts’ hackathon, from sponsors to marketing. More than 300 people took part." },
   ] },
-  { place: "Battery Eliminator Store", entries: [{ title: "Webmaster and marketing manager", from: "2019-07", text: "I build and run its online stores, and plan and measure its ads." }] },
-  { place: "Littleton Performing Arts Center", entries: [{ title: "Senior theatre technician", from: "2019-04", text: "I run sound and lights for plays, concerts, and speakers, and train new technicians." }] },
+  { name: "Battery Eliminator Store", logo: "bes.png", roles: [{ title: "Webmaster and marketing manager", from: "2019-07", text: "I build and run its online stores, and plan and measure its ads." }] },
+  { name: "Littleton Performing Arts Center", short: "LPAC", roles: [{ title: "Senior theatre technician", from: "2019-04", text: "I run sound and lights for plays, concerts, and speakers, and train new technicians." }] },
 ];
-const school: typeof work = [
-  { place: "Tufts University", entries: [
+const school: Place[] = [
+  { name: "Tufts University", logo: "tufts.jpeg", roles: [
     { title: "M.S. in Computer Science/AI", text: "Graduate School of Engineering." },
     { title: "B.S. in Computer Science", from: "2022-09", to: "2026-05", text: "School of Engineering. JumboHack, JumboCode, and the Computer Science Student Council." },
   ] },
-  { place: "Littleton High School", entries: [{ title: "High school diploma", from: "2018-09", to: "2022-06", text: "National Honor Society, theatre tech, three bands, track and field, and the New England Math League." }] },
+  { name: "Littleton High School", logo: "lhs.jpeg", roles: [{ title: "High school diploma", from: "2018-09", to: "2022-06", text: "National Honor Society, theatre tech, three bands, track and field, and the New England Math League." }] },
 ];
+
+// Months are counted from year 0, so they can be compared and subtracted.
+const count = (d: string) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5)) - 1;
+const now = count(new Date().toISOString().slice(0, 7));
+const first = Math.min(...work.flatMap((p) => p.roles.map((r) => count(r.from!))));
+const end = (r: Role) => (r.to ? count(r.to) : now);
 const month = (d: string) => new Date(`${d}-15`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
-const when = (e: Entry) => (!e.from ? "Now" : e.to ? `${month(e.from)} to ${month(e.to)}` : `Since ${month(e.from)}`);
+/** Counts the first and last month, as LinkedIn does. */
+const long = (months: number) => {
+  const y = Math.floor(months / 12);
+  const m = months % 12;
+  return [y && `${y} ${y === 1 ? "yr" : "yrs"}`, m && `${m} ${m === 1 ? "mo" : "mos"}`].filter(Boolean).join(" ");
+};
+const when = (r: Role) => (!r.from ? "Now" : `${month(r.from)} to ${r.to ? month(r.to) : "now"}`);
+const total = (p: Place) => long(Math.max(...p.roles.map(end)) - Math.min(...p.roles.map((r) => count(r.from!))) + 1);
 ---
 
-<Site title="About" description="How Dan Glorioso got from a snack shop website at age 8 to building apps, and the work since then.">
+<Site title="About" description="About Dan Glorioso: experience, education, and a spotlight to play with.">
   <header class="hello">
     <img class="face" src="/dan.jpeg" width="88" height="88" alt="Dan smiling in front of pine trees" />
     <h1>About me</h1>
-    <p>I like making things that make somebody’s day a little easier. That’s what drew me to computers as a kid, and it still is.</p>
+    <p>I like making things that make somebody’s day a little easier. I built my first website at 8, for the snack shop I ran out of my house, and never really stopped.</p>
   </header>
 
   <section>
-    <h2 class="head">How I got here</h2>
-    <div class="box cells" style="--n:3">{story.map((s) => <div><p class="when">{s.when}</p><h3>{s.what}</h3><p>{s.text}</p></div>)}</div>
+    <h2 class="head">Experience</h2>
+    <div class="box jobs" data-jobs>
+      <label class="years"><span>Drag back through the years</span><input type="range" min={first} max={now} value={now} /><output>Today</output></label>
+      {work.map((p) => (
+        <article>
+          {p.logo ? <img class="logo" src={`/logos/${p.logo}`} alt="" width="100" height="100" /> : <span class="logo" aria-hidden="true">{p.short}</span>}
+          <div>
+            <h3>{p.name}</h3>
+            {p.roles.length > 1 && <p class="when">{total(p)}</p>}
+            <ul class:list={[p.roles.length > 1 && "many"]}>
+              {p.roles.map((r) => (
+                <li data-from={count(r.from!)} data-to={end(r)}>
+                  <h4>{r.title}</h4>
+                  <p class="when">{when(r)} ({long(end(r) - count(r.from!) + 1)})</p>
+                  {r.text && <p>{r.text}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
   </section>
 
-  {[["Experience", work], ["Education", school]].map(([title, places]) => (
-    <section>
-      <h2 class="head">{title as string}</h2>
-      <div class="box places">
-        {(places as typeof work).map((p) => (
-          <article>
-            <h3>{p.place}</h3>
-            <ul>{p.entries.map((e) => <li><h4>{e.title}</h4><p class="when">{when(e)}</p>{e.text && <p class="what">{e.text}</p>}</li>)}</ul>
-          </article>
-        ))}
-      </div>
-    </section>
-  ))}
+  <section>
+    <h2 class="head">Education</h2>
+    <div class="box jobs">
+      {school.map((p) => (
+        <article>
+          <img class="logo" src={`/logos/${p.logo}`} alt="" width="100" height="100" />
+          <div>
+            <h3>{p.name}</h3>
+            <ul class:list={[p.roles.length > 1 && "many"]}>
+              {p.roles.map((r) => <li><h4>{r.title}</h4><p class="when">{when(r)}</p>{r.text && <p>{r.text}</p>}</li>)}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="head">And in the dark</h2>
+    <p class="under">I run lights for a theatre, so here’s a spotlight.</p>
+    <Spotlight />
+  </section>
 
   <p class="go"><a class="btn main" href="/projects">See my projects</a><a class="btn" href="/linkedin">LinkedIn</a></p>
 </Site>
+
+<script>
+  // Lights up what Dan was doing in the chosen month and dims the rest.
+  const jobs = document.querySelector<HTMLElement>("[data-jobs]")!;
+  const range = jobs.querySelector("input")!;
+  const out = jobs.querySelector("output")!;
+  const roles = [...jobs.querySelectorAll<HTMLElement>("li")];
+  const show = () => {
+    const m = Number(range.value);
+    const today = range.value === range.max;
+    const on = roles.map((r) => m >= Number(r.dataset.from) && m <= Number(r.dataset.to));
+    const n = on.filter(Boolean).length;
+    // At today, everything is readable: it's the whole list, not one month.
+    roles.forEach((r, i) => r.classList.toggle("off", !today && !on[i]));
+    jobs.querySelectorAll("article").forEach((a) => a.classList.toggle("off", !a.querySelector("li:not(.off)")));
+    out.textContent = today ? "Today" : `${new Date(Date.UTC(Math.floor(m / 12), m % 12, 15)).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}, ${n} ${n === 1 ? "role" : "roles"}`;
+    range.setAttribute("aria-valuetext", out.textContent);
+  };
+  range.addEventListener("input", show);
+  show();
+</script>
