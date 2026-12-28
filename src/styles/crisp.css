@@ -39,10 +39,11 @@ main > * { min-width: 0; }
 .box { border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
 
 /* Menu: the one piece of glass. The monogram is the Home button. */
-.slide { --w: 92px; --at: 0; position: fixed; z-index: 5; top: 20px; left: 50%; display: grid; grid-template-columns: repeat(5, var(--w)); padding: 4px; border: 1px solid var(--line); border-radius: 99px; background: rgb(14 24 45 / 0.72); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); translate: -50% 0; }
-.slide a { position: relative; display: grid; place-items: center; height: 42px; border-radius: 99px; color: var(--quiet); font-size: 0.9375rem; font-weight: 500; transition: color 0.2s; }
+.slide { position: fixed; z-index: 5; top: 20px; left: 50%; display: flex; padding: 4px; border: 1px solid var(--line); border-radius: 99px; background: rgb(14 24 45 / 0.72); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); translate: -50% 0; }
+.slide a { position: relative; display: grid; place-items: center; height: 42px; padding: 0 16px; border-radius: 99px; color: var(--quiet); font-size: 0.9375rem; font-weight: 500; transition: color 0.2s; }
 .slide a:hover, .slide a[aria-current] { color: var(--ink); }
-.thumb { position: absolute; top: 4px; left: 4px; width: var(--w); height: 42px; border: 1px solid var(--line-lit); border-radius: 99px; background: rgb(148 180 240 / 0.12); transform: translateX(calc(var(--at) * var(--w))); transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1); }
+.thumb { position: absolute; top: 4px; left: 0; width: var(--w, 0); height: 42px; border: 1px solid var(--line-lit); border-radius: 99px; background: rgb(148 180 240 / 0.12); transform: translateX(var(--x, 0)); }
+.slide.ready .thumb { transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1), width 0.3s; }
 /* The monogram is just the initials, set in the site's own type. */
 .slide .home { color: var(--ink); font-size: 1.3125rem; font-weight: 700; letter-spacing: -0.03em; }
 
@@ -86,8 +87,8 @@ main > * { min-width: 0; }
 
 @media (max-width: 700px) {
   /* On phones the menu sits at the bottom, under your thumb. */
-  .slide { --w: min(74px, calc((100vw - 34px) / 5)); top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); }
-  .slide a { font-size: clamp(0.78rem, 3.5vw, 0.9375rem); }
+  .slide { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .slide a { padding: 0 clamp(8px, 5.6vw - 8.5px, 16px); font-size: clamp(0.8125rem, 3.7vw, 0.9375rem); }
   main { gap: 56px; width: calc(100% - 32px); padding-top: 72px; }
   .pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .activity { padding: 18px 16px; }

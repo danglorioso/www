@@ -71,10 +71,19 @@ const start = new Date(`${days[0].date}T12:00:00Z`).getUTCDay() + 1;
   // On this test page the menu links stay put, so the slide can be tried.
   const nav = document.querySelector<HTMLElement>(".slide")!;
   const links = [...nav.querySelectorAll("a")];
-  links.forEach((a, i) => a.addEventListener("click", (e) => {
+  // The highlight is as wide as the word it sits behind.
+  const place = () => {
+    const a = nav.querySelector<HTMLElement>("[aria-current]")!;
+    nav.style.setProperty("--x", `${a.offsetLeft}px`);
+    nav.style.setProperty("--w", `${a.offsetWidth}px`);
+  };
+  new ResizeObserver(place).observe(nav);
+  place();
+  requestAnimationFrame(() => nav.classList.add("ready"));
+  links.forEach((a) => a.addEventListener("click", (e) => {
     e.preventDefault();
     links.forEach((l) => l.removeAttribute("aria-current"));
     a.setAttribute("aria-current", "page");
-    nav.style.setProperty("--at", String(i));
+    place();
   }));
 </script>
