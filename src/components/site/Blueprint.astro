@@ -55,7 +55,7 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
       const el = target as HTMLElement;
       const [w, h] = [el.offsetWidth, el.offsetHeight];
       el.querySelectorAll<HTMLElement>(":scope > .dim b").forEach((b) => {
-        b.textContent = b.dataset.of === "o" ? `⌀ ${w}` : String(b.dataset.of === "w" ? w : h);
+        b.textContent = String(b.dataset.of === "w" ? w : h);
       });
     }
   });
@@ -69,9 +69,9 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
     }
     sizes.observe(el);
   }
-  document.querySelectorAll<HTMLElement>("main .box").forEach((el) => measure(el, "wh"));
+  // Only headings and the big cards have them, so the sheet stays easy to read.
+  document.querySelectorAll<HTMLElement>("main .wide, main .big, .peek.star .box").forEach((el) => measure(el, "wh"));
   document.querySelectorAll<HTMLElement>(".draw").forEach((el) => measure(el, "wh"));
-  document.querySelectorAll<HTMLElement>(".round").forEach((el) => measure(el, "o"));
 
   // Lines draw themselves the first time they scroll into view.
   const drawn = new IntersectionObserver((seen) => seen.forEach((e) => {
