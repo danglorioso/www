@@ -1,0 +1,52 @@
+---
+// A dark stage with facts on it. A spotlight, mixed from red, green, and blue as real
+// stage lights are, follows the pointer and shows them. The text is always there to read aloud.
+const facts = ["I ran a Minecraft server in 4th grade", "I learned Java from how‑to books", "I played in three bands", "I sold snacks out of my house", "I ran track and field", "I still look up at every plane"];
+---
+
+<div class="box stage-dark" data-stage>
+  <div class="gels" aria-hidden="true"><i></i><i></i><i></i></div>
+  <ul>{facts.map((f) => <li>{f}</li>)}</ul>
+  <button class="btn" type="button" aria-pressed="false">House lights</button>
+</div>
+
+<script>
+  const stage = document.querySelector<HTMLElement>("[data-stage]")!;
+  const button = stage.querySelector("button")!;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let to = { x: 0.5, y: 0.4 };
+  let at = { ...to };
+  let touched = false;
+  let seen = false;
+  let frame = 0;
+
+  const house = (on: boolean) => {
+    stage.classList.toggle("lit", on);
+    button.setAttribute("aria-pressed", String(on));
+  };
+  const point = (e: PointerEvent) => {
+    const box = stage.getBoundingClientRect();
+    to = { x: (e.clientX - box.left) / box.width, y: (e.clientY - box.top) / box.height };
+    touched = true;
+  };
+  function tick(now: number) {
+    // Wanders over the facts until someone takes it.
+    if (!touched) to = { x: 0.5 + Math.sin(now / 1900) * 0.34, y: 0.42 + Math.sin(now / 1150) * 0.2 };
+    at.x += (to.x - at.x) * 0.12;
+    at.y += (to.y - at.y) * 0.12;
+    stage.style.setProperty("--x", `${at.x * 100}%`);
+    stage.style.setProperty("--y", `${at.y * 100}%`);
+    if (seen) frame = requestAnimationFrame(tick);
+  }
+  stage.addEventListener("pointermove", point);
+  stage.addEventListener("pointerdown", point);
+  stage.addEventListener("pointerleave", () => (touched = false));
+  button.addEventListener("click", () => house(!stage.classList.contains("lit")));
+  if (calm) house(true);
+  else
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      cancelAnimationFrame(frame);
+      if (seen) frame = requestAnimationFrame(tick);
+    }).observe(stage);
+</script>

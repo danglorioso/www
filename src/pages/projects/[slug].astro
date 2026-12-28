@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import Site from "../../layouts/Site.astro";
 import Picture from "../../components/projects/Picture.astro";
+import Live from "../../components/projects/Live.astro";
 import { featured, projects } from "../../data/projects";
 
 export const prerender = true;
@@ -38,7 +39,7 @@ const alerts = [["idle", "Between alerts: four matchups with scores and win chan
 
   {(featured.includes(id) || p.shot) && (
     <figure>
-      {p.shot ? <img class="box shot" src={`/projects/shots/${p.shot}.webp`} alt={p.shotAlt} /> : <div class="box big"><Picture id={id} eager /></div>}
+      {p.shot ? <img class="box shot" src={`/projects/shots/${p.shot}.webp`} alt={p.shotAlt} /> : id === "fantasy-scoreboard" ? <div class="box big"><Picture id={id} eager /></div> : <Live id={id} wide bare />}
       {id === "contrails" && <figcaption>Map © OpenStreetMap contributors, © CARTO</figcaption>}
       {id === "fantasy-scoreboard" && (
         <>
@@ -60,3 +61,7 @@ const alerts = [["idle", "Between alerts: four matchups with scores and win chan
 
   <ul class="box rows"><li><a href={`/projects/${next}`}><b>Next project</b><span>{projects[next].name}</span></a></li></ul>
 </Site>
+
+<script>
+  import "../../scripts/live";
+</script>

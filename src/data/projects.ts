@@ -17,6 +17,14 @@ export interface Project {
 /** The big ones, in the order they appear. Everything else goes in the list. */
 export const featured = ["parkquest", "contrails", "metar-decoder", "planes", "under-30", "fantasy-scoreboard"];
 
+/** The groups on the projects page. Each project is in one. */
+export const kinds: Record<string, string[]> = {
+  Planes: ["contrails", "metar-decoder", "planes", "logbook", "departure-board"],
+  Apps: ["parkquest", "fantasy-scoreboard", "mhd", "somerville-museum", "theatre-at-first"],
+  Tools: ["under-30", "header-hero", "lyrics", "colors", "track-record-upload", "ta", "status"],
+  Websites: ["comedy-on-the-loose", "scott-glorioso", "pics", "portfolio"],
+};
+
 export const projects: Record<string, Project> = {
   parkquest: {
     name: "ParkQuest",

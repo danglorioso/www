@@ -27,7 +27,7 @@
 .live .words { display: block; transition: background 0.2s; }
 .live .words:hover { background: rgb(148 180 240 / 0.07); }
 .live .words:focus-visible { outline-offset: -3px; }
-.stage { position: relative; height: 290px; overflow: hidden; background: #14265a; }
+.stage { position: relative; container-type: inline-size; height: 290px; overflow: hidden; background: #14265a; }
 .wide .stage { height: 400px; }
 .wide .words { text-align: center; }
 
@@ -83,6 +83,9 @@
   .takeoff { min-height: 720px; margin-top: -72px; padding: 150px 0 130px; }
   .plane:hover small { display: none; }
   .wide .stage { height: 380px; }
+}
+/* ParkQuest's small layout follows the card's width, not the screen's. */
+@container (max-width: 600px) {
   .stamp { width: 84px; }
   .stamp:nth-of-type(1) { top: 18px; left: 5%; }
   .stamp:nth-of-type(2) { top: 18px; right: 5%; }
@@ -90,4 +93,77 @@
   .stamp:nth-of-type(4) { display: none; }
   .on-parkquest .phone { width: 132px; border-width: 3px; border-radius: 21px; top: 142px; }
   .on-parkquest .phone:nth-of-type(6) { top: 120px; }
+}
+
+/* Projects: the departure board and the project beside it */
+.kinds .btn[aria-pressed="true"] { border-color: #fff; background: #fff; color: #101b34; }
+.hub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.board { position: relative; overflow: hidden; }
+.board li + li { border-top: 1px solid rgb(47 63 97 / 0.55); }
+.gone { display: none; }
+.board a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 44px; padding: 0 20px 0 48px; color: var(--soft); transition: background 0.2s, color 0.2s; }
+.board a.on { background: rgb(148 180 240 / 0.1); color: var(--ink); }
+.board a:focus-visible { outline-offset: -3px; border-radius: var(--r); }
+.board b { overflow: hidden; font-weight: 500; white-space: nowrap; }
+.board time { color: var(--quiet); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.taxi { position: absolute; z-index: 1; top: 0; left: 18px; width: 18px; fill: var(--ink); transition: translate 0.35s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.peeks { position: sticky; top: 100px; }
+.peek:not(.on) { display: none; }
+.peek .stage { height: 380px; }
+.stage .fill { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.blurb { display: grid; align-content: center; height: 100%; padding: 0 36px; color: var(--ink); font-size: 1.1875rem; line-height: 1.5; text-align: center; text-wrap: balance; }
+
+/* About */
+.under { margin: -12px 0 20px; text-align: center; }
+.jobs article { display: grid; grid-template-columns: 52px 1fr; gap: 18px; padding: 24px; transition: opacity 0.25s; }
+.jobs article + article, .years + article { border-top: 1px solid var(--line); }
+.logo { display: grid; place-items: center; width: 52px; height: 52px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #14265a; color: var(--ink); font-size: 0.8125rem; font-weight: 700; object-fit: cover; }
+.jobs ul { display: grid; gap: 20px; margin-top: 4px; }
+.jobs h4 { color: var(--ink); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; line-height: 1.35; }
+.jobs li { position: relative; transition: opacity 0.25s; }
+.jobs li p:not(.when) { max-width: 42rem; margin-top: 4px; font-size: 1rem; }
+/* Several roles at one place hang off a line under the logo. */
+.jobs .many { padding-top: 14px; }
+/* Without a line for the total time, the first dot would touch the logo. */
+.jobs h3 + .many { padding-top: 34px; }
+.many li::before { content: ""; position: absolute; top: 7px; left: -49px; width: 10px; height: 10px; border-radius: 50%; background: var(--line-lit); }
+.many li:not(:last-child)::after { content: ""; position: absolute; top: 23px; bottom: -21px; left: -45px; width: 2px; background: var(--line); }
+.jobs article.off, .jobs article:not(.off) li.off { opacity: 0.3; }
+.years { display: flex; align-items: center; gap: 16px; padding: 12px 24px; font-size: 0.9375rem; }
+.years input { flex: 1; min-width: 0; height: 32px; accent-color: #fff; cursor: grab; }
+.years output { width: 8.5rem; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+
+.stage-dark { --x: 50%; --y: 40%; position: relative; isolation: isolate; height: 320px; overflow: hidden; background: #050914; touch-action: pan-y; }
+.stage-dark ul { display: grid; grid-template-columns: repeat(3, 1fr); height: 250px; padding: 10px 20px 0; }
+.stage-dark li { display: grid; place-items: center; padding: 0 16px; color: #0a1226; font-size: 1.125rem; font-weight: 600; line-height: 1.35; text-align: center; text-wrap: balance; }
+.gels { position: absolute; z-index: -1; inset: 0; }
+/* Where all three overlap, they make white. */
+.gels i { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle 175px at calc(var(--x) + var(--dx, 0px)) calc(var(--y) + var(--dy)), var(--gel) 78%, transparent 100%); mix-blend-mode: screen; transition: opacity 0.4s; }
+.gels i:nth-child(1) { --gel: #ff5a4d; --dy: -20px; }
+.gels i:nth-child(2) { --gel: #40e07a; --dx: -20px; --dy: 14px; }
+.gels i:nth-child(3) { --gel: #4d7dff; --dx: 20px; --dy: 14px; }
+.stage-dark .btn { position: absolute; bottom: 18px; left: 50%; translate: -50% 0; }
+.lit .gels i { opacity: 0; }
+.lit li { color: var(--ink); }
+
+@media (max-width: 700px) {
+  .hub { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  /* No pointer to hover with, so the big ones are all out, above the board. */
+  .peeks { position: static; order: -1; display: grid; gap: 16px; }
+  .peek.star:not(.gone) { display: block; }
+  .peek:not(.star) { display: none; }
+  .taxi { display: none; }
+  .board a.on { background: none; color: var(--soft); }
+  .board a { padding: 0 18px; }
+  .jobs article { grid-template-columns: 44px 1fr; gap: 14px; padding: 20px 16px; }
+  .logo { width: 44px; height: 44px; font-size: 0.6875rem; }
+  .many li::before { left: -41px; }
+  .many li:not(:last-child)::after { left: -37px; }
+  .years { flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 12px 16px; }
+  .years output { width: auto; }
+  .years input { flex: 1 0 100%; order: 1; }
+  .stage-dark { height: 400px; }
+  .stage-dark ul { grid-template-columns: repeat(2, 1fr); height: 330px; padding-inline: 6px; }
+  .stage-dark li { padding: 0 10px; font-size: 1rem; }
+  .gels i { background: radial-gradient(circle 120px at calc(var(--x) + var(--dx, 0px)) calc(var(--y) + var(--dy)), var(--gel) 78%, transparent 100%); }
 }
