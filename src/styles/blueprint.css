@@ -170,11 +170,10 @@
   .ruler { position: fixed; z-index: 4; display: block; background: #0f3470; }
   .ruler.across { top: 0; left: 0; width: 100%; height: 22px; border-bottom: 1px solid #7fa6e0; }
   .ruler.down { top: 22px; left: 0; width: 22px; height: calc(100% - 22px); border-right: 1px solid #7fa6e0; }
-  .hair { position: fixed; z-index: 3; top: 0; left: 0; background: var(--accent); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
-  .hair.x { width: 1px; height: 100%; }
-  .hair.y { width: 100%; height: 1px; }
-  &.aim .hair { opacity: 0.3; }
-  &.pull .hair { opacity: 0.6; }
+  .hair { position: fixed; z-index: 3; top: -48px; left: -48px; width: 97px; height: 97px; opacity: 0; transition: opacity 0.2s; pointer-events: none;
+    background: linear-gradient(var(--accent) 0 0) 50% 50% / 100% 1px no-repeat, linear-gradient(var(--accent) 0 0) 50% 50% / 1px 100% no-repeat; }
+  &.aim .hair { opacity: 0.55; }
+  &.pull .hair { opacity: 1; }
   .tape { position: absolute; z-index: 3; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
   .tape.out { opacity: 1; }
   .tape line { stroke: #ffd479; stroke-width: 1.5; }

@@ -9,7 +9,7 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
 <div class="bp" aria-hidden="true">
   <canvas class="ruler across"></canvas>
   <canvas class="ruler down"></canvas>
-  <i class="hair x"></i><i class="hair y"></i>
+  <i class="hair"></i>
   <svg class="leader"><polyline /><circle r="3.5" /></svg>
   <svg class="tape"><line class="edge" /><line class="edge" /><line class="run" /><text></text></svg>
 </div>
@@ -142,9 +142,9 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
   addEventListener("resize", resized);
   resized();
 
-  // The tape measures any empty stretch of paper. The crosshairs show where that is:
+  // The tape measures any empty stretch of paper. A small cross shows where that is:
   // faint over paper, gone over anything you'd read or press, and bright while you measure.
-  const hairs = [one<HTMLElement>(".hair.x"), one<HTMLElement>(".hair.y")];
+  const hair = one<HTMLElement>(".hair");
   const intro = document.querySelector<HTMLElement>("[data-clear]");
   function paper(t: EventTarget | null, x: number, y: number) {
     if (!(t instanceof Element) || t.closest("a, button, input, .box, .menu, .looks, .block, .hello, h1, h2, h3, p, img, .foot li")) return false;
@@ -182,8 +182,7 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
   addEventListener("pointermove", (e) => {
     if (!on() || e.pointerType !== "mouse") return;
     mouse = { x: e.clientX, y: e.clientY };
-    hairs[0].style.transform = `translateX(${e.clientX}px)`;
-    hairs[1].style.transform = `translateY(${e.clientY}px)`;
+    hair.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
     aim();
     if (from) stretch(e.clientX, e.clientY, e.shiftKey);
     rulers();
