@@ -6,6 +6,8 @@ import mdx from "@astrojs/mdx";
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
+  // It covers the look switcher at the bottom of /looks.
+  devToolbar: { enabled: false },
   adapter: vercel({
     webAnalytics: { enabled: true }
   }),
