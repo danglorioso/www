@@ -7,10 +7,10 @@
  * plus monochrome luminance grain. Drawn with WebGL at device resolution.
  *
  * Composition lives in page space: x spans a virtual width of 1.6, y is
- * measured in viewport heights from the top of the document. A soft navy glow
- * sits at the top-right of the page and fades into one even navy base. Grain,
- * chaos noise and a faint 72px grid (top ~3/4 of the first screen only) are
- * hashed in the same page space, so everything scrolls with the content.
+ * measured in viewport heights from the top of the document. One wide navy glow
+ * is centered at the top of the page and fades into an even navy base. Grain
+ * and chaos noise are hashed in the same page space, so everything scrolls with
+ * the content. A 72px grid is available through GRID, and is off.
  *
  * Layout: a page-tall layer (.noise-bg, absolute in the relative <body>) holds
  * a viewport-tall sticky view with the canvas. Sticky rather than fixed so the
@@ -40,7 +40,7 @@
   (function () {
     var CHAOS = 0.1;
     var GRAIN = 0.1;
-    var GRID = 0.063; // grid line strength (0 = off); matches old slate-400/7% at 90% opacity
+    var GRID = 0; // grid line strength (0 = off)
     var GRID_PX = 72; // grid spacing in CSS px
 
     var VERT =
@@ -77,14 +77,10 @@
       }
 
       vec3 field(vec2 p) {
-        // gentle domain warp so blob edges are organic, not elliptical
-        p += 0.1 * sin(vec2(2.6 * p.y + 1.2, 2.6 * p.x + 2.04));
+        vec3 col = vec3(0.063, 0.106, 0.204); // #101b34 everywhere below the glow
 
-        vec3 col = vec3(0.043, 0.078, 0.149); // #0b1426 everywhere below the glow
-
-        // light only at the top of the page, fading into the base
-        col = blob(col, p, vec3(0.090, 0.145, 0.329), vec2(0.95, 0.40), vec2(0.90, 0.75), 0.30); // #172554
-        col = blob(col, p, vec3(0.118, 0.196, 0.400), vec2(1.30, 0.15), vec2(0.95, 0.95), 0.45); // #1e3266
+        // one wide glow, centered on the page (x = 0.8), so both sides match
+        col = blob(col, p, vec3(0.133, 0.227, 0.478), vec2(0.80, -0.05), vec2(1.70, 1.25), 0.75); // #223a7a
         return col;
       }
 
@@ -218,7 +214,7 @@
   /* root background (propagated from body): shows only in the strip revealed
      by rubber-band overscroll, so match the navy base */
   html body {
-    background-color: #0b1426;
+    background-color: #101b34;
   }
 </style>
 
@@ -239,9 +235,8 @@
     height: 100lvh;
     /* fallback ≈ first screen of the shader (CSS lists top layer first) */
     background:
-      radial-gradient(59.4% 95% at 81.25% 15%, rgba(30, 50, 102, 0.45), rgba(30, 50, 102, 0.22) 50%, transparent),
-      radial-gradient(56% 75% at 59% 40%, rgba(23, 37, 84, 0.3), rgba(23, 37, 84, 0.15) 50%, transparent),
-      #0b1426;
+      radial-gradient(106% 125% at 50% -5%, rgba(34, 58, 122, 0.75), rgba(34, 58, 122, 0.37) 50%, transparent),
+      #101b34;
   }
 
   .noise-bg__canvas {

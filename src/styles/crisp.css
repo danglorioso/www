@@ -6,10 +6,10 @@
   --ink: #fff;
   --soft: #cbd5e1;
   --quiet: #94a3b8;
-  --page: #0b1426;
-  --card: #0e182d;
-  --line: #29364d;
-  --line-lit: #4a5d80;
+  --page: #101b34;
+  --card: #0e1830;
+  --line: #2f3f61;
+  --line-lit: #566b96;
   --accent: #7db4ff;
   --r: 14px;
 }
@@ -43,15 +43,8 @@ main > * { min-width: 0; }
 .slide a { position: relative; display: grid; place-items: center; height: 42px; border-radius: 99px; color: var(--quiet); font-size: 0.9375rem; font-weight: 500; transition: color 0.2s; }
 .slide a:hover, .slide a[aria-current] { color: var(--ink); }
 .thumb { position: absolute; top: 4px; left: 4px; width: var(--w); height: 42px; border: 1px solid var(--line-lit); border-radius: 99px; background: rgb(148 180 240 / 0.12); transform: translateX(calc(var(--at) * var(--w))); transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1); }
-.home { color: var(--ink) !important; }
-.home > span { display: none; }
-[data-mark="cursor"] [data-for="cursor"], [data-mark="gate"] [data-for="gate"], [data-mark="overlap"] [data-for="overlap"], [data-mark="inside"] [data-for="inside"] { display: grid; }
-
-.mk { display: block; height: 20px; fill: none; stroke: currentColor; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-.mk.thin { height: 28px; stroke-width: 7; }
-.caret { stroke: var(--accent); }
-.home:hover .caret, [data-pick]:hover .caret { animation: blink 1.06s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
+/* The monogram is just the initials, set in the site's own type. */
+.slide .home { color: var(--ink); font-size: 1.3125rem; font-weight: 700; letter-spacing: -0.03em; }
 
 .hello { max-width: 580px; margin: 0 auto; text-align: center; }
 .hello p { text-wrap: balance; }
@@ -60,7 +53,7 @@ main > * { min-width: 0; }
 .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 1.75rem; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.25rem; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--ink); font-size: 0.9375rem; font-weight: 500; transition: border-color 0.2s, background 0.2s; }
 .btn:hover { border-color: var(--line-lit); }
-.btn.main { border-color: #fff; background: #fff; color: #0b1426; }
+.btn.main { border-color: #fff; background: #fff; color: #101b34; }
 .btn.main:hover { border-color: #dbe5f7; background: #dbe5f7; }
 
 .activity { padding: 24px; }
@@ -91,32 +84,16 @@ main > * { min-width: 0; }
 .words { padding: 18px 20px 20px; }
 .words p { margin-top: 0.2rem; color: var(--quiet); }
 
-.marks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; }
-.marks button { display: grid; grid-template-rows: 70px auto; place-items: center; gap: 10px; padding: 26px 8px 20px; color: var(--ink); }
-.marks button + button { border-left: 1px solid var(--line); }
-.marks button:hover { background: rgb(148 180 240 / 0.05); }
-.marks button[aria-pressed="true"] { background: rgb(148 180 240 / 0.1); }
-.marks button:focus-visible { outline-offset: -3px; }
-.marks .mk { height: 42px; }
-.marks .mk.thin { height: 58px; }
-.marks span { color: var(--quiet); font-size: 0.9375rem; }
-.marks [aria-pressed="true"] span { color: var(--ink); }
-
 @media (max-width: 700px) {
   /* On phones the menu sits at the bottom, under your thumb. */
   .slide { --w: min(74px, calc((100vw - 34px) / 5)); top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); }
   .slide a { font-size: clamp(0.78rem, 3.5vw, 0.9375rem); }
-  .slide .mk { height: 17px; }
-  .slide .mk.thin { height: 25px; }
   main { gap: 56px; width: calc(100% - 32px); padding-top: 72px; }
   .pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .activity { padding: 18px 16px; }
   .activity h2 { font-size: 1.375rem; }
   .pic { height: 230px; }
   .pic.phones { grid-template-columns: repeat(3, 112px); gap: 12px; }
-  .marks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .marks button:nth-child(3) { border-left: 0; }
-  .marks button:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
