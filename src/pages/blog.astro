@@ -1,26 +1,21 @@
 ---
 import { getCollection } from "astro:content";
-import Livery from "../layouts/Livery.astro";
+import Site from "../layouts/Site.astro";
 import Newsletter from "../components/site/Newsletter.astro";
 
 const posts = (await getCollection("blog", ({ data }) => data.draft !== true)).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
-const day = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+const day = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 ---
 
-<Livery title="Blog" description="Dan Glorioso writes about projects, new tools, and problems worth solving.">
-  <section class="blog">
+<Site title="Blog" description="Dan Glorioso writes about projects, new tools, and problems worth solving.">
+  <header class="hello">
     <h1>Blog</h1>
-    <ul>
-      {posts.map((p) => (
-        <li>
-          <a href={`/blog/${p.id}`}>
-            <h2>{p.data.title}</h2>
-            <p>{p.data.description}</p>
-            <time datetime={p.data.pubDate.toISOString()}>{day(p.data.pubDate)}</time>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+    <p>Notes on what I’m building, and what I learn along the way.</p>
+  </header>
+  <ul class="box rows posts">
+    {posts.map((p) => (
+      <li><a href={`/blog/${p.id}`}><b>{p.data.title}</b><span>{p.data.description}</span><time datetime={p.data.pubDate.toISOString()}>{day(p.data.pubDate)}</time></a></li>
+    ))}
+  </ul>
   <Newsletter />
-</Livery>
+</Site>

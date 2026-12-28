@@ -1,0 +1,55 @@
+---
+// The site's layout: one centered column on navy, with the menu floating over it.
+import "@fontsource-variable/archivo";
+import "../globals.css";
+import "../styles/site.css";
+import Social from "../components/site/Social.astro";
+import NoiseBackground from "../components/NoiseBackground.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Use the title as it is, without "| Dan Glorioso" after it. */
+  whole?: boolean;
+}
+const { title, description, whole } = Astro.props;
+const here = Astro.url.pathname;
+const nav = [["/", "DG"], ["/about", "About"], ["/projects", "Projects"], ["/blog", "Blog"], ["/contact", "Contact"]];
+const current = (href: string) => (href === "/" ? here === "/" : here.startsWith(href));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, viewport-fit=cover" />
+    <meta name="theme-color" content="#101b34" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
+    <link rel="expect" href="#noise-bg" blocking="render" />
+    <title>{whole ? title : `${title} | Dan Glorioso`}</title>
+  </head>
+  <body>
+    <nav class="menu" aria-label="Main">
+      {nav.map(([href, label]) => (
+        <a href={href} class:list={[href === "/" && "home"]} aria-label={href === "/" ? "Home" : undefined} aria-current={current(href) ? "page" : undefined}>{label}</a>
+      ))}
+      <span class="social"><Social /></span>
+    </nav>
+    {/* On phones the menu is at the bottom, so these get their own spot at the top. */}
+    <div class="social top"><Social /></div>
+    <main><slot /></main>
+    <footer class="foot">
+      <p>© {new Date().getFullYear()} Dan Glorioso</p>
+      <ul>
+        <li><a href="/mail">Email</a></li>
+        <li><a href="/linkedin">LinkedIn</a></li>
+        <li><a href="/github">GitHub</a></li>
+        <li><a href="https://status.danglorioso.com">System status</a></li>
+      </ul>
+    </footer>
+    <NoiseBackground />
+  </body>
+</html>

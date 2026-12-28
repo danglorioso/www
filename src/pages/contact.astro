@@ -1,14 +1,12 @@
 ---
-import Livery from "../layouts/Livery.astro";
+import Site from "../layouts/Site.astro";
 import ContactForm from "../components/site/ContactForm.astro";
 ---
 
-<Livery title="Contact" description="Send Dan Glorioso a message.">
-  <section class="white contact">
-    <div>
-      <h1>Say hello</h1>
-      <p class="about">Have a project, a job, or a question? Write to me here, or at <a href="mailto:dan@danglorioso.com">dan@danglorioso.com</a>.</p>
-    </div>
-    <ContactForm />
-  </section>
-</Livery>
+<Site title="Contact" description="Send Dan Glorioso a message.">
+  <header class="hello">
+    <h1>Say hello</h1>
+    <p>Have a project, a job, or a question? Write to me here, or at <a class="link" href="mailto:dan@danglorioso.com">dan@danglorioso.com</a>.</p>
+  </header>
+  <ContactForm />
+</Site>

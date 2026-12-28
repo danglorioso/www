@@ -1,89 +1,63 @@
 ---
-import Livery from "../layouts/Livery.astro";
+import Site from "../layouts/Site.astro";
 
 const story = [
-  { when: "Age 8", what: "A snack shop with a website", paint: ["#f2b51d", "#17130a"], text: "I sold snacks out of my house as Dan’s Snack Shack, and built its website in iWeb on an iBook G4. It was a menu and a blog. It was also when I saw that you could bend technology to a purpose of your own." },
-  { when: "4th grade", what: "A Minecraft server", paint: ["#17805a", "#ffffff"], text: "I ran it for the kids in my grade. To make my own plugins and mini-games for it, I read Java how-to books and taught myself to code." },
-  { when: "College", what: "Software for nonprofits", paint: ["#c9e0ee", "#0f1b2d"], text: "At Tufts I studied computer science, helped teach Algorithms, and joined JumboCode, where students build software for nonprofits for free. I started as a developer, then led a team of 10." },
+  { when: "Age 8", what: "A snack shop website", text: "I sold snacks out of my house as Dan’s Snack Shack, and built its site in iWeb on an iBook G4. It had a menu and a blog." },
+  { when: "4th grade", what: "A Minecraft server", text: "I ran it for the kids in my grade. To make my own plugins and mini-games, I learned Java from how-to books." },
+  { when: "College", what: "Software for nonprofits", text: "At Tufts I joined JumboCode, where students build software for nonprofits for free. I started as a developer, then led a team of 10." },
 ];
 
-interface Role { title: string; from: string; to?: string; text?: string }
-const jobs: { place: string; color: string; roles: Role[] }[] = [
-  { place: "Tufts University", color: "#8ec5ff", roles: [{ title: "Course assistant, Algorithms", from: "2025-09", to: "2026-05", text: "I led weekly recitations, held office hours, and graded homework and exams for a class of more than 160." }] },
-  { place: "JumboCode", color: "#facc15", roles: [
-    { title: "Project manager", from: "2025-05", to: "2026-05", text: "I led 10 student developers building software for a nonprofit, free of charge." },
-    { title: "JumboHack liaison", from: "2025-04", to: "2026-05", text: "I kept the JumboCode and JumboHack boards in step." },
-    { title: "Software developer", from: "2023-09", to: "2025-05", text: "I built software from scratch for nonprofits in Medford and Somerville with React, Next.js, and Tailwind CSS." },
+interface Entry { title: string; from?: string; to?: string; text?: string }
+const work: { place: string; entries: Entry[] }[] = [
+  { place: "Tufts University", entries: [{ title: "Course assistant, Algorithms", from: "2025-09", to: "2026-05", text: "Led weekly recitations, held office hours, and graded homework and exams for a class of more than 160." }] },
+  { place: "JumboCode", entries: [
+    { title: "Project manager", from: "2025-05", to: "2026-05", text: "Led 10 student developers building software for a nonprofit, free of charge." },
+    { title: "JumboHack liaison", from: "2025-04", to: "2026-05", text: "Kept the JumboCode and JumboHack boards in step." },
+    { title: "Software developer", from: "2023-09", to: "2025-05", text: "Built software from scratch for nonprofits in Medford and Somerville with React, Next.js, and Tailwind CSS." },
   ] },
-  { place: "JumboHack", color: "#ff9466", roles: [
+  { place: "JumboHack", entries: [
     { title: "Senior director", from: "2025-05", to: "2026-05" },
-    { title: "Head coordinator", from: "2024-04", to: "2025-05", text: "I led the first executive board of Tufts’ hackathon, from sponsors to marketing. More than 300 people took part." },
+    { title: "Head coordinator", from: "2024-04", to: "2025-05", text: "Led the first executive board of Tufts’ hackathon, from sponsors to marketing. More than 300 people took part." },
   ] },
-  { place: "Battery Eliminator Store", color: "#9ff0e4", roles: [{ title: "Webmaster and marketing manager", from: "2019-07", text: "I build and run its online stores, and plan and measure its ads." }] },
-  { place: "Littleton Performing Arts Center", color: "#f0b9ff", roles: [{ title: "Senior theatre technician", from: "2019-04", text: "I run sound and lights for plays, concerts, and speakers, and train new technicians." }] },
+  { place: "Battery Eliminator Store", entries: [{ title: "Webmaster and marketing manager", from: "2019-07", text: "I build and run its online stores, and plan and measure its ads." }] },
+  { place: "Littleton Performing Arts Center", entries: [{ title: "Senior theatre technician", from: "2019-04", text: "I run sound and lights for plays, concerts, and speakers, and train new technicians." }] },
 ];
-
-// The timeline runs from January 2019 to this month.
-const now = new Date();
-const first = 2019;
-const span = (now.getFullYear() - first) * 12 + now.getMonth() + 1;
-const at = (d: string) => { const [y, m] = d.split("-").map(Number); return (y - first) * 12 + m - 1; };
-const bar = (r: Role) => { const a = at(r.from), b = r.to ? at(r.to) : span; return `left:${(a / span) * 100}%;width:${((b - a) / span) * 100}%`; };
+const school: typeof work = [
+  { place: "Tufts University", entries: [
+    { title: "M.S. in Computer Science/AI", text: "Graduate School of Engineering." },
+    { title: "B.S. in Computer Science", from: "2022-09", to: "2026-05", text: "School of Engineering. JumboHack, JumboCode, and the Computer Science Student Council." },
+  ] },
+  { place: "Littleton High School", entries: [{ title: "High school diploma", from: "2018-09", to: "2022-06", text: "National Honor Society, theatre tech, three bands, track and field, and the New England Math League." }] },
+];
 const month = (d: string) => new Date(`${d}-15`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
-const years = Array.from({ length: now.getFullYear() - first + 1 }, (_, i) => first + i);
+const when = (e: Entry) => (!e.from ? "Now" : e.to ? `${month(e.from)} to ${month(e.to)}` : `Since ${month(e.from)}`);
 ---
 
-<Livery title="About" description="How Dan Glorioso got from a snack shop website at age 8 to building apps, and the work since then.">
-  <section class="intro">
-    <div>
-      <h1>About</h1>
-      <p class="lead">I like building things that make somebody’s day a little easier. That’s what drew me to technology as a kid, and it still is.</p>
-    </div>
-    <img src="/dan.jpeg" alt="Dan smiling in front of pine trees" width="400" height="400" />
+<Site title="About" description="How Dan Glorioso got from a snack shop website at age 8 to building apps, and the work since then.">
+  <header class="hello">
+    <img class="face" src="/dan.jpeg" width="88" height="88" alt="Dan smiling in front of pine trees" />
+    <h1>About me</h1>
+    <p>I like making things that make somebody’s day a little easier. That’s what drew me to computers as a kid, and it still is.</p>
+  </header>
+
+  <section>
+    <h2 class="head">How I got here</h2>
+    <div class="box cells" style="--n:3">{story.map((s) => <div><p class="when">{s.when}</p><h3>{s.what}</h3><p>{s.text}</p></div>)}</div>
   </section>
 
-  <ol class="story-bands">
-    {story.map((s, i) => (
-      <li style={`--paint:${s.paint[0]};--ink:${s.paint[1]};--prev:${i ? story[i - 1].paint[0] : "#0f172a"}`}>
-        <p class="when">{s.when}</p>
-        <div><h2>{s.what}</h2><p class="about">{s.text}</p></div>
-      </li>
-    ))}
-  </ol>
+  {[["Experience", work], ["Education", school]].map(([title, places]) => (
+    <section>
+      <h2 class="head">{title as string}</h2>
+      <div class="box places">
+        {(places as typeof work).map((p) => (
+          <article>
+            <h3>{p.place}</h3>
+            <ul>{p.entries.map((e) => <li><h4>{e.title}</h4><p class="when">{when(e)}</p>{e.text && <p class="what">{e.text}</p>}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
 
-  <section class="work">
-    <h2>Work</h2>
-    <div class="axis" aria-hidden="true">{years.map((y) => <span style={`left:${(((y - first) * 12) / span) * 100}%`}><b>{y}</b></span>)}</div>
-    {jobs.map((j) => (
-      <article style={`--bar:${j.color}`}>
-        <h3>{j.place}</h3>
-        <div class="bars" aria-hidden="true">{j.roles.map((r) => <div><i style={bar(r)}></i></div>)}</div>
-        <ul>
-          {j.roles.map((r) => (
-            <li>
-              <h4>{r.title}</h4>
-              <p class="dates">{r.to ? `${month(r.from)} to ${month(r.to)}` : `Since ${month(r.from)}`}</p>
-              {r.text && <p>{r.text}</p>}
-            </li>
-          ))}
-        </ul>
-      </article>
-    ))}
-    <p class="go"><a class="quiet" href="/linkedin">See LinkedIn</a></p>
-  </section>
-
-  <section class="work school">
-    <h2>School</h2>
-    <article>
-      <h3>Tufts University</h3>
-      <div><h4>Master of Science in Computer Science/AI</h4><p class="dates">Now</p><p>Graduate School of Engineering.</p>
-      <h4>Bachelor of Science in Computer Science</h4><p class="dates">Sep 2022 to May 2026</p><p>School of Engineering. JumboHack, JumboCode, and the Computer Science Student Council.</p></div>
-    </article>
-    <article>
-      <h3>Littleton High School</h3>
-      <div><h4>High school diploma</h4><p class="dates">Sep 2018 to Jun 2022</p><p>National Honor Society, theatre tech, concert, marching, and jazz bands, track and field, Organic Chemistry Club, French Club, and the New England Math League.</p></div>
-    </article>
-  </section>
-
-  <a class="next white" href="/projects"><span>What I’ve made</span><b>Projects</b></a>
-</Livery>
+  <p class="go"><a class="btn main" href="/projects">See my projects</a><a class="btn" href="/linkedin">LinkedIn</a></p>
+</Site>

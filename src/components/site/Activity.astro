@@ -1,14 +1,19 @@
 ---
-// A year of GitHub contributions. The page arrives without them, and the script
-// asks /api/github-contributions, then keeps the answer for an hour.
+// GitHub contributions. The page arrives with 2025 from the repo; the script
+// swaps in the last year from /api/github-contributions and keeps it for an hour.
+// If GitHub doesn't answer, 2025 stays.
+import { contributions2025 as year } from "../../data/github-contributions-2025";
+const days = year.weeks.flatMap((w) => w.contributionDays);
+const level = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 9 ? 3 : 4);
+const start = new Date(`${days[0].date}T12:00:00Z`).getUTCDay() + 1;
 ---
 
-<section class="activity" data-activity>
-  <h2><b data-total>A year</b> <span data-label>of code on GitHub</span></h2>
-  <div class="year" tabindex="0" role="img" aria-label="A square for each day of the last year, brighter on days with more contributions">
-    {Array.from({ length: 53 }, () => <div>{Array.from({ length: 7 }, () => <i></i>)}</div>)}
+<section class="box activity" data-activity>
+  <header><h2>Activity</h2><p data-total>{year.totalContributions.toLocaleString("en-US")} contributions in 2025</p></header>
+  <div class="year" role="img" aria-label="A square for each day of the year, brighter on days with more contributions">
+    {days.map((d, i) => <i data-level={level(d.contributionCount)} style={i === 0 ? `grid-row-start:${start}` : undefined}></i>)}
   </div>
-  <p class="day" data-day>Each square is a day. The brighter it is, the more I made that day.</p>
+  <footer><a href="/github">View on GitHub</a><span class="key">Less {[0, 1, 2, 3, 4].map((l) => <i data-level={l}></i>)} More</span></footer>
 </section>
 
 <script>
@@ -17,8 +22,6 @@
   const KEY = "activity-contributions";
   const HOUR = 60 * 60 * 1000;
   const root = document.querySelector<HTMLElement>("[data-activity]")!;
-  const year = root.querySelector<HTMLElement>(".year")!;
-  const day = root.querySelector<HTMLElement>("[data-day]")!;
   const level = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 9 ? 3 : 4);
 
   function kept(): Year | null {
@@ -45,30 +48,16 @@
 
   load()
     .then((data) => {
-      root.querySelector("[data-total]")!.textContent = data.totalContributions.toLocaleString("en-US");
-      root.querySelector("[data-label]")!.textContent = "contributions on GitHub in the last year";
-      year.replaceChildren(
-        ...data.weeks.map((week) => {
-          const column = document.createElement("div");
-          for (const d of week.contributionDays) {
-            const square = document.createElement("i");
-            square.dataset.level = String(level(d.contributionCount));
-            square.dataset.date = d.date;
-            square.dataset.count = String(d.contributionCount);
-            column.append(square);
-          }
-          return column;
+      const days = data.weeks.flatMap((w) => w.contributionDays);
+      root.querySelector("[data-total]")!.textContent = `${data.totalContributions.toLocaleString("en-US")} contributions in the last year`;
+      root.querySelector(".year")!.replaceChildren(
+        ...days.map((d, i) => {
+          const square = document.createElement("i");
+          square.dataset.level = String(level(d.contributionCount));
+          if (i === 0) square.style.gridRowStart = String(new Date(`${d.date}T12:00:00Z`).getUTCDay() + 1);
+          return square;
         }),
       );
-      year.scrollLeft = year.scrollWidth;
-      year.addEventListener("pointerover", (e) => {
-        const { date, count } = (e.target as HTMLElement).dataset;
-        if (!date) return;
-        const when = new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" });
-        day.textContent = `${count} ${count === "1" ? "contribution" : "contributions"} on ${when}.`;
-      });
     })
-    .catch(() => {
-      day.innerHTML = 'GitHub didn’t answer just now. <a href="/github">See the graph there</a>.';
-    });
+    .catch(() => {});
 </script>

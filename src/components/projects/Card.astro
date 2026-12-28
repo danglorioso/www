@@ -1,0 +1,12 @@
+---
+import Picture from "./Picture.astro";
+import { projects } from "../../data/projects";
+interface Props { id: string }
+const { id } = Astro.props;
+const p = projects[id];
+---
+
+<a class="box project" href={`/projects/${id}`}>
+  <Picture id={id} />
+  <div class="words"><h3>{p.name}</h3><p>{p.line}</p></div>
+</a>

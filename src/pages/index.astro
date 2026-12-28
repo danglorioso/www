@@ -1,48 +1,30 @@
 ---
-import Livery from "../layouts/Livery.astro";
+import Site from "../layouts/Site.astro";
 import Activity from "../components/site/Activity.astro";
-import Bands from "../components/site/Bands.astro";
+import Card from "../components/projects/Card.astro";
+import { featured } from "../data/projects";
 ---
 
-<Livery title="Dan Glorioso" whole description="Dan Glorioso designs and builds apps, maps, and tools. Master’s student in computer science and AI at Tufts.">
+<Site title="Dan Glorioso" whole description="Dan Glorioso designs and builds apps, maps, and tools. Master’s student in computer science and AI at Tufts.">
   <section class="hello">
-    <svg class="flyover" viewBox="0 0 1000 24" aria-hidden="true">
-      <linearGradient id="trail"><stop stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#fff" stop-opacity="0.6"></stop></linearGradient>
-      <rect class="trail" y="11" width="930" height="2"></rect>
-      <path d="M996 12 Q990 9.6 980 9.8 L966 0 H961 L968 9.9 L951 10.2 L946 5.5 H943 L946 12 L943 18.5 H946 L951 13.8 L968 14.1 L961 24 H966 L980 14.2 Q990 14.4 996 12 Z"></path>
-    </svg>
-    <div class="who">
-      <h1>Dan Glorioso</h1>
-      <p class="line"><span class="sr">Full-stack developer</span><span id="roles" aria-hidden="true">Full-stack developer</span></p>
-      <p class="about">Working on my M.S. in CS/AI at Tufts, where I also got my B.S. in computer science. My friends and family’s go-to tech guy, a weekend side quest enthusiast, and always looking up at the plane that just flew overhead.</p>
-      <p class="go"><a class="solid" href="/projects">See my projects</a><a class="quiet" href="/about">About me</a></p>
-    </div>
-    <img class="me" src="/me-portrait-1200.webp" srcset="/me-portrait-640.webp 640w, /me-portrait-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 42vw" width="1200" height="1500" alt="Dan sitting on a wooden staircase, smiling" fetchpriority="high" />
-  </section>
-
-  <section>
-    <h2 class="sr">Projects</h2>
-    <Bands />
-    <a class="more" href="/projects">All projects</a>
+    <img class="face" src="/dan.jpeg" width="88" height="88" alt="Dan smiling in front of pine trees" />
+    <h1>Hey, I’m Dan</h1>
+    <p class="role">I design and build apps, maps, and tools</p>
+    <p>I’m a master’s student in CS and AI at Tufts, my friends and family’s go‑to tech guy, and the one who always looks up when a plane flies over.</p>
+    <p class="go"><a class="btn main" href="/projects">See my projects</a><a class="btn" href="/about">About me</a></p>
   </section>
 
   <Activity />
 
-  <a class="next white" href="/contact"><span>Have a project, a job, or a question?</span><b>Say hello</b></a>
-</Livery>
+  <section>
+    <h2 class="head">Projects</h2>
+    <div class="pair">{featured.slice(0, 4).map((id) => <Card id={id} />)}</div>
+    <p class="go"><a class="btn" href="/projects">All projects</a></p>
+  </section>
 
-<script>
-  const el = document.getElementById("roles")!;
-  const roles = ["Full-stack developer", "Algorithms TA", "Plane spotter", "Late-night snack connoisseur", "Calendar devotee", "Corny joke teller", "Self-proclaimed power user", "Video editor", "3D printing hobbyist", "Flight simulator enthusiast", "Magnet collector", "Breakfast-for-dinner advocate"];
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    (async () => {
-      for (let i = 0; ; i = (i + 1) % roles.length) {
-        await wait(2600);
-        for (let n = roles[i].length; n >= 0; n--) (el.textContent = roles[i].slice(0, n)), await wait(28);
-        const next = roles[(i + 1) % roles.length];
-        for (let n = 1; n <= next.length; n++) (el.textContent = next.slice(0, n)), await wait(55);
-      }
-    })();
-  }
-</script>
+  <section class="hello">
+    <h2>Say hello</h2>
+    <p>Have a project, a job, or a question? I’d like to hear about it.</p>
+    <p class="go"><a class="btn main" href="/contact">Write to me</a></p>
+  </section>
+</Site>
