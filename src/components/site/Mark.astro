@@ -1,15 +1,19 @@
 ---
-// Candidate monograms for "dg". All drawn with one round stroke in the text color.
+// Candidate monograms for "DG". All drawn with one round stroke in the text color.
 interface Props { kind: string }
 const { kind } = Astro.props;
+const D = "M10 10H24a22 22 0 0 1 0 44H10Z";
+const G = (x: number) => `M${x + 15.6} 16.4A22 22 0 1 0 ${x + 22} 32`;
 ---
-{kind === "one" && (
-  <svg class="mk" viewBox="0 0 56 88" aria-hidden="true"><circle cx="24" cy="44" r="16"></circle><path d="M40 8V66a14 14 0 0 1-14 14h-9"></path></svg>
+{kind === "cursor" && (
+  <svg class="mk" viewBox="4 4 104 56" aria-hidden="true"><path d={D}></path><path d={G(82)}></path><path class="caret" d="M103 32H86"></path></svg>
 )}
-{kind === "pair" && (
-  <svg class="mk" viewBox="0 0 80 88" aria-hidden="true"><circle cx="22" cy="44" r="15"></circle><path d="M37 8V59"></path><circle cx="52" cy="44" r="15"></circle><path d="M67 29V66a14 14 0 0 1-14 14h-7"></path></svg>
+{kind === "gate" && (
+  <svg class="mk" viewBox="-10 4 130 56" aria-hidden="true"><path d={D}></path><path d="M-5 22H10M-5 42H10M46 32H70"></path><path d={G(92)}></path><path d="M114 32H98"></path></svg>
 )}
-{kind === "prompt" && (
-  <svg class="mk" viewBox="0 0 88 88" aria-hidden="true"><circle cx="22" cy="40" r="14"></circle><path d="M36 8V54"></path><circle cx="62" cy="40" r="14"></circle><path d="M76 26V65a12 12 0 0 1-12 12h-4"></path><path class="caret" d="M44 77H8"></path></svg>
+{kind === "overlap" && (
+  <svg class="mk" viewBox="4 4 76 56" aria-hidden="true"><path d={D}></path><path d={G(53)}></path><path d="M75 32H62"></path></svg>
 )}
-{kind === "hex" && <span class="hexmark" aria-hidden="true"><i>0x</i>D6</span>}
+{kind === "inside" && (
+  <svg class="mk thin" viewBox="4 0 66 72" aria-hidden="true"><path d="M10 6H34a30 30 0 0 1 0 60H10Z"></path><path d="M45.5 26.5A13.5 13.5 0 1 0 49.5 36H38"></path></svg>
+)}

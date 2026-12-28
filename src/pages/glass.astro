@@ -6,15 +6,15 @@ import Mark from "../components/site/Mark.astro";
 
 const nav = ["Home", "About", "Projects", "Blog", "Contact"];
 const marks = [
-  ["one", "One letter", "A d and a g share a bowl and a stem. Up is d, down is g."],
-  ["pair", "Linked", "Both letters, joined where the d ends and the g begins."],
-  ["prompt", "Prompt", "The g’s tail runs into a cursor that blinks when you point at it."],
-  ["hex", "0xD6", "A real number in hex, 214, that happens to read as DG."],
+  ["cursor", "Cursor", "The bar of the G is a text cursor. It blinks when you point at it."],
+  ["gate", "AND gate", "D is the circuit symbol for AND. Its output is wired to the G."],
+  ["overlap", "Overlap", "The two curves cross and make a lens where they meet."],
+  ["inside", "Inside", "The G sits in the D, so it fits a square."],
 ];
 ---
 
 <!doctype html>
-<html lang="en" data-mark="prompt">
+<html lang="en" data-mark="cursor">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, viewport-fit=cover" />
@@ -26,6 +26,7 @@ const marks = [
     </script>
   </head>
   <body>
+    <div class="backdrop" aria-hidden="true"></div>
     <div class="phones-behind" aria-hidden="true">
       {["/looks/park", "/projects/shots/parkquest-explore", "/looks/badges", "/looks/map"].map((s) => <img src={`${s}.webp`} alt="" />)}
     </div>
@@ -55,7 +56,7 @@ const marks = [
 
       <section class="block">
         <h2>Projects</h2>
-        <article class="card grainy">
+        <article class="card grainy" style="--mesh:url(/looks/mesh-green.webp)">
           <div class="phones">
             <img src="/projects/shots/parkquest-explore.webp" width="560" height="1217" alt="ParkQuest’s Explore screen" />
             <img src="/projects/shots/parkquest-passport.webp" width="560" height="1217" alt="ParkQuest’s passport, with park stamps" />
@@ -67,6 +68,14 @@ const marks = [
             <a class="btn main" href="/projects/parkquest">See ParkQuest</a>
           </div>
         </article>
+        <article class="card grainy" data-theme="dark" style="--mesh:url(/looks/mesh-dusk.webp)">
+          <img class="window" src="/projects/shots/contrails.webp" width="1600" height="1003" alt="Colored flight paths rising above a dark map of the United States" />
+          <div class="glass caption">
+            <h3>Contrails</h3>
+            <p>My flights, in 3D.</p>
+            <a class="btn main" href="/projects/contrails">See Contrails</a>
+          </div>
+        </article>
       </section>
 
       <section class="block">
@@ -74,7 +83,7 @@ const marks = [
         <p class="hint">Choose one to see it in the top corner.</p>
         <div class="marks">
           {marks.map(([id, name, why]) => (
-            <button type="button" class="glass tile" data-pick={id} aria-pressed={id === "prompt" ? "true" : "false"}>
+            <button type="button" class="glass tile" data-pick={id} aria-pressed={id === "cursor" ? "true" : "false"}>
               <span class="big"><Mark kind={id} /></span>
               <b>{name}</b>
               <span class="why">{why}</span>
