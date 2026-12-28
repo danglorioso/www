@@ -14,7 +14,7 @@ const kindOf = (id: string) => Object.entries(kinds).find(([, ids]) => ids.inclu
 
 <Site title="Projects" description="Apps, maps, and tools designed and built by Dan Glorioso.">
   <header class="hello">
-    <h1>Projects</h1>
+    <div class="draw"><h1>Projects</h1><button type="button" class="grip" aria-label="Resize the heading. Use the arrow keys."></button></div>
     <p>Things I’ve designed and built.<br />A suspicious number of them involve planes.</p>
     <p class="go kinds" role="group" aria-label="Show">
       {["All", ...Object.keys(kinds)].map((k, i) => <button class="btn" type="button" data-kind={k} aria-pressed={i === 0 ? "true" : "false"}>{k}</button>)}

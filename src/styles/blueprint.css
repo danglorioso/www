@@ -1,9 +1,10 @@
 /* The blueprint look. Everything it adds is hidden unless it's chosen. */
 .flag, .grip, .dim, .bp, .block { display: none; }
 .draw { position: relative; width: fit-content; margin: 0 auto; }
+.draw + p:not(.role) { margin-top: 0.75rem; }
 
 .looks { position: fixed; z-index: 6; bottom: calc(18px + env(safe-area-inset-bottom)); right: 18px; display: flex; padding: 4px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); }
-.looks button { min-height: 36px; padding: 0 16px; border-radius: 99px; color: var(--quiet); font-size: 0.875rem; font-weight: 500; }
+.looks button { min-height: 36px; padding: 0 16px; border-radius: 99px; color: var(--quiet); font-size: 0.875rem; font-weight: 500; white-space: nowrap; }
 .looks button:hover { color: var(--ink); }
 .looks [aria-pressed="true"] { background: #fff; color: #101b34; }
 .looks [aria-pressed="true"]:hover { color: #101b34; }
@@ -120,6 +121,49 @@
   [data-level="4"] { background: #fff; }
   .field input, .field textarea, .sign input { border-radius: 0; background: #0d2f68; }
 
+  /* Projects: a parts list. The chosen part's number is ringed and led to its drawing. */
+  .draw + p:not(.role) { margin-top: 1.1rem; }
+  .hub { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px; padding-top: 60px; counter-reset: part; }
+  .board li { counter-increment: part; }
+  .board li + li { border-color: rgb(127 166 224 / 0.45); }
+  .board a { position: relative; padding-left: 58px; border-radius: 0; }
+  .board a::before { content: counter(part); position: absolute; top: 8px; left: 16px; display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid transparent; border-radius: 50%; color: var(--quiet); font: 400 0.8125rem/1 var(--mono); }
+  .board a.on::before { border-color: var(--accent); color: var(--accent); }
+  .board .taxi { display: none; }
+  .kinds .btn[aria-pressed="true"] { color: #113a7c; }
+  .peeks { top: 176px; }
+  .peek .dim.h { display: none; }
+  figure > .live { margin-top: 84px; }
+  .big .is-fantasy-scoreboard { height: auto; }
+  .leader { position: absolute; z-index: 3; top: 0; left: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+  .leader polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .leader circle { fill: var(--accent); }
+  .leader:has(polyline:not([points])) { display: none; }
+
+  /* About: the slider is a scale with a tick each January, and the light has its size marked. */
+  .under { margin: -40px 0 48px; }
+  .logo { border-radius: 0; background-color: #0d2f68; }
+  .many li::before { border: 1.5px solid #dbe9ff; border-radius: 50%; background: var(--card); }
+  .many li:not(:last-child)::after { width: 0; border-left: 1.5px dashed #7fa6e0; background: none; }
+  .years input {
+    --year: calc((100% - 16px) * 12 / var(--months));
+    appearance: none; height: 34px; margin: 0;
+    background:
+      linear-gradient(#dbe9ff 0 0) 8px 50% / calc(100% - 16px) 1.5px no-repeat,
+      repeating-linear-gradient(90deg, #dbe9ff 0 1.5px, transparent 1.5px var(--year)) calc(8px + (100% - 16px) * var(--to-january) / var(--months)) 50% / calc(100% - 8px - (100% - 16px) * var(--to-january) / var(--months)) 14px no-repeat;
+  }
+  .years input::-webkit-slider-thumb { appearance: none; width: 16px; height: 26px; border: 0; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
+  .years input::-moz-range-thumb { width: 16px; height: 26px; border: 0; border-radius: 0; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
+  main .stage-dark { background: #071f47; }
+  .stage-dark li { color: #0b2857; }
+  .lit li { color: #fff; }
+  .gels { overflow: hidden; }
+  .gels i { --gel: #fff !important; --dx: 0px !important; --dy: 0px !important; }
+  .gels i + i { display: none; }
+  .gels::before { --d: 330px; content: ""; position: absolute; z-index: 1; top: calc(var(--y) - var(--d) / 2); left: calc(var(--x) - var(--d) / 2); width: var(--d); height: var(--d); border: 1.5px dashed var(--accent); border-radius: 50%; }
+  .gels::after { content: "⌀ 330"; position: absolute; z-index: 1; top: var(--y); left: var(--x); padding: 3px 7px; background: #fff; color: #113a7c; font: 400 0.75rem/1 var(--mono); translate: -50% -50%; }
+  .lit .gels::before, .lit .gels::after { display: none; }
+
   /* Rulers, crosshair, and tape */
   .bp { display: block; }
   .ruler { position: fixed; z-index: 4; display: block; background: #0f3470; }
@@ -165,12 +209,21 @@
     .ruler.down, .hair { display: none; }
     .menu { top: auto; }
     .social.top { top: 30px; }
+    main > .hello:first-child { margin-top: 36px; }
     main { width: calc(100% - 32px); }
     .pair { gap: 112px; }
     main .box > .dim.h { display: none; }
     .flag { height: 80px; }
     .takeoff { padding-top: 170px; }
     .foot { padding-bottom: 24px; }
+    .hub { grid-template-columns: minmax(0, 1fr); gap: 72px; padding-top: 24px; }
+    .peeks { gap: 112px; }
+    .board a { padding-left: 52px; }
+    .board a.on::before { border-color: transparent; color: var(--quiet); }
+    .board a::before { left: 12px; }
+    .leader { display: none; }
+    .gels::before { --d: 226px; }
+    .gels::after { content: "⌀ 226"; }
     .block { grid-template-columns: 1fr 1fr; width: calc(100% - 32px); }
     .block div:nth-child(odd) { border-left: 0; }
     .block div:nth-child(n + 3) { border-top: 1px solid #7fa6e0; }
