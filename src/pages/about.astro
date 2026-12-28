@@ -9,14 +9,14 @@ const story = [
 
 interface Role { title: string; from: string; to?: string; text?: string }
 const jobs: { place: string; color: string; roles: Role[] }[] = [
-  { place: "Tufts University", color: "#8ec5ff", roles: [{ title: "Course assistant, Algorithms", from: "2025-09", text: "I lead weekly recitations, hold office hours, and grade homework and exams for a class of more than 160." }] },
+  { place: "Tufts University", color: "#8ec5ff", roles: [{ title: "Course assistant, Algorithms", from: "2025-09", to: "2026-05", text: "I led weekly recitations, held office hours, and graded homework and exams for a class of more than 160." }] },
   { place: "JumboCode", color: "#facc15", roles: [
-    { title: "Project manager", from: "2025-05", text: "I lead 10 student developers building software for a nonprofit, free of charge." },
-    { title: "JumboHack liaison", from: "2025-04", text: "I keep the JumboCode and JumboHack boards in step." },
+    { title: "Project manager", from: "2025-05", to: "2026-05", text: "I led 10 student developers building software for a nonprofit, free of charge." },
+    { title: "JumboHack liaison", from: "2025-04", to: "2026-05", text: "I kept the JumboCode and JumboHack boards in step." },
     { title: "Software developer", from: "2023-09", to: "2025-05", text: "I built software from scratch for nonprofits in Medford and Somerville with React, Next.js, and Tailwind CSS." },
   ] },
   { place: "JumboHack", color: "#ff9466", roles: [
-    { title: "Senior director", from: "2025-05" },
+    { title: "Senior director", from: "2025-05", to: "2026-05" },
     { title: "Head coordinator", from: "2024-04", to: "2025-05", text: "I led the first executive board of Tufts’ hackathon, from sponsors to marketing. More than 300 people took part." },
   ] },
   { place: "Battery Eliminator Store", color: "#9ff0e4", roles: [{ title: "Webmaster and marketing manager", from: "2019-07", text: "I build and run its online stores, and plan and measure its ads." }] },
@@ -76,7 +76,8 @@ const years = Array.from({ length: now.getFullYear() - first + 1 }, (_, i) => fi
     <h2>School</h2>
     <article>
       <h3>Tufts University</h3>
-      <div><h4>Bachelor of Science in Computer Science</h4><p class="dates">Sep 2022 to May 2026</p><p>School of Engineering. JumboHack, JumboCode, and the Computer Science Student Council.</p></div>
+      <div><h4>Master of Science in Computer Science/AI</h4><p class="dates">Now</p><p>Graduate School of Engineering.</p>
+      <h4>Bachelor of Science in Computer Science</h4><p class="dates">Sep 2022 to May 2026</p><p>School of Engineering. JumboHack, JumboCode, and the Computer Science Student Council.</p></div>
     </article>
     <article>
       <h3>Littleton High School</h3>

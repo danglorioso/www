@@ -311,6 +311,9 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
   gap: 1rem clamp(1.5rem, 5vw, 5rem);
 }
+.school p + h4 {
+  margin-top: 1.75rem;
+}
 .school > h2 {
   margin-bottom: 2.5rem;
 }
