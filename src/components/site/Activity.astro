@@ -1,17 +1,18 @@
 ---
-// GitHub contributions. The page arrives with 2025 from the repo; the script
-// swaps in the last year from /api/github-contributions and keeps it for an hour.
-// If GitHub doesn't answer, 2025 stays.
-import { contributions2025 as year } from "../../data/github-contributions-2025";
-const days = year.weeks.flatMap((w) => w.contributionDays);
+// GitHub contributions. The page arrives with a saved copy of the last year; the script
+// swaps in today's from /api/github-contributions and keeps it for an hour.
+// If GitHub doesn't answer, the saved copy stays, with the date it runs to.
+import { recent } from "../../data/github-contributions-recent";
+const { days } = recent;
+const until = new Date(`${days.at(-1)![0]}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const level = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 9 ? 3 : 4);
-const start = new Date(`${days[0].date}T12:00:00Z`).getUTCDay() + 1;
+const start = new Date(`${days[0][0]}T12:00:00Z`).getUTCDay() + 1;
 ---
 
 <section class="box activity" data-activity>
-  <header><h2>Activity</h2><p data-total>{year.totalContributions.toLocaleString("en-US")} contributions in 2025</p></header>
+  <header><h2>Activity</h2><p data-total>{recent.totalContributions.toLocaleString("en-US")} contributions in the year to {until}</p></header>
   <div class="year" role="img" aria-label="A square for each day of the year, brighter on days with more contributions">
-    {days.map((d, i) => <i data-level={level(d.contributionCount)} data-day={`${d.date} ${d.contributionCount}`} style={i === 0 ? `grid-row-start:${start}` : undefined}></i>)}
+    {days.map(([date, n], i) => <i data-level={level(n)} data-day={`${date} ${n}`} style={i === 0 ? `grid-row-start:${start}` : undefined}></i>)}
   </div>
   <footer><a href="/github">View on GitHub</a><span class="key">Less {[0, 1, 2, 3, 4].map((l) => <i data-level={l}></i>)} More</span></footer>
 </section>
