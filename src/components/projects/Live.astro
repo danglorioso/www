@@ -4,7 +4,7 @@ import { projects } from "../../data/projects";
 interface Props { id: string; wide?: boolean; /** Just the working part, for the project’s own page. */ bare?: boolean }
 const { id, wide, bare } = Astro.props;
 const p = projects[id];
-const stamps = [["arch", "Arches"], ["yose", "Yosemite"], ["zion", "Zion"], ["grca", "Grand Canyon"]];
+const stamps = [["arch", "Arches"], ["yose", "Yosemite"], ["jotr", "Joshua Tree"], ["grca", "Grand Canyon"]];
 // Part of a real report from Boston Logan, December 25, 2026, 07:54 UTC.
 const report = [["KBOS", "Boston Logan airport"], ["21013KT", "Wind from 210° at 13 knots"], ["9SM", "You can see 9 miles"], ["-RA", "Light rain"], ["OVC065", "Solid cloud at 6,500 feet"], ["16/15", "16°C, with a dew point of 15°C"], ["A2979", "Air pressure of 29.79 inches"]].slice(0, 6);
 const plays = [["touchdown", "Touchdown"], ["field-goal", "Field goal"], ["interception", "Interception"], ["lead-change", "Lead change"]];
