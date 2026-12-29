@@ -1,5 +1,5 @@
 /* The blueprint look. Everything it adds is hidden unless it's chosen. */
-.flag, .grip, .dim, .bp, .block { display: none; }
+.flag, .grip, .dim, .bp { display: none; }
 .draw { position: relative; width: fit-content; margin: 0 auto; }
 .draw + p:not(.role) { margin-top: 0.75rem; }
 
@@ -186,14 +186,8 @@
   .tape text { fill: #ffd479; stroke: var(--page); stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; font: 500 0.875rem var(--mono); text-anchor: middle; }
   .menu { top: 38px; }
 
-  /* Title block, in the corner where every drawing keeps it */
+  /* The footer */
   .foot { border-top: 1.5px solid #dbe9ff; padding-bottom: 28px; }
-  .foot .end { margin-top: 22px; }
-  .block { display: grid; grid-template-columns: 1.5fr 1.3fr 1.2fr 0.7fr 1.2fr; width: min(100% - 40px, 960px); margin: 44px auto 0; border: 1.5px solid #dbe9ff; }
-  .block div { padding: 10px 14px 12px; }
-  .block div + div { border-left: 1px solid #7fa6e0; }
-  .block dt { color: var(--quiet); font-size: 0.8125rem; }
-  .block dd { color: #fff; font-weight: 500; font-variant-numeric: tabular-nums; }
 
   /* Blueprint: measurements only on headings and big cards, and less room where they were.
      Full Blueprint skips all of this. */
@@ -255,10 +249,6 @@
     .leader { display: none; }
     .gels::before { --d: 226px; }
     .gels::after { content: "⌀ 226"; }
-    .block { grid-template-columns: 1fr 1fr; width: calc(100% - 32px); }
-    .block div:nth-child(odd) { border-left: 0; }
-    .block div:nth-child(n + 3) { border-top: 1px solid #7fa6e0; }
-    .block div:last-child { grid-column: 1 / -1; }
   }
 
   @media (max-width: 700px) and (max-height: 610px) {

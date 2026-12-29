@@ -6,7 +6,6 @@ import "../styles/site.css";
 import "../styles/live.css";
 import "../styles/blueprint.css";
 import Blueprint from "../components/site/Blueprint.astro";
-import TitleBlock from "../components/site/TitleBlock.astro";
 import GitHubMark from "../components/site/GitHubMark.astro";
 import LinkedInMark from "../components/site/LinkedInMark.astro";
 import Social from "../components/site/Social.astro";
@@ -19,6 +18,8 @@ interface Props {
   whole?: boolean;
 }
 const { title, description, whole } = Astro.props;
+// When the site's code last changed, not today's date. It's set in astro.config.mjs.
+const updated = new Date(import.meta.env.UPDATED).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
 const here = Astro.url.pathname;
 const nav = [["/", "DG"], ["/about", "About"], ["/projects", "Projects"], ["/blog", "Blog"], ["/contact", "Contact"]];
 const current = (href: string) => (href === "/" ? here === "/" : here.startsWith(href));
@@ -63,7 +64,7 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
       <div class="in">
         <div class="who">
           <p class="name">Dan Glorioso</p>
-          <p>I design and build apps, maps, and tools.</p>
+          <p>I build apps, maps, and tools.</p>
         </div>
         <nav aria-label="Pages">
           <h2>Pages</h2>
@@ -79,8 +80,10 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
           </ul>
         </nav>
       </div>
-      <TitleBlock sheet={whole ? "Home" : title} />
-      <p class="in end">© {new Date().getFullYear()} Dan Glorioso</p>
+      <div class="in end">
+        <p>Built and coded by Dan Glorioso. <a href="https://github.com/danglorioso/danglorioso.com">See the code</a></p>
+        <p>Updated <time datetime={import.meta.env.UPDATED}>{updated}</time></p>
+      </div>
     </footer>
     <NoiseBackground />
     <Blueprint />

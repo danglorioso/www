@@ -128,7 +128,6 @@
   const resized = () => {
     // The grid starts where the rulers read zero.
     root.style.setProperty("--zero", `${main.getBoundingClientRect().left}px`);
-    one<HTMLElement>("[data-window]").textContent = `${innerWidth} × ${innerHeight}`;
     rulers();
   };
   addEventListener("resize", resized);
