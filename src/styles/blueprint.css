@@ -176,7 +176,7 @@
 
   /* Rulers, crosshairs, and tape */
   .bp { display: block; }
-  .ruler { position: fixed; z-index: 4; display: block; background: #0f3470; }
+  .ruler { position: fixed; z-index: 4; display: block; pointer-events: none; background: #0f3470; }
   .ruler.across { top: 0; left: 0; width: 100%; height: 22px; border-bottom: 1px solid #7fa6e0; }
   .ruler.down { top: 22px; left: 0; width: 22px; height: calc(100% - 22px); border-right: 1px solid #7fa6e0; }
   /* A cross takes the place of the hand over links and buttons, and of the arrow while you measure. Planes keep the hand: a cross on a plane looks like a gunsight. */
