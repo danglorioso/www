@@ -145,8 +145,9 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
   addEventListener("resize", resized);
   resized();
 
-  // The tape measures any empty stretch of paper. A small cross shows where that is (Full Blueprint has whole-window lines, always on):
-  // faint over paper, gone over anything you'd read or press, and bright while you measure.
+  // The tape measures any empty stretch of paper. There, the pointer is a cross.
+  // Full Blueprint keeps the arrow and has whole-window lines instead:
+  // always on, and brighter while you measure.
   const hair = one<HTMLElement>(".hair");
   const intro = document.querySelector<HTMLElement>("[data-clear]");
   function paper(t: EventTarget | null, x: number, y: number) {
