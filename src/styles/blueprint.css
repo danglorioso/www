@@ -8,6 +8,8 @@
 .looks button:hover { color: var(--ink); }
 .looks [aria-pressed="true"] { background: #fff; color: #101b34; }
 .looks [aria-pressed="true"]:hover { color: #101b34; }
+/* Room for the switch under the footer's last line. Goes when the switch does. */
+@media (min-width: 701px) { html .foot.foot { padding-bottom: 88px; } }
 @media (max-width: 700px) {
   .looks button { padding: 0 11px; font-size: 0.8125rem; }
   .looks { right: auto; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; transition: opacity 0.2s, visibility 0.2s; }
