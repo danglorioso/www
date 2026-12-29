@@ -78,6 +78,11 @@ main > * { min-width: 0; }
 .activity { padding: 24px; }
 .activity header, .activity footer { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .activity header p { color: var(--ink); font-size: 0.9375rem; }
+/* A light by the total. It's gray for the saved copy, and green and pulsing once today's numbers load. */
+.activity header p::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: var(--quiet); vertical-align: 1px; }
+.live-now header p::before { background: #4ade80; animation: pulse 2s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgb(74 222 128 / 0.65); } 70%, 100% { box-shadow: 0 0 0 9px rgb(74 222 128 / 0); } }
+.activity footer svg { display: inline-block; width: 15px; margin: 0 1px 0 2px; fill: currentColor; vertical-align: -2px; }
 .activity footer { align-items: center; color: var(--quiet); font-size: 0.875rem; }
 .activity footer a:hover { color: var(--ink); }
 .year { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: repeat(7, auto); gap: clamp(1px, 0.42vw, 4px); margin: 20px 0 18px; }
