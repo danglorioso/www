@@ -202,10 +202,10 @@ button[disabled] { opacity: 0.6; }
 .foot .name { margin-bottom: 4px; color: var(--ink); font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.02em; }
 .foot h2 { margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; }
 .foot ul { display: grid; gap: 7px; justify-items: start; }
-.marked a { display: flex; align-items: center; gap: 9px; }
+.foot li a { display: flex; align-items: center; gap: 9px; }
 .marked svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
 .marked .drawn-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.foot .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin-top: 40px; font-size: 0.875rem; }
+.foot .end { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 40px; font-size: 0.875rem; }
 .foot .end a { color: var(--ink); }
 .foot a:hover { color: var(--ink); }
 
@@ -259,9 +259,10 @@ button[disabled] { opacity: 0.6; }
   .places li { grid-template-columns: minmax(0, 1fr); }
   .form { grid-template-columns: minmax(0, 1fr); padding: 18px; }
   .foot { padding: 40px 0 calc(96px + env(safe-area-inset-bottom)); }
-  .foot .in { grid-template-columns: 1fr 1fr; gap: 30px 20px; width: calc(100% - 32px); }
+  .foot .in:not(.end) { grid-template-columns: 1fr 1fr; gap: 30px 20px; }
+  .foot .in { width: calc(100% - 32px); }
   .foot .who { grid-column: 1 / -1; }
-  .foot a { padding: 3px 0; }
+  .foot li a { padding: 3px 0; }
   .foot .end { margin-top: 32px; }
   /* The total keeps a line to itself, so the squares hold still when it changes. */
   .activity header { display: block; }
