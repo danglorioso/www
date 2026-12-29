@@ -206,7 +206,7 @@ button[disabled] { opacity: 0.6; }
 .marked svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
 .marked .drawn-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .foot .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 40px; font-size: 0.875rem; }
-.foot .end a { color: var(--ink); }
+.foot .end a { color: var(--ink); white-space: nowrap; }
 .foot a:hover { color: var(--ink); }
 
 /* Point at a link and a line runs in under it from the left. Point away and it runs out to the right. */
