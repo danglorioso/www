@@ -150,20 +150,11 @@
   .leader circle { fill: var(--accent); }
   .leader:has(polyline:not([points])) { display: none; }
 
-  /* About: the slider is a scale with a tick each January, and the light has its size marked. */
+  /* About: the light has its size marked. */
   .under { margin: -40px 0 48px; }
   .logo { border-radius: 0; background-color: #0d2f68; }
   .many li::before { border: 1.5px solid #dbe9ff; border-radius: 50%; background: var(--card); }
   .many li:not(:last-child)::after { width: 0; border-left: 1.5px dashed #7fa6e0; background: none; }
-  .years input {
-    --year: calc((100% - 16px) * 12 / var(--months));
-    appearance: none; height: 34px; margin: 0;
-    background:
-      linear-gradient(#dbe9ff 0 0) 8px 50% / calc(100% - 16px) 1.5px no-repeat,
-      repeating-linear-gradient(90deg, #dbe9ff 0 1.5px, transparent 1.5px var(--year)) calc(8px + (100% - 16px) * var(--to-january) / var(--months)) 50% / calc(100% - 8px - (100% - 16px) * var(--to-january) / var(--months)) 14px no-repeat;
-  }
-  .years input::-webkit-slider-thumb { appearance: none; width: 16px; height: 26px; border: 0; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
-  .years input::-moz-range-thumb { width: 16px; height: 26px; border: 0; border-radius: 0; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
   main .stage-dark { background: #071f47; }
   .stage-dark li { color: #0b2857; }
   .lit li { color: #fff; }

@@ -52,7 +52,7 @@ const total = (p: Place) => long(Math.max(...p.roles.map(end)) - Math.min(...p.r
   <section>
     <h2 class="head">Experience</h2>
     <div class="box jobs" data-jobs>
-      <label class="years"><span>Drag back through the years</span><input type="range" min={first} max={now} value={now} style={`--months:${now - first};--to-january:${(12 - (first % 12)) % 12}`} /><output>Today</output></label>
+      <label class="years"><span>Drag back through the years</span><input type="range" min={first} max={now} value={now} /><output>Today</output></label>
       {work.map((p) => (
         <article>
           {p.logo ? <img class="logo" src={`/logos/${p.logo}`} alt="" width="100" height="100" /> : <span class="logo" aria-hidden="true">{p.short}</span>}
