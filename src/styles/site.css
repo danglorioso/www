@@ -57,6 +57,8 @@ main > * { min-width: 0; }
   /* Drawn as a real box, not as pictures of the old and new one, which would grow taller as they widen. */
   ::view-transition-group(highlight) { border: 1px solid var(--line-lit); border-radius: 99px; background: rgb(148 180 240 / 0.12); }
   ::view-transition-image-pair(highlight) { display: none; }
+  /* The blur behind the menu keeps the menu's round ends while pages change. */
+  ::view-transition-group(menu) { border-radius: 99px; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
 }
 
