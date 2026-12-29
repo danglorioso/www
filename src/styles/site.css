@@ -54,6 +54,9 @@ main > * { min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-group(highlight) { animation-duration: 0.38s; animation-timing-function: cubic-bezier(0.3, 1.2, 0.5, 1); }
+  /* Drawn as a real box, not as pictures of the old and new one, which would grow taller as they widen. */
+  ::view-transition-group(highlight) { border: 1px solid var(--line-lit); border-radius: 99px; background: rgb(148 180 240 / 0.12); }
+  ::view-transition-image-pair(highlight) { display: none; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
 }
 

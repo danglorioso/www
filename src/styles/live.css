@@ -182,3 +182,10 @@
   .stage-dark li { padding: 0 10px; font-size: 1rem; }
   .gels i { background: radial-gradient(circle 120px at calc(var(--x) + var(--dx, 0px)) calc(var(--y) + var(--dy)), var(--gel) 78%, transparent 100%); }
 }
+
+/* The shortest phones: the photo moves up beside the icons, so the arrow still fits. */
+@media (max-width: 700px) and (max-height: 610px) {
+  .takeoff { padding-top: 34px; padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
+  .takeoff .face { width: 56px; height: 56px; margin-bottom: 0.7rem; }
+  .takeoff .hello p:not(.role, .go) { font-size: 1rem; line-height: 1.45; }
+}
