@@ -41,6 +41,8 @@
   .menu, .looks { border-radius: 0; background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .menu a, .looks button { border-radius: 0; }
   .menu a[aria-current]::before { border-radius: 0; border-color: #fff; background: none; }
+  &::view-transition-group(menu) { border-radius: 0; }
+  &::view-transition-group(highlight) { border-color: #fff; border-radius: 0; background: none; }
   .btn { border-radius: 0; background: var(--page); }
   .btn.main { background: #fff; color: #113a7c; }
   .looks [aria-pressed="true"] { color: #113a7c; }
@@ -260,5 +262,13 @@
     .block div:nth-child(odd) { border-left: 0; }
     .block div:nth-child(n + 3) { border-top: 1px solid #7fa6e0; }
     .block div:last-child { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 700px) and (max-height: 610px) {
+    .takeoff { padding-top: 38px; }
+    .takeoff .round { width: 56px; margin-bottom: 2.1rem; }
+    .takeoff .round::before, .takeoff .round::after { display: none; }
+    .takeoff .draw + .role { margin: 0.5rem 0; }
+    .takeoff .go { margin-top: 0.9rem; }
   }
 }
