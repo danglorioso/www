@@ -42,21 +42,30 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
   let clear = { x: 0, y: 0, rx: 1, ry: 1 };
 
   // `t` runs from 0 to 1 across the sky. Lanes keep the tags off each other.
-  const lane = [0.25, 0.45, 0.88, 0.35, 0.77, 0.55, 0.15, 0.66];
+  const lane = [0.45, 0.35, 0.15, 0.25, 0.77, 0.88, 0.55, 0.66];
   const lanes = { top: Math.min(...lane), bottom: Math.max(...lane) };
   // Phones only have room above and below the words, when there is any.
   const phoneLane = ["above", "", "", "below", "above", "", "", "below"];
   const planes = [...sky.querySelectorAll<HTMLAnchorElement>(".plane")].map((el, i) => {
-    const p = { el, icon: el.querySelector("svg")!, east: i % 2 === 0, lane: lane[i], phone: phoneLane[i], slot: i * 0.17, t: 0, speed: 1, held: false };
+    const p = { el, icon: el.querySelector("svg")!, east: i % 2 === 0, lane: lane[i], phone: phoneLane[i], slot: 0, t: 0, speed: 1, held: false };
     el.addEventListener("pointerenter", () => (p.held = true));
     el.addEventListener("pointerleave", () => (p.held = false));
     return p;
   });
-  // Every other plane flies the other way, evenly spaced around one loop at one pace. With these
-  // lanes, each side of the sky always has a plane in clear view, and they never bunch up.
+  // Every other plane flies the other way, evenly spaced around one loop at one pace. The lanes
+  // are in the order that best evens out left and right, and planes going each way.
+  // On phones, the two going one way mirror the two going the other.
   const loop = 1.36;
   let clock = 0.16;
-  planes.forEach((p) => (p.t = (clock + p.slot) % loop));
+  let phone: boolean | undefined;
+  function space() {
+    if (phone === w <= 700) return;
+    phone = w <= 700;
+    planes.forEach((p, i) => {
+      p.slot = phone ? (i < 4 ? 0 : loop / 2) : i * 0.17;
+      p.t = (clock + p.slot) % loop;
+    });
+  }
   type Plane = (typeof planes)[number];
 
   function at(p: Plane, t: number) {
@@ -135,6 +144,7 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
     const dpr = Math.min(2, devicePixelRatio);
     w = box.width;
     h = box.height;
+    space();
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
