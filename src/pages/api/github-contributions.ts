@@ -4,6 +4,12 @@ let cached: { data: unknown; time: number } | null = null;
 export async function GET() {
   const token = import.meta.env.GITHUB_TOKEN;
 
+  // Copies without a key (local ones) ask the live site, which has one. The live site never asks itself.
+  if (!token && import.meta.env.DEV) {
+    const live = await fetch('https://danglorioso.com/api/github-contributions').catch(() => null);
+    if (live?.ok) return new Response(await live.text(), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
+
   if (!token) {
     return new Response(JSON.stringify({ error: 'GitHub token not configured' }), {
       status: 500,
