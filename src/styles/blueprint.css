@@ -242,7 +242,7 @@
     .pair { gap: 112px; }
     main .box > .dim.h { display: none; }
     .flag { height: 80px; }
-    .takeoff { padding-top: 78px; }
+    .takeoff { padding-top: 104px; }
     .takeoff .round { width: 72px; margin-bottom: 2.7rem; }
     .takeoff .round .face { margin: 0; }
     .takeoff .round::before { right: -14px; left: -14px; }
