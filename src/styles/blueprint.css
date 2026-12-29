@@ -17,6 +17,7 @@
 
 [data-look="blueprint"] {
   --page: #113a7c;
+  --deep: #0a2352;
   --card: #0f3470;
   --line: #7fa6e0;
   --line-lit: #dbe9ff;
@@ -28,7 +29,6 @@
 
   .noise-bg { display: none; }
   body {
-    padding-bottom: 40px;
     background:
       linear-gradient(rgb(190 215 255 / 0.13) 1px, transparent 1px) 0 0 / 100px 100px,
       linear-gradient(90deg, rgb(190 215 255 / 0.13) 1px, transparent 1px) var(--zero, 0) 0 / 100px 100px,
@@ -187,8 +187,9 @@
   .menu { top: 38px; }
 
   /* Title block, in the corner where every drawing keeps it */
-  .foot { border-top: 0; padding-bottom: 24px; }
-  .block { display: grid; grid-template-columns: 1.5fr 1.3fr 1.2fr 0.7fr 1.2fr; width: min(100% - 40px, 960px); margin: 0 auto; border: 1.5px solid #dbe9ff; background: var(--card); }
+  .foot { border-top: 1.5px solid #dbe9ff; padding-bottom: 28px; }
+  .foot .end { margin-top: 22px; }
+  .block { display: grid; grid-template-columns: 1.5fr 1.3fr 1.2fr 0.7fr 1.2fr; width: min(100% - 40px, 960px); margin: 44px auto 0; border: 1.5px solid #dbe9ff; }
   .block div { padding: 10px 14px 12px; }
   .block div + div { border-left: 1px solid #7fa6e0; }
   .block dt { color: var(--quiet); font-size: 0.8125rem; }
@@ -230,7 +231,6 @@
     .pair > :nth-child(5) > .dim.h, .pair > :nth-child(2) > .dim.h { display: none; }
   }
   @media (max-width: 700px) {
-    body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
     .ruler.down, &[data-dims="full"] .hair { display: none; }
     .menu { top: auto; }
     .social.top { top: 30px; }
@@ -246,7 +246,7 @@
     .takeoff .round::after { top: -12px; bottom: -12px; }
     .takeoff .draw + .role { margin-top: 0.7rem; }
     .round-btn:not(.down) { left: 22px; }
-    .foot { padding-bottom: 24px; }
+    .foot { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
     .hub { grid-template-columns: minmax(0, 1fr); gap: 72px; padding-top: 24px; }
     .peeks { gap: 112px; }
     .board a { padding-left: 52px; }

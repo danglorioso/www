@@ -6,6 +6,7 @@ import "../styles/site.css";
 import "../styles/live.css";
 import "../styles/blueprint.css";
 import Blueprint from "../components/site/Blueprint.astro";
+import TitleBlock from "../components/site/TitleBlock.astro";
 import Social from "../components/site/Social.astro";
 import NoiseBackground from "../components/NoiseBackground.astro";
 
@@ -76,9 +77,10 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
           </ul>
         </nav>
       </div>
+      <TitleBlock sheet={whole ? "Home" : title} />
       <p class="in end">© {new Date().getFullYear()} Dan Glorioso</p>
     </footer>
     <NoiseBackground />
-    <Blueprint sheet={whole ? "Home" : title} />
+    <Blueprint />
   </body>
 </html>
