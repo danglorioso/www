@@ -32,6 +32,11 @@ h1, h2, h3 { color: var(--ink); font-weight: 700; letter-spacing: -0.022em; line
 h1 { font-size: clamp(2.125rem, 1.6rem + 2.7vw, 3rem); }
 h2 { font-size: 1.625rem; }
 h3 { font-size: 1.1875rem; }
+/* iPhones and iPads draw large text in a slimmer, tighter cut of the system font than Chrome on a Mac does.
+   One step bolder makes them match. Only iOS and iPadOS know this property. */
+@supports (-webkit-touch-callout: none) {
+  h1, h2 { font-weight: 800; letter-spacing: -0.008em; }
+}
 a { color: inherit; text-decoration: none; }
 button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
