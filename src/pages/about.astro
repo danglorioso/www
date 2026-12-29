@@ -29,7 +29,6 @@ const school: Place[] = [
 // Months are counted from year 0, so they can be compared and subtracted.
 const count = (d: string) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5)) - 1;
 const now = count(new Date().toISOString().slice(0, 7));
-const first = Math.min(...work.flatMap((p) => p.roles.map((r) => count(r.from!))));
 const end = (r: Role) => (r.to ? count(r.to) : now);
 const month = (d: string) => new Date(`${d}-15`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 /** Counts the first and last month, as LinkedIn does. */
@@ -51,8 +50,7 @@ const total = (p: Place) => long(Math.max(...p.roles.map(end)) - Math.min(...p.r
 
   <section>
     <h2 class="head">Experience</h2>
-    <div class="box jobs" data-jobs>
-      <label class="years"><span>Drag back through the years</span><input type="range" min={first} max={now} value={now} /><output>Today</output></label>
+    <div class="box jobs">
       {work.map((p) => (
         <article>
           {p.logo ? <img class="logo" src={`/logos/${p.logo}`} alt="" width="100" height="100" /> : <span class="logo" aria-hidden="true">{p.short}</span>}
@@ -61,7 +59,7 @@ const total = (p: Place) => long(Math.max(...p.roles.map(end)) - Math.min(...p.r
             {p.roles.length > 1 && <p class="when">{total(p)}</p>}
             <ul class:list={[p.roles.length > 1 && "many"]}>
               {p.roles.map((r) => (
-                <li data-from={count(r.from!)} data-to={end(r)}>
+                <li>
                   <h4>{r.title}</h4>
                   <p class="when">{when(r)} ({long(end(r) - count(r.from!) + 1)})</p>
                   {r.text && <p>{r.text}</p>}
@@ -99,24 +97,3 @@ const total = (p: Place) => long(Math.max(...p.roles.map(end)) - Math.min(...p.r
 
   <p class="go"><a class="btn main" href="/projects">See my projects</a><a class="btn" href="/linkedin">LinkedIn</a></p>
 </Site>
-
-<script>
-  // Lights up what Dan was doing in the chosen month and dims the rest.
-  const jobs = document.querySelector<HTMLElement>("[data-jobs]")!;
-  const range = jobs.querySelector("input")!;
-  const out = jobs.querySelector("output")!;
-  const roles = [...jobs.querySelectorAll<HTMLElement>("li")];
-  const show = () => {
-    const m = Number(range.value);
-    const today = range.value === range.max;
-    const on = roles.map((r) => m >= Number(r.dataset.from) && m <= Number(r.dataset.to));
-    const n = on.filter(Boolean).length;
-    // At today, everything is readable: it's the whole list, not one month.
-    roles.forEach((r, i) => r.classList.toggle("off", !today && !on[i]));
-    jobs.querySelectorAll("article").forEach((a) => a.classList.toggle("off", !a.querySelector("li:not(.off)")));
-    out.textContent = today ? "Today" : `${new Date(Date.UTC(Math.floor(m / 12), m % 12, 15)).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}, ${n} ${n === 1 ? "role" : "roles"}`;
-    range.setAttribute("aria-valuetext", out.textContent);
-  };
-  range.addEventListener("input", show);
-  show();
-</script>
