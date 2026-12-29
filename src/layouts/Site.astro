@@ -7,6 +7,8 @@ import "../styles/live.css";
 import "../styles/blueprint.css";
 import Blueprint from "../components/site/Blueprint.astro";
 import TitleBlock from "../components/site/TitleBlock.astro";
+import GitHubMark from "../components/site/GitHubMark.astro";
+import LinkedInMark from "../components/site/LinkedInMark.astro";
 import Social from "../components/site/Social.astro";
 import NoiseBackground from "../components/NoiseBackground.astro";
 
@@ -69,11 +71,11 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
         </nav>
         <nav aria-label="Elsewhere">
           <h2>Elsewhere</h2>
-          <ul>
-            <li><a href="/mail">Email</a></li>
-            <li><a href="/linkedin">LinkedIn</a></li>
-            <li><a href="/github">GitHub</a></li>
-            <li><a href="https://status.danglorioso.com">System status</a></li>
+          <ul class="marked">
+            <li><a href="/mail"><svg class="drawn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3Zm0 1 9 7 9-7" /></svg><span>Email</span></a></li>
+            <li><a href="/linkedin"><LinkedInMark /><span>LinkedIn</span></a></li>
+            <li><a href="/github"><GitHubMark /><span>GitHub</span></a></li>
+            <li><a href="https://status.danglorioso.com"><svg class="drawn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12.5h5l3-8 4.5 15 3-7H22" /></svg><span>System status</span></a></li>
           </ul>
         </nav>
       </div>
