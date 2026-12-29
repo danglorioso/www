@@ -24,9 +24,15 @@
     <!-- Lid: a thin aluminum edge around black glass -->
     <path d="M158 48a48 48 0 0 1 48-48h1468a48 48 0 0 1 48 48v1026H158Z" fill="#a4a8af" />
     <path d="M162 48a44 44 0 0 1 44-44h1468a44 44 0 0 1 44 44v1026H162Z" fill="#050506" />
-    <!-- Screen: full-screen page, with the strip beside the notch left black, as macOS does -->
+    <!-- Screen: the page, under the macOS menu bar -->
     <g clip-path="url(#mac-screen)">
       <image href="/blog/first-site-mac.webp" x="184" y="63" width="1512" height="945" />
+      <rect x="184" y="26" width="1512" height="37" fill="#26304a" />
+      <g fill="#fff" font-size="14.5">
+        <text x="224" y="50" font-weight="700">Safari</text>
+        {["File", "Edit", "View", "History", "Bookmarks", "Window", "Help"].map((word, i) => <text x={[287, 332, 379, 432, 501, 593, 666][i]} y="50">{word}</text>)}
+        <text x="1672" y="50" text-anchor="end">Tue Dec 29  9:41 AM</text>
+      </g>
     </g>
     <path d="M838 26h204a7 7 0 0 0-7 7v17a11 11 0 0 1-11 11H856a11 11 0 0 1-11-11V33a7 7 0 0 0-7-7Z" fill="#050506" />
     <circle cx="940" cy="42" r="4.5" fill="#15181f" /><circle cx="940" cy="42" r="2" fill="#25304a" />

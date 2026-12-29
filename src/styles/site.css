@@ -168,8 +168,7 @@ figure figcaption { margin-top: 12px; color: var(--quiet); font-size: 0.875rem; 
 .post ul { list-style: disc; padding-left: 1.4em; }
 
 /* Forms */
-.link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-lit); text-underline-offset: 3px; }
-.link:hover { text-decoration-color: currentColor; }
+.link { color: var(--ink); }
 .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; width: min(100%, 640px); margin: 0 auto; padding: 26px; }
 .form .wide, .form .field:nth-of-type(3) { grid-column: 1 / -1; }
 .trap { position: absolute; left: -9999px; }
@@ -192,6 +191,24 @@ button[disabled] { opacity: 0.6; }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; width: min(100% - 40px, 960px); margin: 0 auto; padding: 22px 0 34px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 0.9375rem; }
 .foot ul { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .foot a:hover { color: var(--ink); }
+
+/* Point at a link and a line runs in under it from the left. Point away and it runs out to the right. */
+.menu > a, .foot a, .activity footer a, .words h3, .rows b, .link, .post a {
+  --run: linear-gradient(currentColor, currentColor);
+  background: var(--run) 100% 100% / 0 1.5px no-repeat content-box;
+  transition: color 0.2s, background-size 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.menu > a { background-position-y: 30px; }
+.menu > .home { background-position-y: 32px; }
+.words h3 { width: fit-content; }
+.wide .words h3 { margin-inline: auto; }
+.rows b { justify-self: start; }
+/* Links inside a sentence always keep a faint line, so they can be told from the words around them. */
+.link, .post a { background-image: var(--run), linear-gradient(var(--line-lit), var(--line-lit)); background-size: 0 1.5px, 100% 1px; text-decoration: none; }
+@media (hover: hover) {
+  .menu > a:hover, .foot a:hover, .activity footer a:hover, .words:hover h3, .project:hover h3, .live:has(.over:hover) h3, .rows a:hover b { background-position-x: 0; background-size: 100% 1.5px; }
+  .link:hover, .post a:hover { background-position-x: 0; background-size: 100% 1.5px, 100% 1px; }
+}
 
 @media (max-width: 700px) {
   /* On phones the menu sits at the bottom, under your thumb. */
