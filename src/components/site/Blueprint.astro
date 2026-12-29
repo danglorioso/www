@@ -132,6 +132,9 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
       ruler(down, false, -scrollY - down.getBoundingClientRect().top, mouse && mouse.y - down.getBoundingClientRect().top);
     });
   }
+  const top = () => root.classList.toggle("at-top", scrollY < 60);
+  addEventListener("scroll", top, { passive: true });
+  top();
   addEventListener("scroll", rulers, { passive: true });
   const resized = () => {
     // The grid starts where the rulers read zero.

@@ -10,7 +10,9 @@
 .looks [aria-pressed="true"]:hover { color: #101b34; }
 @media (max-width: 700px) {
   .looks button { padding: 0 11px; font-size: 0.8125rem; }
-  .looks { right: auto; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; }
+  .looks { right: auto; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; transition: opacity 0.2s, visibility 0.2s; }
+  /* Out of the way of the arrow until you scroll. */
+  .at-top:has(.takeoff) .looks { visibility: hidden; opacity: 0; }
 }
 
 [data-look="blueprint"] {
@@ -238,7 +240,12 @@
     .pair { gap: 112px; }
     main .box > .dim.h { display: none; }
     .flag { height: 80px; }
-    .takeoff { padding-top: 170px; }
+    .takeoff { padding-top: 78px; }
+    .takeoff .round { width: 72px; margin-bottom: 2.7rem; }
+    .takeoff .round .face { margin: 0; }
+    .takeoff .round::before { right: -14px; left: -14px; }
+    .takeoff .round::after { top: -12px; bottom: -12px; }
+    .takeoff .draw + .role { margin-top: 0.7rem; }
     .round-btn:not(.down) { left: 22px; }
     .foot { padding-bottom: 24px; }
     .hub { grid-template-columns: minmax(0, 1fr); gap: 72px; padding-top: 24px; }
