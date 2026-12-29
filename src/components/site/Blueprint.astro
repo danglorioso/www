@@ -145,7 +145,7 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
   addEventListener("resize", resized);
   resized();
 
-  // The tape measures any empty stretch of paper. A small cross shows where that is:
+  // The tape measures any empty stretch of paper. A small cross shows where that is (Full Blueprint has whole-window lines, always on):
   // faint over paper, gone over anything you'd read or press, and bright while you measure.
   const hair = one<HTMLElement>(".hair");
   const intro = document.querySelector<HTMLElement>("[data-clear]");
@@ -158,6 +158,7 @@ const date = new Date().toLocaleDateString("en-US", { month: "short", day: "nume
   function aim() {
     root.classList.toggle("aim", !!mouse && (!!from || paper(document.elementFromPoint(mouse.x, mouse.y), mouse.x, mouse.y)));
     root.classList.toggle("pull", !!from);
+    root.classList.toggle("near", !!mouse);
   }
   addEventListener("scroll", aim, { passive: true });
   const tape = one<SVGSVGElement>(".tape");
