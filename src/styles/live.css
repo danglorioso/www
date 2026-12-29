@@ -20,6 +20,7 @@
 .plane:hover small { display: block; }
 /* Bottom left: stop or start the planes. Bottom middle: there's more below. */
 .round-btn { position: absolute; z-index: 2; bottom: 22px; left: 22px; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--soft); transition: border-color 0.2s, color 0.2s; }
+.round-btn[hidden] { display: none; }
 .round-btn:hover { border-color: var(--line-lit); color: var(--ink); }
 .round-btn svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .round-btn .play { display: none; fill: currentColor; }

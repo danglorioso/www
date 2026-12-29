@@ -133,6 +133,8 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
     const arrow = sky.querySelector<HTMLElement>(".down")!.offsetTop;
     const icons = document.querySelector<HTMLElement>(".social.top")!.getBoundingClientRect().bottom - box.top;
     room = { above: top - icons > 48 ? (icons + top) / 2 - 11 : 0, below: arrow - bottom > 56 ? (bottom + arrow) / 2 - 11 : 0 };
+    // Nothing to pause when the screen is too short for any plane.
+    pause.hidden = w <= 700 && !room.above && !room.below;
     draw();
   }
   const label = () => {
