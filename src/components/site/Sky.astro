@@ -42,16 +42,21 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
   let clear = { x: 0, y: 0, rx: 1, ry: 1 };
 
   // `t` runs from 0 to 1 across the sky. Lanes keep the tags off each other.
-  const lane = [0.25, 0.66, 0.45, 0.88, 0.15, 0.55, 0.35, 0.77];
+  const lane = [0.25, 0.45, 0.88, 0.35, 0.77, 0.55, 0.15, 0.66];
   const lanes = { top: Math.min(...lane), bottom: Math.max(...lane) };
   // Phones only have room above and below the words, when there is any.
-  const phoneLane = ["above", "", "", "below", "above", "", "", ""];
+  const phoneLane = ["above", "", "", "below", "above", "", "", "below"];
   const planes = [...sky.querySelectorAll<HTMLAnchorElement>(".plane")].map((el, i) => {
-    const p = { el, icon: el.querySelector("svg")!, east: i % 2 === 0, lane: lane[i], phone: phoneLane[i], t: [0.16, 0.13, 0.85, 0.2, 0.55, 0.9, 0.02, 0.6][i], speed: 1, held: false, pace: 30 + ((i * 7) % 5) * 5 };
+    const p = { el, icon: el.querySelector("svg")!, east: i % 2 === 0, lane: lane[i], phone: phoneLane[i], slot: i * 0.17, t: 0, speed: 1, held: false };
     el.addEventListener("pointerenter", () => (p.held = true));
     el.addEventListener("pointerleave", () => (p.held = false));
     return p;
   });
+  // Every other plane flies the other way, evenly spaced around one loop at one pace. With these
+  // lanes, each side of the sky always has a plane in clear view, and they never bunch up.
+  const loop = 1.36;
+  let clock = 0.16;
+  planes.forEach((p) => (p.t = (clock + p.slot) % loop));
   type Plane = (typeof planes)[number];
 
   function at(p: Plane, t: number) {
@@ -106,12 +111,14 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
   function tick(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    const step = ((w > 700 ? 40 : 34) * dt) / (w + 240);
+    clock = (clock + step) % loop;
     for (const p of planes) {
-      // A plane under the pointer nearly stops, so it can be caught.
-      p.speed += ((p.held ? 0.04 : 1) - p.speed) * Math.min(1, dt * 7);
-      // Two share a lane on phones, so they keep the same pace there.
-      p.t += ((w > 700 ? p.pace : 34) * p.speed * dt) / (w + 240);
-      if (p.t > 1.36) p.t = 0;
+      // A plane under the pointer nearly stops, so it can be caught. Then it eases back to its place.
+      const behind = ((clock + p.slot - p.t + loop * 2.5) % loop) - loop / 2;
+      const pace = p.held ? 0.04 : 1 + Math.max(-0.5, Math.min(0.8, behind * 12));
+      p.speed += (pace - p.speed) * Math.min(1, dt * 7);
+      p.t = (p.t + step * p.speed) % loop;
     }
     draw();
     frame = requestAnimationFrame(tick);
