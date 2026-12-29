@@ -56,7 +56,7 @@ const hull = "M2700 30H400C318 30 262 44 214 76C176 101 14 176 14 244C14 312 150
           <path d="M296 430V474M284 452H308" /><path class="tire" d={circle(296, 484, 22)} /><path d={circle(296, 484, 8)} />
           <g clip-path="url(#hull)">
             <path class="cabin" d="M0 0H2700V259H0Z" /><path class="belly" d="M0 259H2700V500H0Z" />
-            <path class="thin" d="M452 60H2700M452 30V259M446 259V436M112 90C92 190 92 300 124 400M100 259H0" />
+            <path class="thin" d="M452 60H2700M452 30V259M441 259V436M112 90C92 190 92 300 124 400M100 259H0" />
             <path class="floor" d="M103 259H2700" />
             <path d={box(362, 82, 66, 172, 14)} /><path d={box(382, 100, 26, 32, 10)} /><path d="M374 178H392" />
             <path class="glass" d="M160 112 216 82V124L172 134Z" /><path class="glass" d="M228 78 274 68V118L228 122Z" />
@@ -81,12 +81,14 @@ const hull = "M2700 30H400C318 30 262 44 214 76C176 101 14 176 14 244C14 312 150
           <path class="skin" d={hull} />
         </g>
         {items.map(({ id, what, at: [x, y, w, h], lines, hot, words }, i) => (
-          <a href={`/projects/${id}`} aria-label={`${what}: ${projects[id].name}. ${projects[id].line}`} data-name={projects[id].name} data-line={projects[id].line} transform={`translate(${x} ${y})`} style={`--i:${i}`}>
+          <a href={`/projects/${id}`} aria-label={`${what}: ${projects[id].name}. ${projects[id].line}`} data-name={projects[id].name} data-line={projects[id].line} style={`--i:${i}`}>
+            <g transform={`translate(${x} ${y})`}>
             <rect class="hit" x="-9" y="-3" width={w + 18} height={h + 6} />
             <g class="thing">
               {lines.map((d) => <path d={d} pathLength="1" />)}
               {hot.map((d) => <path class="hot" d={d} pathLength="1" />)}
               {words?.map(([tx, ty, word, lit]) => <text class:list={[lit && "hot"]} x={tx} y={ty} style={word.length > 1 ? "font-size:26px" : undefined}>{word}</text>)}
+            </g>
             </g>
           </a>
         ))}
