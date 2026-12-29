@@ -37,7 +37,10 @@
 .live { display: grid; grid-template-rows: 1fr auto; }
 .wide { grid-column: 1 / -1; }
 .live .words { display: block; transition: background 0.2s; }
-.live .words:hover { background: rgb(148 180 240 / 0.07); }
+.live .words:hover, .live:has(.over:hover) .words { background: rgb(148 180 240 / 0.07); }
+/* A link across the whole picture, under the button. */
+.over { position: absolute; z-index: 2; inset: 0; }
+.over + .btn { z-index: 3; }
 .live .words:focus-visible { outline-offset: -3px; }
 .stage { position: relative; container-type: inline-size; height: 290px; overflow: hidden; background: #14265a; }
 .wide .stage { height: 400px; }
