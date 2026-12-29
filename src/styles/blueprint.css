@@ -236,10 +236,15 @@
   .block dt { color: var(--quiet); font-size: 0.8125rem; }
   .block dd { color: #fff; font-weight: 500; font-variant-numeric: tabular-nums; }
 
-  /* Blueprint: measurements only on headings and big cards, and less room where they were.
+  /* Blueprint: no rulers, measurements only on headings and big cards, and less room where they were.
      Full Blueprint skips all of this. */
   &:not([data-dims="full"]) {
     .dim.more, .dim.o, .gels::after { display: none; }
+    /* No rulers, so the menu and buttons go back to the edges. */
+    .ruler { display: none; }
+    .round-btn:not(.down) { left: 22px; }
+    @media (min-width: 701px) { .menu { top: 20px; } }
+    @media (max-width: 700px) { .social.top { top: 12px; } }
     .head { margin-bottom: 20px; }
     .under { margin: -12px 0 20px; }
     .live:not(.wide) > .flag { height: 48px; }
