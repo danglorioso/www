@@ -36,12 +36,13 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
   let last = 0;
   let w = 0;
   let h = 0;
+  let room = { above: 0, below: 0 };
   let clear = { x: 0, y: 0, rx: 1, ry: 1 };
 
   // `t` runs from 0 to 1 across the sky. Lanes keep the tags off each other.
   const lane = [0.25, 0.66, 0.45, 0.88, 0.15, 0.55, 0.35, 0.77];
-  // Phones only have room above and below the words.
-  const phoneLane = [0.2, 0, 0, 0.88, 0.14, 0, 0, 0];
+  // Phones only have room above and below the words, when there is any.
+  const phoneLane = ["above", "", "", "below", "above", "", "", ""];
   const planes = [...sky.querySelectorAll<HTMLAnchorElement>(".plane")].map((el, i) => {
     const p = { el, icon: el.querySelector("svg")!, east: i % 2 === 0, lane: lane[i], phone: phoneLane[i], t: [0.16, 0.13, 0.85, 0.2, 0.55, 0.9, 0.02, 0.6][i], speed: 1, held: false, pace: 30 + ((i * 7) % 5) * 5 };
     el.addEventListener("pointerenter", () => (p.held = true));
@@ -52,11 +53,14 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
 
   function at(p: Plane, t: number) {
     const x = (p.east ? t : 1 - t) * (w + 240) - 120;
-    const bend = Math.min(60, h * 0.09);
-    return { x, y: (w > 700 ? p.lane : p.phone) * h - Math.sin(t * Math.PI) * bend + bend / 2 };
+    const small = w <= 700;
+    const bend = small ? 12 : Math.min(60, h * 0.09);
+    const lane = small ? room[p.phone as "above" | "below"] : p.lane * h;
+    return { x, y: lane - Math.sin(t * Math.PI) * bend + bend / 2 };
   }
   // Planes fade out behind the words, so the words stay easy to read.
   function shown(x: number, y: number) {
+    if (w <= 700) return 1;
     const d = Math.hypot((x - clear.x) / clear.rx, (y - clear.y) / clear.ry);
     return Math.min(1, Math.max(0, (d - 1) / 0.28));
   }
@@ -65,7 +69,7 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
     ctx.clearRect(0, 0, w, h);
     ctx.lineCap = "butt";
     planes.forEach((p) => {
-      const flies = w > 700 || p.phone > 0;
+      const flies = w > 700 || (p.phone !== "" && room[p.phone as "above" | "below"] > 0);
       p.el.hidden = !flies;
       if (!flies) return;
       const { x, y } = at(p, p.t);
@@ -100,7 +104,8 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
     for (const p of planes) {
       // A plane under the pointer nearly stops, so it can be caught.
       p.speed += ((p.held ? 0.04 : 1) - p.speed) * Math.min(1, dt * 7);
-      p.t += (p.pace * p.speed * dt) / (w + 240);
+      // Two share a lane on phones, so they keep the same pace there.
+      p.t += ((w > 700 ? p.pace : 34) * p.speed * dt) / (w + 240);
       if (p.t > 1.36) p.t = 0;
     }
     draw();
@@ -121,7 +126,13 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    clear = { x: text.left - box.left + text.width / 2, y: text.top - box.top + text.height / 2, rx: w > 700 ? 330 : w * 2, ry: text.height * (w > 700 ? 0.6 : 0.46) };
+    clear = { x: text.left - box.left + text.width / 2, y: text.top - box.top + text.height / 2, rx: 330, ry: text.height * 0.6 };
+    // A plane and its tag need about 50px. The icons are above them, and the arrow is below.
+    const top = text.top - box.top;
+    const bottom = text.bottom - box.top;
+    const arrow = sky.querySelector<HTMLElement>(".down")!.offsetTop;
+    const icons = document.querySelector<HTMLElement>(".social.top")!.getBoundingClientRect().bottom - box.top;
+    room = { above: top - icons > 48 ? (icons + top) / 2 - 11 : 0, below: arrow - bottom > 56 ? (bottom + arrow) / 2 - 11 : 0 };
     draw();
   }
   const label = () => {
@@ -133,7 +144,9 @@ const flying = ["parkquest", "contrails", "fantasy-scoreboard", "metar-decoder",
     label();
     run();
   });
-  new ResizeObserver(measure).observe(sky);
+  const sizes = new ResizeObserver(measure);
+  sizes.observe(sky);
+  sizes.observe(words);
   new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
     run();

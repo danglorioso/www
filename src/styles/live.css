@@ -90,8 +90,12 @@
 .plays button { min-height: 36px; border: 1px solid var(--line-lit); border-radius: 9px; background: var(--card); color: var(--ink); font-size: 0.875rem; }
 
 @media (max-width: 700px) {
-  /* The words fill the screen here, so planes cross above and below them. */
-  .takeoff { min-height: 720px; margin-top: -72px; padding: 150px 0 130px; }
+  /* One screen tall, with the arrow just above the menu. Planes cross above and below the words. */
+  .takeoff { min-height: min(100svh, 860px); margin-top: -72px; padding: 62px 0 calc(140px + env(safe-area-inset-bottom)); }
+  .takeoff .face { width: 72px; height: 72px; margin-bottom: 1rem; }
+  .takeoff .role { margin: 0.4rem 0 0.7rem; font-size: 1.0625rem; }
+  .takeoff .go { margin-top: 1.25rem; }
+  .round-btn { bottom: calc(80px + env(safe-area-inset-bottom)); }
   .plane:hover small { display: none; }
   .wide .stage { height: 380px; }
 }
