@@ -57,13 +57,26 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
     <div class="social top"><Social /></div>
     <main><slot /></main>
     <footer class="foot">
-      <p>© {new Date().getFullYear()} Dan Glorioso</p>
-      <ul>
-        <li><a href="/mail">Email</a></li>
-        <li><a href="/linkedin">LinkedIn</a></li>
-        <li><a href="/github">GitHub</a></li>
-        <li><a href="https://status.danglorioso.com">System status</a></li>
-      </ul>
+      <div class="in">
+        <div class="who">
+          <p class="name">Dan Glorioso</p>
+          <p>I design and build apps, maps, and tools.</p>
+        </div>
+        <nav aria-label="Pages">
+          <h2>Pages</h2>
+          <ul>{nav.slice(1).map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+        </nav>
+        <nav aria-label="Elsewhere">
+          <h2>Elsewhere</h2>
+          <ul>
+            <li><a href="/mail">Email</a></li>
+            <li><a href="/linkedin">LinkedIn</a></li>
+            <li><a href="/github">GitHub</a></li>
+            <li><a href="https://status.danglorioso.com">System status</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="in end">© {new Date().getFullYear()} Dan Glorioso</p>
     </footer>
     <NoiseBackground />
     <Blueprint sheet={whole ? "Home" : title} />
