@@ -184,8 +184,9 @@ function tour(tl: gsap.core.Timeline, stage: HTMLElement) {
   const taps: ([number, number] | null)[] = JSON.parse(one(".caps", stage).dataset.taps!);
   const n = scr.length;
   const from = 0.16;
-  const step = (1 - from) / n;
-  const at = (i: number) => from + i * step;
+  // The passport gets extra time, for the tilt and the scroll.
+  const step = (1 - from) / (n + 1);
+  const at = (i: number) => from + (i + (i > 3 ? 1 : 0)) * step;
   const small = vw() <= 900;
 
   gsap.set([scr.slice(1), done], { autoAlpha: 0 });
@@ -230,12 +231,42 @@ function tour(tl: gsap.core.Timeline, stage: HTMLElement) {
   tl.to(q(".press-stamp"), { opacity: 0, duration: 0.004 }, land + 0.002);
   tl.set(done, { autoAlpha: 0 }, at(3) + 0.007);
 
-  // The passport tilts, like the phone in your hand.
-  if (!small) {
-    tl.to(phone, { rotationY: -22, duration: step * 0.4, ease: "sine.inOut" }, at(3) + 0.01);
-    tl.to(phone, { rotationY: 14, duration: step * 0.35, ease: "sine.inOut" }, at(3) + 0.01 + step * 0.4);
-    tl.to(phone, { rotationY: 0, duration: step * 0.2, ease: "sine.inOut" }, at(4) - 0.04);
-  }
+  // The passport tilts, like the phone in your hand, and its foil follows.
+  const shine = foil(one(".foil", stage));
+  const tilt = { deg: 0, lift: 0 };
+  const lean = (deg: number, a: number, b: number) => {
+    tl.to(tilt, { deg, duration: (b - a) * step, ease: "sine.inOut", onUpdate: () => shine(tilt.deg, tilt.lift) }, at(3) + a * step);
+    tl.to(phone, { rotationY: deg, duration: (b - a) * step, ease: "sine.inOut" }, at(3) + a * step);
+  };
+  tl.to(tilt, { lift: 1, duration: step * 0.14 }, at(3) + step * 0.06);
+  lean(-24, 0.06, 0.44);
+  lean(18, 0.44, 0.84);
+  lean(0, 0.84, 1.08);
+  tl.to(tilt, { lift: 0, duration: step * 0.2 }, at(3) + step * 0.88);
+  // Then the page scrolls back through the years.
+  tl.to(q(".you-page"), { yPercent: (-508 / 1464) * 100, duration: step * 0.62, ease: "sine.inOut" }, at(3) + step * 1.12);
+}
+
+/**
+ * The app's foil, from its HolographicShine: the angle picks which two rainbows
+ * show, brightness comes up with movement, and the light slides across in a loop.
+ */
+function foil(el: HTMLElement) {
+  const waves = all(".wave", el);
+  const seal = one(".holo", el);
+  const lights = all(".light", el);
+  return (deg: number, lift: number) => {
+    const angle = (deg * Math.PI) / 180;
+    const phase = gsap.utils.wrap(0, 4, 1.5 + angle * 9);
+    waves.forEach((w, i) => {
+      const d = Math.abs(phase - i);
+      w.style.opacity = String(Math.max(0, 1 - Math.min(d, 4 - d)) * 0.8 * lift);
+    });
+    seal.style.opacity = String(0.5 * lift);
+    // In widths of the light itself: 2.4 cover widths a radian, looping every 1.7.
+    const x = gsap.utils.wrap(0, 1.7, angle * 2.4);
+    lights.forEach((l, i) => l.style.setProperty("--x", `${((x - i * 1.7) / 0.7) * 100}%`));
+  };
 }
 
 function pad(tl: gsap.core.Timeline, stage: HTMLElement) {
@@ -402,7 +433,7 @@ function climb(section: HTMLElement, still = false) {
 
 function layers(tl: gsap.core.Timeline, stage: HTMLElement) {
   const q = gsap.utils.selector(stage);
-  const stack = q(".stack");
+  const stack = one(".stack", stage);
   const slabs = [".app", ".web", ".shared", ".api", ".db"].map((s) => one(`.slab${s}`, stage));
   const notes = q(".notes li");
   const small = vw() <= 900;
@@ -412,9 +443,20 @@ function layers(tl: gsap.core.Timeline, stage: HTMLElement) {
   const gap = () => vh() * (small ? 0.105 : 0.15);
   const z = (i: number) => (2 - i) * gap();
 
-  tl.fromTo(stack, { rotationX: 0, rotationZ: 0, scale: 1.1, x: () => (small ? 0 : vw() * 0.14) }, { rotationX: 58, rotationZ: -36, scale: small ? 0.9 : 1, x: 0, duration: 0.2, ease: "power2.inOut" }, 0.06);
+  // The title and the screen start as one group, centered below the bar.
+  const h2 = one("h2", stage);
+  const iso = one(".iso", stage);
+  const first = () => {
+    const bar = one(".bar");
+    const top = bar.offsetTop + bar.offsetHeight;
+    const card = stack.offsetHeight * 1.1;
+    const between = vh() * 0.045;
+    const start = top + (vh() - top - h2.offsetHeight - between - card) / 2;
+    return { h2: start - h2.offsetTop, card: start + h2.offsetHeight + between + card / 2 - iso.offsetTop };
+  };
+  tl.fromTo(stack, { rotationX: 0, rotationZ: 0, scale: 1.1, x: () => vw() / 2 - iso.offsetLeft, y: () => first().card }, { rotationX: 58, rotationZ: -36, scale: small ? 0.9 : 1, x: 0, y: 0, duration: 0.2, ease: "power2.inOut" }, 0.06);
   slabs.forEach((s, i) => tl.fromTo(s, { z: (4 - i) * 2 }, { z: () => z(i), duration: 0.18, ease: "power2.inOut" }, 0.14));
-  tl.to(q("h2"), { autoAlpha: 0, y: -60, duration: 0.06 }, 0.12);
+  tl.fromTo(h2, { autoAlpha: 1, y: () => first().h2 }, { autoAlpha: 0, y: () => first().h2 - 60, duration: 0.06 }, 0.12);
 
   // Each layer lights up and slides out while its note shows.
   const from = 0.32;

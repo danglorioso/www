@@ -1,0 +1,14 @@
+---
+// The passport cover's foil, drawn from the app's own line work: four copies of
+// the wave lines in turned rainbows, the seal in holographic color, and the band
+// of light. The script fades and slides them as the phone tilts. The mask keeps
+// the cover's type on top.
+const art = (n: string) => `/showcase/parkquest/foil/${n}.webp`;
+---
+
+<div class="foil" aria-hidden="true">
+  {[0, 1, 2, 3].map((n) => <img class="wave" src={art(`waves-${n}`)} alt="" width="900" height="746" />)}
+  <img class="holo" src={art("seal")} alt="" width="900" height="746" />
+  <i class="light"></i>
+  <i class="light"></i>
+</div>

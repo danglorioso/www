@@ -12,6 +12,7 @@ import SixtyFour from "../../components/parkquest/SixtyFour.astro";
 import Trip from "../../components/parkquest/Trip.astro";
 import Phone from "../../components/parkquest/Phone.astro";
 import Climb from "../../components/parkquest/Climb.astro";
+import Foil from "../../components/parkquest/Foil.astro";
 import Layers from "../../components/parkquest/Layers.astro";
 
 const APP_STORE = "https://apps.apple.com/us/app/parkquest-national-park-log/id6778208311";
@@ -24,7 +25,7 @@ const tour = [
   { screen: "explore", title: "Start with your Sixty-Four.", text: "Explore opens on how far you’ve come, then picks parks for what you like to do and what’s in season.", tap: [88, 87.3] },
   { screen: "log", title: "Log a trip.", text: "Add dates, photos, a rating, and who came along. Drop in a GPX file and the app measures the climb and draws your route.", tap: [50, 92.4] },
   { screen: "lightbox-blank", title: "Get the stamp.", text: "All 64 parks have their own. Tap one in your passport and it presses onto the card, above every visit you’ve logged there.", tap: [86.8, 18.5] },
-  { screen: "passport", title: "Fill your passport.", text: "The cover shimmers like foil when you tilt your phone, and every stamp keeps its date.", tap: [77, 56] },
+  { screen: "passport", title: "Fill your passport.", text: "The cover shimmers like foil when you tilt your phone. Below it, your stamps are filed by year.", tap: null },
   { screen: "badges", title: "Chase the badges.", text: "Desert Rat, Spelunker, Cross Country. I can add a new one without an app update.", tap: [51, 94.4] },
   { screen: "feed", title: "See where friends went.", text: "First visits, photos, and ratings, with privacy on every post.", tap: null },
 ];
@@ -119,10 +120,24 @@ const lessons = [
       </div>
     </section>
 
-    <section class="act tour" id="tour" style="--len:5.2">
+    <section class="act tour" id="tour" style="--len:6">
       <div class="stage">
         <Phone class="hero-phone">
-          {tour.map((t, i) => <img class="scr" src={img(t.screen)} alt={tourAlt[i]} width="800" height="1738" />)}
+          {
+            tour.map((t, i) =>
+              t.screen === "passport" ? (
+                <div class="scr you" role="img" aria-label={tourAlt[i]}>
+                  <div class="you-page">
+                    <img src={img("passport-page")} alt="" width="800" height="2662" />
+                    <Foil />
+                  </div>
+                  <img class="you-chrome" src={img("passport-chrome")} alt="" width="800" height="1738" />
+                </div>
+              ) : (
+                <img class="scr" src={img(t.screen)} alt={tourAlt[i]} width="800" height="1738" />
+              ),
+            )
+          }
           <img class="scr done" src={img("lightbox")} alt="Zion’s stamp pressed onto its card" width="800" height="1738" />
           <span class="tap" aria-hidden="true"></span>
         </Phone>

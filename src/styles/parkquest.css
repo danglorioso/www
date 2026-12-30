@@ -695,6 +695,52 @@
   opacity: 0;
 }
 
+/* The passport page, which scrolls under a fixed status bar and tab bar */
+.you {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f2ebdb;
+}
+.you-page {
+  position: relative;
+  height: calc(1464% / 9.56);
+}
+.you-page > img,
+.you-chrome,
+.foil img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.foil {
+  position: absolute;
+  left: 4.545%;
+  width: 90.91%;
+  top: calc(435% / 43.92);
+  height: calc(995% / 43.92);
+  overflow: hidden;
+  -webkit-mask: url(/showcase/parkquest/foil/type-mask.webp) 0 0 / 100% 100% no-repeat;
+  mask: url(/showcase/parkquest/foil/type-mask.webp) 0 0 / 100% 100% no-repeat;
+}
+.foil .wave,
+.foil .holo {
+  opacity: 0;
+}
+.foil .light {
+  position: absolute;
+  left: -20%;
+  top: -96%;
+  width: 77%;
+  height: 300%;
+  transform: rotate(-24deg) translateX(var(--x, 0%));
+  background: linear-gradient(90deg, transparent, rgba(255, 248, 230, 0.07) 30%, rgba(255, 250, 240, 0.14) 50%, rgba(255, 248, 230, 0.07) 70%, transparent);
+}
+.foil .light + .light {
+  --x: -242.86%;
+}
+
 /* iPad */
 .pad .stage {
   background: var(--cream);
@@ -1235,7 +1281,7 @@ html:not(.motion) .scene .sun {
   z-index: 3;
   inset-inline: 0;
   margin-inline: auto;
-  top: max(10svh, 80px);
+  top: 0;
   width: 92vw;
   font-size: clamp(1.9rem, min(5.4vw, 7svh), 4.8rem);
 }
