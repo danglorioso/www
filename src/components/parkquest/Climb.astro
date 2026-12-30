@@ -8,7 +8,7 @@ const total = TOTAL_COMMITS.toLocaleString("en-US");
 const stops = waypoints.map((w) => ({ ...w, i: dayIndex(w.date) }));
 ---
 
-<section class="act climb" id="climb" style="--len:6" aria-labelledby="climb-title">
+<section class="act climb" id="climb" style="--len:4" aria-labelledby="climb-title">
   <div class="stage" data-totals={JSON.stringify(climb.map((d) => d.total))} data-start={climb[0].date} data-stops={JSON.stringify(stops.map((s) => s.i))}>
     <div class="sky night"></div>
     <div class="sky dawn"></div>

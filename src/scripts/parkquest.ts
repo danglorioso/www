@@ -12,11 +12,12 @@ const vh = () => one(".pq .stage").clientHeight;
 
 type Build = (tl: gsap.core.Timeline, stage: HTMLElement) => void;
 
-function act(sel: string, build: Build) {
+/** `start` is when a scene begins to move. Scenes that open empty begin before they reach the top, so nobody scrolls through a blank screen. */
+function act(sel: string, build: Build, start = "top top") {
   const section = one(sel);
   const tl = gsap.timeline({
     defaults: { ease: "none" },
-    scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true },
+    scrollTrigger: { trigger: section, start, end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true },
   });
   build(tl, one(".stage", section));
   // Pads the timeline to exactly 1, so fractions mean what they say.
@@ -59,10 +60,11 @@ function open(tl: gsap.core.Timeline, stage: HTMLElement) {
   tl.fromTo(q(".sun"), { y: "14vh" }, { y: "-20vh", duration: 0.6, ease: "power1.inOut" }, 0.15);
   tl.to(q(".dawn"), { opacity: 1, duration: 0.35 }, 0.36);
   tl.to(q(".stars"), { opacity: 0, duration: 0.2 }, 0.32);
-  show(tl, q(".over"), 0.44, 0.8);
-  // Then fly down into the trees, each ridge faster than the one behind it.
+  show(tl, q(".over"), 0.4, 0.86);
+  // Then fly down into the trees, each ridge faster than the one behind it. The trees stop partway:
+  // scrolling on carries them off the top as the next scene comes up out of the same dark ground.
   [0, 4, 14, 34].forEach((n, i) => tl.to(q(`.r${i}`), { y: `${n + 6}vh`, scale: 1 + 0.1 * i, duration: 0.34, ease: "power1.in" }, 0.66));
-  tl.to(q(".shore"), { y: "-105vh", duration: 0.34, ease: "power1.in" }, 0.66);
+  tl.to(q(".shore"), { y: () => (vw() <= 900 ? "-14vh" : "-40vh"), duration: 0.34, ease: "power1.in" }, 0.66);
 }
 
 function trip(tl: gsap.core.Timeline, stage: HTMLElement) {
@@ -181,16 +183,16 @@ function tour(tl: gsap.core.Timeline, stage: HTMLElement) {
   const tap = q(".tap");
   const taps: ([number, number] | null)[] = JSON.parse(one(".caps", stage).dataset.taps!);
   const n = scr.length;
-  const from = 0.1;
+  const from = 0.16;
   const step = (1 - from) / n;
   const at = (i: number) => from + i * step;
   const small = vw() <= 900;
 
   gsap.set([scr.slice(1), done], { autoAlpha: 0 });
   gsap.set(caps, { yPercent: small ? 0 : -50 });
-  tl.fromTo(phone, { y: () => vh() * 1.05, rotationX: 48, scale: 1.25 }, { y: 0, rotationX: 0, scale: 1, duration: from, ease: "power2.out" }, 0);
+  tl.fromTo(phone, { y: () => vh() * 0.12, rotationX: 48, scale: 1.1 }, { y: 0, rotationX: 0, scale: 1, duration: from, ease: "power2.out" }, 0);
 
-  caps.forEach((c, i) => show(tl, c, at(i) - (i ? 0 : 0.03), i < n - 1 ? at(i + 1) : undefined, 0.022, 40));
+  caps.forEach((c, i) => show(tl, c, at(i) - (i ? 0 : 0.08), i < n - 1 ? at(i + 1) : undefined, 0.022, 40));
 
   // A finger taps, then the next screen arrives the way it does in the app.
   taps.forEach((t, i) => {
@@ -212,14 +214,14 @@ function tour(tl: gsap.core.Timeline, stage: HTMLElement) {
   // the one in the real screenshot, which then takes its place.
   const land = at(2) + 0.055;
   const place = () => {
-    const w = glass.clientWidth;
-    return { w: w * 0.386, x: 0, y: phone.offsetTop + glass.offsetTop + glass.clientHeight * 0.2286 - vh() / 2 };
+    // In the 1320 by 2868 screenshot the stamp is 510 wide, centered at 769.
+    return { w: (glass.clientWidth * 510) / 1320, y: phone.offsetTop + glass.offsetTop + (glass.clientHeight * 769) / 2868 - vh() / 2 };
   };
   gsap.set(q(".press-stamp"), { xPercent: -50, yPercent: -50, width: () => place().w });
   tl.fromTo(
     q(".press-stamp"),
     { opacity: 0, scale: () => (vw() * 1.1) / place().w, x: () => vw() * 0.1, y: () => place().y, rotation: 24 },
-    { opacity: 1, scale: 1, x: 0, rotation: -3, duration: 0.055, ease: "power3.in" },
+    { opacity: 1, scale: 1, x: 0, rotation: 7, duration: 0.055, ease: "power3.in" },
     land - 0.055,
   );
   tl.to(phone, { scale: 0.965, duration: 0.005 }, land);
@@ -280,23 +282,40 @@ function when(tl: gsap.core.Timeline, stage: HTMLElement) {
   tl.to(q(".say"), { autoAlpha: 0, y: -50, duration: 0.06 }, 0.56);
   tl.to(q(".bars span"), { opacity: 0, duration: 0.05 }, 0.56);
 
-  // The bars shrink onto the same chart in the phone. These fractions are
-  // where that chart sits in the screenshot (1320 by 2868).
-  const target = () => {
-    const w = glass.clientWidth;
-    const h = glass.clientHeight;
-    const left = phone.offsetLeft + glass.offsetLeft + (w * 98) / 1320;
-    const bottom = phone.offsetTop + glass.offsetTop + (h * 1168) / 2868;
-    return {
-      x: left - bars.offsetLeft,
-      y: bottom - (bars.offsetTop + bars.offsetHeight),
-      sx: (w * 1126) / 1320 / bars.offsetWidth,
-      sy: (h * 180) / 2868 / bars.offsetHeight,
-    };
-  };
+  // Each bar flies to its own place in the phone's chart and takes its color, so
+  // when it fades there's nothing to see change. Measured in the screenshot
+  // (800 by 1738): each bar's left, right, and top, all standing on 709.
+  const real = [
+    [59, 109, 692], [117, 167, 692], [175, 225, 685], [232, 282, 685], [289, 339, 663], [346, 397, 623],
+    [404, 455, 605], [461, 512, 618], [518, 569, 627], [576, 627, 654], [634, 684, 687], [690, 742, 688],
+  ];
+  // Computed styles keep the fractions of a pixel that offsetLeft rounds away.
+  const css = (el: Element, ...names: ("left" | "top" | "bottom" | "width" | "height" | "marginLeft" | "marginTop" | "paddingLeft" | "paddingTop")[]) =>
+    names.reduce((sum, n) => sum + parseFloat(getComputedStyle(el)[n]), 0);
+  const px = () => css(glass, "width") / 800;
+  const py = () => css(glass, "height") / 1738;
+  const ink: Record<string, string> = { quiet: "#d1d5cb", mid: "#8e9c8e", busy: "#1f3d2e" };
   tl.fromTo(phone, { autoAlpha: 0, y: () => vh() * 0.5 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: "power2.out" }, 0.56);
-  tl.to(bars, { x: () => target().x, y: () => target().y, scaleX: () => target().sx, scaleY: () => target().sy, duration: 0.22, ease: "power2.inOut" }, 0.58);
-  tl.to(bars, { opacity: 0, duration: 0.03 }, 0.8);
+  ([...bars.children] as HTMLElement[]).forEach((cell, i) => {
+    const bar = cell.firstElementChild as HTMLElement;
+    const [left, right, top] = real[i];
+    const round = Math.min(9, (709 - top) / 2);
+    const sx = () => ((right - left) * px()) / css(cell, "width");
+    const sy = () => ((709 - top) * py()) / css(bar, "height");
+    const move = { duration: 0.22, ease: "power2.inOut" };
+    tl.to(cell, {
+      x: () => css(phone, "left", "marginLeft", "paddingLeft") + left * px() - css(bars, "left", "marginLeft") - (i * (css(bars, "width") - css(cell, "width"))) / 11,
+      y: () => css(phone, "top", "marginTop", "paddingTop") + 709 * py() - vh() + css(bars, "bottom"),
+      scaleX: sx,
+      scaleY: sy,
+      ...move,
+    }, 0.58);
+    // Undoes the squash, so the corners land round.
+    const corner = () => `${Math.max(4, Math.min(12, vw() * 0.008))}px`;
+    tl.fromTo(bar, { "--rx": corner, "--ry": corner }, { "--rx": () => `${(round * px()) / sx()}px`, "--ry": () => `${(round * py()) / sy()}px`, ...move }, 0.58);
+    tl.to(bar, { backgroundColor: ink[cell.className], ...move }, 0.58);
+  });
+  tl.to(bars, { opacity: 0, duration: 0.03 }, 0.81);
   show(tl, q(".end"), 0.76);
 }
 
@@ -411,12 +430,12 @@ function layers(tl: gsap.core.Timeline, stage: HTMLElement) {
 
 function close(tl: gsap.core.Timeline, stage: HTMLElement) {
   const q = gsap.utils.selector(stage);
-  zoom(tl, stage, ringEnd, ringClosed, { duration: 0.62, ease: "power2.out" }, 0.08);
-  tl.fromTo([q(".world"), q(".seal")], { y: 0 }, { y: () => -vh() * 0.12, duration: 0.4, ease: "power2.inOut" }, 0.36);
+  zoom(tl, stage, ringEnd, ringClosed, { duration: 0.5, ease: "power2.out" }, 0.04);
+  tl.fromTo([q(".world"), q(".seal")], { y: 0 }, { y: () => -vh() * 0.12, duration: 0.34, ease: "power2.inOut" }, 0.24);
   tl.fromTo(q(".sun"), { y: "-20vh" }, { y: "4vh", duration: 0.7 }, 0);
   tl.fromTo(q(".dawn"), { opacity: 1 }, { opacity: 0, duration: 0.5 }, 0.1);
   tl.fromTo(q(".stars"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.35);
-  show(tl, q(".bye"), 0.68, undefined, 0.16);
+  show(tl, q(".bye"), 0.46, undefined, 0.16);
 }
 
 function start() {
@@ -436,8 +455,8 @@ function start() {
   document.documentElement.classList.add("motion");
   act(".open", open);
   act(".trip", trip);
-  act(".sixty", sixty);
-  act(".tour", tour);
+  act(".sixty", sixty, "top 80%");
+  act(".tour", tour, "top 80%");
   act(".pad", pad);
   act(".when", when);
   act(".wall", wall);

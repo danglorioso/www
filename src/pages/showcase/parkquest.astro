@@ -23,7 +23,7 @@ const img = (n: string) => `/showcase/parkquest/screens/${n}.webp`;
 const tour = [
   { screen: "explore", title: "Start with your Sixty-Four.", text: "Explore opens on how far you’ve come, then picks parks for what you like to do and what’s in season.", tap: [88, 87.3] },
   { screen: "log", title: "Log a trip.", text: "Add dates, photos, a rating, and who came along. Drop in a GPX file and the app measures the climb and draws your route.", tap: [50, 92.4] },
-  { screen: "page-blank", title: "Get the stamp.", text: "All 64 parks have their own. It lands with a press and a few specks of ink.", tap: [71, 92.4] },
+  { screen: "lightbox-blank", title: "Get the stamp.", text: "All 64 parks have their own. Tap one in your passport and it presses onto the card, above every visit you’ve logged there.", tap: [86.8, 18.5] },
   { screen: "passport", title: "Fill your passport.", text: "The cover shimmers like foil when you tilt your phone, and every stamp keeps its date.", tap: [77, 56] },
   { screen: "badges", title: "Chase the badges.", text: "Desert Rat, Spelunker, Cross Country. I can add a new one without an app update.", tap: [51, 94.4] },
   { screen: "feed", title: "See where friends went.", text: "First visits, photos, and ratings, with privacy on every post.", tap: null },
@@ -31,7 +31,7 @@ const tour = [
 const tourAlt = [
   "Explore: 20 of 64 National Parks as a grid of dots, above suggested parks",
   "Logging a visit to Zion with dates, a trip title, and five stars",
-  "A blank passport page dated December 20, 2026",
+  "Zion’s card, with visits in May and October 2026",
   "A green passport cover above stamps grouped by year",
   "Badges, 11 of 32 earned",
   "A friend’s post from Olympic National Park",
@@ -90,7 +90,7 @@ const lessons = [
       </div>
     </nav>
 
-    <section class="act open" id="top" style="--len:4">
+    <section class="act open" id="top" style="--len:2.8">
       <div class="stage">
         <div class="world"><Scene id="dusk" /></div>
         <Seal id="ring" />
@@ -111,7 +111,7 @@ const lessons = [
 
     <Trip />
 
-    <section class="act sixty" style="--len:5">
+    <section class="act sixty" style="--len:3.5">
       <div class="stage">
         <h2 class="a">64 parks.<br />64 stamps.</h2>
         <h2 class="b">How many have you been to?</h2>
@@ -119,11 +119,11 @@ const lessons = [
       </div>
     </section>
 
-    <section class="act tour" id="tour" style="--len:9">
+    <section class="act tour" id="tour" style="--len:5.2">
       <div class="stage">
         <Phone class="hero-phone">
           {tour.map((t, i) => <img class="scr" src={img(t.screen)} alt={tourAlt[i]} width="800" height="1738" />)}
-          <img class="scr done" src={img("stamped")} alt="Haleakalā stamped on the passport page" width="800" height="1738" />
+          <img class="scr done" src={img("lightbox")} alt="Zion’s stamp pressed onto its card" width="800" height="1738" />
           <span class="tap" aria-hidden="true"></span>
         </Phone>
         <img class="press-stamp" src="/showcase/parkquest/stamp-press.webp" alt="" width="1200" height="1200" />
@@ -135,7 +135,7 @@ const lessons = [
       </div>
     </section>
 
-    <section class="act pad" style="--len:5">
+    <section class="act pad" style="--len:3.2">
       <div class="stage">
         <div class="ipad">
           <img src={img("ipad-map")} alt="ParkQuest’s map on iPad, with visited, saved, and remaining parks" width="2752" height="2064" loading="lazy" />
@@ -150,7 +150,7 @@ const lessons = [
       </div>
     </section>
 
-    <section class="act when" style="--len:5">
+    <section class="act when" style="--len:3.2">
       <div class="stage">
         <div class="say">
           <h2>Go when it’s quiet.</h2>
@@ -172,7 +172,7 @@ const lessons = [
       </div>
     </section>
 
-    <section class="act wall" style="--len:3.5" aria-label="More screens from ParkQuest">
+    <section class="act wall" style="--len:2.2" aria-label="More screens from ParkQuest">
       <div class="stage">
         <div class="tilt" aria-hidden="true">
           {wall.map((col) => <div class="col">{[...col, ...col].map((s) => <img src={img(s)} alt="" width="800" height="1738" loading="lazy" />)}</div>)}
@@ -191,7 +191,7 @@ const lessons = [
       ))}
     </section>
 
-    <section class="act close" style="--len:3">
+    <section class="act close" style="--len:2.2">
       <div class="stage">
         <div class="world"><Scene id="dawn" /></div>
         <Seal id="ring2" />
