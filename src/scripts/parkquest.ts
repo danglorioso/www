@@ -133,7 +133,23 @@ function sixty(tl: gsap.core.Timeline, stage: HTMLElement) {
   const q = gsap.utils.selector(stage);
   const cells = q("li");
   const rnd = gsap.utils.random;
-  gsap.set(q(".card64"), { transformPerspective: 1100, yPercent: -50 });
+  const small = 0.86;
+  const [card, list, a, b] = [".card64", ".card64 ul", "h2.a", "h2.b"].map((s) => one(s, stage));
+  gsap.set(card, { top: 0, transformPerspective: 1100 });
+  // A heading and what's under it sit together in the middle of the space below the ParkQuest bar.
+  // First that's the stamps, then the whole card once it has shrunk.
+  const middle = (h2: HTMLElement, height: number) => {
+    const bar = one(".bar");
+    const top = bar.offsetTop + bar.offsetHeight;
+    const spare = vh() - top - h2.offsetHeight - height;
+    const gap = Math.max(12, Math.min(vh() * 0.08, spare / 3));
+    const start = top + Math.max(12, (spare - gap) / 2);
+    return { h2: start, below: start + h2.offsetHeight + gap };
+  };
+  const stamps = () => middle(a, list.offsetHeight);
+  const whole = () => middle(b, card.offsetHeight * small);
+  tl.set(a, { top: () => stamps().h2 }, 0);
+  tl.set(b, { top: () => whole().h2 }, 0);
   cells.forEach((li, i) => {
     tl.fromTo(
       li,
@@ -145,12 +161,12 @@ function sixty(tl: gsap.core.Timeline, stage: HTMLElement) {
   show(tl, q("h2.a"), 0.2, 0.52);
   // Stamps shrink into dots as the card arrives around them.
   tl.fromTo([stage, stage.parentElement], { backgroundColor: "#0C1912" }, { backgroundColor: "#F2EBDB", duration: 0.12 }, 0.54);
-  tl.fromTo(q(".card64"), { y: () => -vh() * 0.07 }, { y: 0, duration: 0.14, ease: "power2.inOut" }, 0.54);
+  tl.fromTo(q(".card64"), { y: () => stamps().below - list.offsetTop }, { y: () => whole().below - (card.offsetHeight * (1 - small)) / 2, duration: 0.14, ease: "power2.inOut" }, 0.54);
   tl.to(q(".plate"), { opacity: 1, duration: 0.08 }, 0.56);
   tl.to(q("li img"), { scale: 0, rotation: 40, duration: 0.07, ease: "power2.in", stagger: { amount: 0.08, from: "center" } }, 0.53);
   tl.to(q("li i"), { scale: 1, duration: 0.07, ease: "back.out(2)", stagger: { amount: 0.08, from: "center" } }, 0.58);
   tl.to(q(".chrome"), { opacity: 1, duration: 0.06 }, 0.62);
-  tl.to(q(".card64"), { scale: 0.86, duration: 0.16, ease: "power2.inOut" }, 0.54);
+  tl.to(q(".card64"), { scale: small, duration: 0.14, ease: "power2.inOut" }, 0.54);
   tl.set(q("h2.b"), { color: "#1B1A16" }, 0);
   show(tl, q("h2.b"), 0.64);
 }

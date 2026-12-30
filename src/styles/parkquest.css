@@ -978,15 +978,14 @@ html:not(.motion) .scene .sun {
   font-size: clamp(2rem, 5vw, 4rem);
 }
 
+/* parkquest.ts centers the heading and the card below the ParkQuest bar. */
 .motion .sixty h2 {
-  top: max(11svh, 88px);
   font-size: clamp(2.3rem, min(6vw, 10svh), 5.5rem);
 }
 .motion .card64 {
   position: absolute;
   inset-inline: 0;
   margin-inline: auto;
-  top: 58%;
   width: min(92vw, 1100px, 118svh);
 }
 .motion .chrome {
