@@ -6,40 +6,14 @@
 <div class="bp" aria-hidden="true">
   <canvas class="ruler across"></canvas>
   <canvas class="ruler down"></canvas>
-  <i class="hair"></i>
   <svg class="leader"><polyline /><circle r="3.5" /></svg>
   <svg class="tape"><line class="edge" /><line class="edge" /><line class="run" /><text></text></svg>
 </div>
 
-<div class="looks" role="group" aria-label="Choose a look">
-  <button type="button" data-set="crisp">Night Flight</button><button type="button" data-set="blueprint">Blueprint</button><button type="button" data-set="blueprint-full">Full Blueprint</button>
-</div>
-
 <script>
   const root = document.documentElement;
-  const on = () => root.dataset.look === "blueprint";
   const one = <T extends Element>(q: string) => document.querySelector<T>(q)!;
   const fine = matchMedia("(hover: hover) and (pointer: fine)");
-
-  // The switch.
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-set]")];
-  const look = () => (on() && root.dataset.dims === "full" ? "blueprint-full" : root.dataset.look);
-  const mark = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === look())));
-  buttons.forEach((b) =>
-    b.addEventListener("click", () => {
-      // Full Blueprint is Blueprint with a measurement on every box.
-      root.dataset.look = b.dataset.set!.replace("-full", "");
-      root.dataset.dims = b.dataset.set === "blueprint-full" ? "full" : "few";
-      try { localStorage.look = b.dataset.set!; } catch {}
-      const url = new URL(location.href);
-      url.searchParams.delete("look");
-      history.replaceState(null, "", url);
-      mark();
-      rulers();
-      lead();
-    }),
-  );
-  mark();
 
   // Measurements: a width above and a height beside, kept true as things resize.
   const sizes = new ResizeObserver((seen) => {
@@ -47,7 +21,7 @@
       const el = target as HTMLElement;
       const [w, h] = [el.offsetWidth, el.offsetHeight];
       el.querySelectorAll<HTMLElement>(":scope > .dim b").forEach((b) => {
-        b.textContent = b.dataset.of === "o" ? `⌀ ${w}` : String(b.dataset.of === "w" ? w : h);
+        b.textContent = String(b.dataset.of === "w" ? w : h);
       });
     }
   });
@@ -61,21 +35,15 @@
     }
     sizes.observe(el);
   }
-  document.querySelectorAll<HTMLElement>("main .box").forEach((el) => {
-    measure(el, "wh");
-    // Blueprint keeps these on the big cards; Full Blueprint shows them all.
-    if (!el.matches(".wide, .big, .peek.star .box")) el.querySelectorAll(":scope > .dim").forEach((d) => d.classList.add("more"));
-  });
-  document.querySelectorAll<HTMLElement>(".draw").forEach((el) => measure(el, "wh"));
-  document.querySelectorAll<HTMLElement>(".round").forEach((el) => measure(el, "o"));
-
+  // Only headings and the big cards have them.
+  document.querySelectorAll<HTMLElement>("main .box:is(.wide, .big, .peek.star .box), .draw").forEach((el) => measure(el, "wh"));
   // Lines draw themselves the first time they scroll into view.
   const drawn = new IntersectionObserver((seen) => seen.forEach((e) => {
     if (!e.isIntersecting) return;
     e.target.classList.add("drawn");
     drawn.unobserve(e.target);
   }), { rootMargin: "0px 0px -12% 0px" });
-  document.querySelectorAll("main .box, .draw, .round").forEach((el) => drawn.observe(el));
+  document.querySelectorAll("main .box, .draw").forEach((el) => drawn.observe(el));
 
   // Rulers. Zero is the left edge of the page's column, and the top of the page.
   const across = one<HTMLCanvasElement>(".ruler.across");
@@ -114,16 +82,13 @@
   }
   let asked = 0;
   function rulers() {
-    if (asked || !on()) return;
+    if (asked) return;
     asked = requestAnimationFrame(() => {
       asked = 0;
       ruler(across, true, main.getBoundingClientRect().left, mouse && mouse.x);
       ruler(down, false, -scrollY - down.getBoundingClientRect().top, mouse && mouse.y - down.getBoundingClientRect().top);
     });
   }
-  const top = () => root.classList.toggle("at-top", scrollY < 60);
-  addEventListener("scroll", top, { passive: true });
-  top();
   addEventListener("scroll", rulers, { passive: true });
   const resized = () => {
     // The grid starts where the rulers read zero.
@@ -133,19 +98,16 @@
   addEventListener("resize", resized);
   resized();
 
-  // The tape measures any empty stretch of paper. Full Blueprint has whole-window lines at the pointer,
-  // always on, and brighter while you measure.
-  const hair = one<HTMLElement>(".hair");
+  // The tape measures any empty stretch of paper.
   const intro = document.querySelector<HTMLElement>("[data-clear]");
   function paper(t: EventTarget | null, x: number, y: number) {
-    if (!(t instanceof Element) || t.closest("a, button, input, .box, .menu, .looks, .foot, .hello, h1, h2, h3, p, img")) return false;
+    if (!(t instanceof Element) || t.closest("a, button, input, .box, .menu, .foot, .hello, h1, h2, h3, p, img")) return false;
     // The words at the top of Home let the pointer through to the planes, so check their place.
     const words = intro?.getBoundingClientRect();
     return !words || x < words.left || x > words.right || y < words.top || y > words.bottom;
   }
   function aim() {
     root.classList.toggle("pull", !!from);
-    root.classList.toggle("near", !!mouse);
   }
   const tape = one<SVGSVGElement>(".tape");
   const [a, b, run] = tape.querySelectorAll("line");
@@ -170,9 +132,8 @@
     label.setAttribute("y", String(from!.y + dy / 2 + (ny * 2.4 || 0) * up + 4));
   }
   addEventListener("pointermove", (e) => {
-    if (!on() || e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse") return;
     mouse = { x: e.clientX, y: e.clientY };
-    hair.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
     aim();
     if (from) stretch(e.clientX, e.clientY, e.shiftKey);
     rulers();
@@ -183,7 +144,7 @@
     rulers();
   });
   addEventListener("pointerdown", (e) => {
-    if (!on() || !fine.matches || e.pointerType !== "mouse" || e.button || e.clientX >= root.clientWidth) return;
+    if (!fine.matches || e.pointerType !== "mouse" || e.button || e.clientX >= root.clientWidth) return;
     tape.classList.remove("out");
     if (!paper(e.target, e.clientX, e.clientY)) return;
     e.preventDefault();
@@ -196,7 +157,7 @@
   // On the projects page, a line leads from the chosen part to its drawing.
   const hub = document.querySelector<HTMLElement>("[data-hub]");
   function lead() {
-    if (!hub || !on()) return;
+    if (!hub) return;
     const row = hub.querySelector(".board a.on")!.getBoundingClientRect();
     const view = hub.querySelector(".peek.on .box")!.getBoundingClientRect();
     const board = hub.querySelector(".board")!.getBoundingClientRect();
