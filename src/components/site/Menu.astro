@@ -1,0 +1,81 @@
+---
+// The Night Flight menu, on its own so any page can use it: one piece of glass, with the
+// initials as the Home button. From redesign/night-flight (Site.astro and site.css).
+import Social from "./Social.astro";
+
+interface Props {
+  /** The menu link this page belongs under, if its address doesn't start with it. */
+  under?: string;
+}
+const { under } = Astro.props;
+const here = Astro.url.pathname;
+const nav = [["/", "DG"], ["/about", "About"], ["/projects", "Projects"], ["/blog", "Blog"], ["/contact", "Contact"]];
+const current = (href: string) => (href === under ? "true" : (href === "/" ? here === "/" : here.startsWith(href)) ? "page" : undefined);
+---
+
+<nav class="menu" aria-label="Main">
+  {nav.map(([href, label]) => (
+    <a href={href} class:list={[href === "/" && "home"]} aria-label={href === "/" ? "Home" : undefined} aria-current={current(href)}>{label}</a>
+  ))}
+  <span class="social"><Social /></span>
+</nav>
+{/* On phones the menu is at the bottom, so these get their own spot at the top. */}
+<div class="social top"><Social /></div>
+
+<style is:global>
+  .menu, .social {
+    --ink: #fff;
+    --quiet: #94a3b8;
+    --card: #0e1830;
+    --line: #2f3f61;
+    --line-lit: #566b96;
+    font: 400 1.0625rem/1.55 -apple-system, "SF Pro Text", BlinkMacSystemFont, "Archivo Variable", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .menu { position: fixed; z-index: 60; top: 20px; left: 50%; display: flex; padding: 4px; border: 1px solid var(--line); border-radius: 99px; background: rgb(14 24 45 / 0.72); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); translate: -50% 0; view-transition-name: menu; }
+  .menu a { position: relative; display: grid; place-items: center; height: 42px; padding: 0 16px; border-radius: 99px; color: var(--quiet); font-size: 0.9375rem; font-weight: 500; transition: color 0.2s; }
+  .menu a:hover, .menu a[aria-current] { color: var(--ink); }
+  .menu .home { color: var(--ink); font-size: 1.3125rem; font-weight: 700; letter-spacing: -0.03em; }
+  .menu a:focus-visible, .social a:focus-visible { outline: 2px solid #7db4ff; outline-offset: 3px; }
+  .social { display: flex; align-items: center; }
+  .menu .social { margin-left: 6px; padding: 0 6px; border-left: 1px solid var(--line); }
+  .social a { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; color: var(--quiet); transition: color 0.2s; }
+  .social a:hover { color: var(--ink); }
+  .social svg { width: 19px; fill: currentColor; }
+  .social.top { display: none; }
+
+  /* Point at a link and a line runs in under it from the left. Point away and it runs out to the right. */
+  .menu > a {
+    background: linear-gradient(currentColor, currentColor) 100% 30px / 0 1.5px no-repeat content-box;
+    transition: color 0.2s, background-size 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .menu > .home { background-position-y: 32px; }
+  @media (hover: hover) {
+    .menu > a:hover { background-position-x: 0; background-size: 100% 1.5px; }
+  }
+
+  /* The highlight slides to its new place between pages, in browsers with view transitions. */
+  .menu a[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 1px solid var(--line-lit); border-radius: 99px; background: rgb(148 180 240 / 0.12); view-transition-name: highlight; }
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-group(highlight) { box-sizing: border-box; border: 1px solid #566b96; border-radius: 99px; background: rgb(148 180 240 / 0.12); animation-duration: 0.38s; animation-timing-function: cubic-bezier(0.3, 1.2, 0.5, 1); }
+    ::view-transition-image-pair(highlight) { display: none; }
+    ::view-transition-group(menu) { border-radius: 99px; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+  }
+
+  @media (max-width: 700px) {
+    /* On phones the menu sits at the bottom, under your thumb. */
+    .menu { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); }
+    .menu a { padding: 0 clamp(8px, 5.6vw - 8.5px, 16px); font-size: clamp(0.8125rem, 3.7vw, 0.9375rem); }
+    .menu .social { display: none; }
+    .social.top { position: absolute; z-index: 1; top: 12px; right: 8px; display: flex; }
+    .social svg { width: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu, .menu a, .social a { transition: none !important; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .menu { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+</style>

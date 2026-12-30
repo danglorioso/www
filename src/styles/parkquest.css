@@ -8,12 +8,18 @@
   --accent-primary: #e0a44a;
   background: #0c1912;
 }
-/* The site header stays at the top of the page; the ParkQuest bar takes over. */
-.showcase-body #main-header {
-  position: absolute !important;
-  transform: none !important;
-  background: none;
-  backdrop-filter: none;
+/* The site's menu is there for the opening screen. Then the ParkQuest bar takes over, and it slides out of the way. */
+.showcase-body .menu {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.4s;
+}
+.showcase-body:has(.bar.show) .menu {
+  transform: translateY(-90px);
+  visibility: hidden;
+}
+@media (max-width: 700px) {
+  .showcase-body:has(.bar.show) .menu {
+    transform: translateY(calc(90px + env(safe-area-inset-bottom)));
+  }
 }
 .showcase-body footer {
   background: #08110c;
@@ -948,6 +954,12 @@ html:not(.motion) .scene .sun {
 }
 .motion .title {
   bottom: 7svh;
+}
+@media (max-width: 700px) {
+  /* Clear of the menu, which is at the bottom on phones. */
+  .motion .title {
+    bottom: calc(max(4svh, 20px) + 66px + env(safe-area-inset-bottom));
+  }
 }
 .motion .open h1 {
   font-size: clamp(3.4rem, min(10vw, 17svh), 9rem);

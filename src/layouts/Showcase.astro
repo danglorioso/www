@@ -3,7 +3,7 @@
 // Unlike Layout.astro, <main> is not width-constrained — sections control
 // their own width so hero banners/diagrams can run edge-to-edge.
 import "../globals.css";
-import Header from "../components/Header.astro";
+import Menu from "../components/site/Menu.astro";
 import Footer from "../components/Footer";
 
 interface Props {
@@ -29,7 +29,7 @@ const { title, description } = Astro.props;
 
   <body class="min-h-screen flex flex-col showcase-body">
     <div class="flex flex-col flex-1">
-      <Header />
+      <Menu under="/projects" />
 
       <main class="flex-1 w-full relative z-0">
         <slot />
