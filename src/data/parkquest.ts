@@ -125,8 +125,9 @@ export const months = Object.entries(
 }));
 
 export const waypoints = [
-  { date: "2025-12-27", title: "First commit", text: "An empty web app" },
+  { date: "2025-12-27", title: "First commit", text: "Just a bare-bones web app: Next.js, React, and Tailwind" },
   { date: "2026-05-20", title: "iPhone app begins", text: "My first native app" },
   { date: "2026-07-14", title: "On the App Store", text: "Eight weeks later" },
-  { date: "2026-08-31", title: "Past the 64", text: "Monuments, historic sites, and more" },
+  { date: "2026-08-31", title: "Past the 64 national parks", text: "Added monuments, historic sites, and more" },
+  { date: "2026-12-11", title: "The v2 redesign", text: "Rebuilt the look of the whole app, on iPhone, iPad, and the web" },
 ];

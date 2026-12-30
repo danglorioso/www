@@ -395,9 +395,11 @@ function climb(section: HTMLElement, still = false) {
   }
 
   function render(p: number) {
-    const walk = Math.min(1, p / 0.74);
-    const back = gsap.parseEase("power2.inOut")(gsap.utils.clamp(0, 1, (p - 0.72) / 0.2));
-    const f = walk * last;
+    // The last stop is two weeks from the end, so the hiker slows down there.
+    const lastStop = stopDays[stopDays.length - 1];
+    const f = p < 0.56 ? (p / 0.56) * lastStop : lastStop + Math.min(1, (p - 0.56) / 0.18) * (last - lastStop);
+    const walk = f / last;
+    const back = gsap.parseEase("power2.inOut")(gsap.utils.clamp(0, 1, (p - 0.74) / 0.19));
     const i = Math.min(last - 1, Math.floor(f));
     const x = px[i] + (px[i + 1] - px[i]) * (f - i);
     const y = py[i] + (py[i + 1] - py[i]) * (f - i);
