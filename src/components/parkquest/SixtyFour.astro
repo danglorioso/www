@@ -1,7 +1,7 @@
 ---
 // The stamps fly in, then shrink into the app's Sixty-Four card. Every cell is
-// a button in both states: pressing it plays the app's "Stamped" moment and
-// counts toward the visitor's own Sixty-Four.
+// a button in both states: pressing it opens the stamp the way tapping one does
+// in the app (its StampLightbox) and counts toward the visitor's own Sixty-Four.
 import { PARKS } from "../../data/parkquest";
 
 // The sample passport in the screenshots: 20 visited, 8 saved.
@@ -44,27 +44,31 @@ const saved = "romo isro cuva voya thro shen redw hosp".split(" ");
 </div>
 
 <dialog id="stamped" aria-labelledby="stamped-name">
-  <div class="page">
-    <img id="stamped-img" alt="" width="720" height="720" />
-    <p id="stamped-date"></p>
-  </div>
-  <p class="soft">Stamped</p>
+  <button type="button" id="stamped-done" aria-label="Close">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" /></svg>
+  </button>
+  <button type="button" id="stamped-art" aria-label="Press the stamp again">
+    <span class="wear"><img id="stamped-img" alt="" width="720" height="720" /></span>
+  </button>
   <h2 id="stamped-name"></h2>
-  <p class="count"><b id="stamped-n">0</b> of 64 National Parks</p>
-  <div class="ticks" aria-hidden="true">{PARKS.map(() => <i />)}</div>
-  <div class="actions">
-    <button type="button" id="stamped-next">Stamp another</button>
-    <button type="button" id="stamped-done">Done</button>
+  <p id="stamped-place"></p>
+  <p class="once"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>Visited once</p>
+  <div class="visit">
+    <img id="stamped-photo" alt="" width="186" height="186" />
+    <div><b id="stamped-date"></b><span>Stamped on this page.</span></div>
   </div>
+  <a id="stamped-park" target="_blank" rel="noopener">View park page<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5l5.5 5.5-5.5 5.5" /></svg></a>
+  <button type="button" id="stamped-next">Stamp another park</button>
 </dialog>
 
 <script>
+  import { PARK_INFO } from "../../data/parkquest";
+
   const $ = (id: string) => document.getElementById(id)!;
   const dialog = $("stamped") as HTMLDialogElement;
   const img = $("stamped-img") as HTMLImageElement;
   const card = document.querySelector<HTMLElement>(".card64")!;
   const cells = [...card.querySelectorAll<HTMLButtonElement>("li button")];
-  const ticks = [...dialog.querySelectorAll(".ticks i")];
   const mine = new Set<string>();
 
   function count() {
@@ -77,25 +81,37 @@ const saved = "romo isro cuva voya thro shen redw hosp".split(" ");
   }
 
   async function stamp(b: HTMLButtonElement) {
-    const { code, name } = b.dataset as { code: string; name: string };
+    const code = b.dataset.code!;
+    const [name, states, kind, link] = PARK_INFO[code];
     mine.add(code);
     b.classList.add("got");
     count();
-    img.classList.remove("press");
+    const art = $("stamped-art");
+    art.classList.remove("press");
     img.src = `/showcase/parkquest/stamps/${code}-light.webp`;
-    img.style.setProperty("--tilt", `${(Math.random() * 14 - 7).toFixed(1)}deg`);
+    // The app's own numbers: each park's stamp always sits at the same tilt, with the same wear.
+    let seed = 7;
+    for (const ch of code) seed = (seed * 31 + ch.charCodeAt(0)) % 100003;
+    art.style.setProperty("--tilt", `${((seed * 37) % 16) - 8}deg`);
+    art.style.setProperty("--turn", `${(seed % 4) * 90}deg`);
+    art.style.setProperty("--flip", seed % 8 < 4 ? "1" : "-1");
     $("stamped-name").textContent = name;
-    $("stamped-n").textContent = String(mine.size);
-    $("stamped-date").textContent =
-      `ENTERED · ${new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }).replace(",", "").toUpperCase()}`;
-    ticks.forEach((t, i) => t.classList.toggle("on", i < mine.size));
+    $("stamped-place").textContent = `${states} · ${kind}`;
+    $("stamped-date").textContent = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    ($("stamped-photo") as HTMLImageElement).src = `/showcase/parkquest/parks/${code}.webp`;
+    ($("stamped-park") as HTMLAnchorElement).href = `https://parkquest.me/parks/${link}`;
     if (!dialog.open) dialog.showModal();
-    // Wait for the art, so the press plays on the stamp and not on a blank page.
+    // Wait for the art, so the press plays on the stamp and not on an empty space.
     await img.decode().catch(() => {});
-    void img.offsetWidth;
-    img.classList.add("press");
+    void art.offsetWidth;
+    art.classList.add("press");
   }
 
+  // Yours squishes like a rubber stamp on its handle when you press it.
+  $("stamped-art").addEventListener("click", () => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    img.animate({ scale: ["1 1", "1.12 0.88", "0.95 1.05", "1.03 0.97", "1 1"] }, { duration: 420, easing: "ease-out" });
+  });
   cells.forEach((b) => b.addEventListener("click", () => stamp(b)));
   $("stamped-next").addEventListener("click", () => {
     const left = cells.filter((b) => !mine.has(b.dataset.code!));

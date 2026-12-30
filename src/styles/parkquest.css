@@ -481,97 +481,181 @@
   }
 }
 
-/* Stamped moment */
+/* The app's stamp popup: a card over the blurred page, with the stamp pressing in */
 #stamped {
   margin: auto;
-  width: min(25rem, calc(100vw - 2.5rem));
-  padding: 0;
-  background: none;
-  color: var(--surface);
+  width: min(440px, calc(100vw - 44px));
+  max-height: calc(100dvh - 40px);
+  padding: 30px 22px 22px;
+  border: 0.5px solid rgba(27, 26, 22, 0.14);
+  border-radius: 30px;
+  background: var(--surface);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+  color: var(--ink);
   text-align: center;
-  overflow: visible;
+  overflow: auto;
+}
+#stamped[open] {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
 }
 #stamped::backdrop {
-  background: rgba(24, 23, 19, 0.88);
-  backdrop-filter: blur(18px);
+  background: rgba(6, 6, 5, 0.55);
+  backdrop-filter: blur(15px);
 }
-.page {
-  position: relative;
+#stamped svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#stamped :focus-visible {
+  outline-color: var(--visited);
+}
+#stamped-done {
+  position: absolute;
+  top: 14px;
+  right: 14px;
   display: grid;
   place-items: center;
-  aspect-ratio: 1.06;
-  border-radius: 18px;
-  background: repeating-linear-gradient(transparent 0 25px, rgba(120, 95, 50, 0.13) 25px 26px), linear-gradient(135deg, #f9f1dc, #e6d9b8);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #3c3a33;
 }
-.page img {
-  width: 56%;
-  height: auto;
-  margin-bottom: 12%;
+#stamped-done:hover {
+  background: #f5eedd;
+}
+#stamped-art {
+  width: 170px;
+  height: 170px;
+  border-radius: 24px;
   opacity: 0;
 }
-.page img.press {
+#stamped-art.press {
   opacity: 1;
   transform: rotate(var(--tilt));
-  animation: press 0.42s cubic-bezier(0.3, 0, 0.2, 1);
+}
+/* Uneven ink: the texture turns with the park, and the art inside turns back. */
+.wear {
+  display: block;
+  transform: rotate(var(--turn)) scaleX(var(--flip));
+  -webkit-mask: url(/showcase/parkquest/stamp-wear.webp) center / 100% 100%;
+  mask: url(/showcase/parkquest/stamp-wear.webp) center / 100% 100%;
+}
+.wear img {
+  width: 170px;
+  height: 170px;
+  transform: scaleX(var(--flip)) rotate(calc(var(--turn) * -1));
+}
+#stamped h2 {
+  margin-top: 6px;
+  font-size: 1.5625rem;
+  letter-spacing: -0.024em;
+  line-height: 1.2;
+}
+#stamped-place {
+  color: #6a645a;
+  font-size: 0.9375rem;
+}
+.once {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+  padding: 7px 13px;
+  border-radius: 13px;
+  background: #f5eedd;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+#stamped .once svg {
+  width: 15px;
+  color: var(--visited);
+}
+.visit {
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: #f5eedd;
+  text-align: left;
+}
+.visit img {
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+}
+.visit b,
+.visit span {
+  display: block;
+}
+.visit b {
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+.visit span {
+  color: #3c3a33;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+#stamped-park,
+#stamped-next {
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+  border-radius: 24px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+#stamped-park {
+  margin-top: 14px;
+  background: var(--forest);
+  color: var(--surface);
+}
+#stamped-park:hover {
+  background: #2a5240;
+}
+#stamped-next {
+  margin-top: 2px;
+  border: 0.5px solid rgba(27, 26, 22, 0.14);
+  background: #f5eedd;
+}
+#stamped-next:hover {
+  background: #ece3cd;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stamped[open] {
+    animation: card-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+  #stamped-art.press {
+    animation: press 0.55s cubic-bezier(0.5, 1, 0.89, 1);
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
 }
 @keyframes press {
   0% {
     opacity: 0;
-    transform: scale(2.1) rotate(calc(var(--tilt) + 10deg));
+    transform: scale(1.8) rotate(calc(var(--tilt) - 10deg));
   }
   60% {
     opacity: 1;
-    transform: scale(0.95) rotate(var(--tilt));
+    transform: scale(0.94) rotate(calc(var(--tilt) + 2deg));
   }
-}
-#stamped-date {
-  position: absolute;
-  bottom: 11%;
-  color: #8c2f2a;
-  font: 500 0.95rem/1 ui-monospace, Menlo, monospace;
-  letter-spacing: 0.1em;
-  transform: rotate(-2deg);
-}
-.soft {
-  margin-top: 1.25rem;
-  color: #c9c1af;
-}
-#stamped h2 {
-  font-size: 1.7rem;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-.count {
-  margin-top: 0.75rem;
-}
-.ticks {
-  display: flex;
-  gap: 2px;
-  margin-top: 0.5rem;
-}
-.ticks i {
-  flex: 1;
-  height: 12px;
-  background: rgba(255, 251, 241, 0.16);
-}
-.ticks i.on {
-  background: #5db582;
-}
-.actions {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-.actions button {
-  flex: 1;
-  min-height: 48px;
-  border-radius: 999px;
-  background: rgba(255, 251, 241, 0.16);
-  font-weight: 700;
-}
-.actions button:last-child {
-  background: var(--cream);
-  color: var(--ink);
 }
 
 /* Tour */
@@ -649,7 +733,9 @@
 .bars i {
   width: 100%;
   height: calc(var(--h) * 100%);
-  border-radius: clamp(4px, 0.8vw, 12px);
+  --rx: clamp(4px, 0.8vw, 12px);
+  --ry: var(--rx);
+  border-radius: var(--rx) / var(--ry);
   background: #dfe5d6;
   transform-origin: bottom;
 }
@@ -1097,6 +1183,8 @@ html:not(.motion) .scene .sun {
   margin-left: calc(min(88vw, 1100px) / -2);
   width: min(88vw, 1100px);
   height: 44svh;
+}
+.motion .bars > div {
   transform-origin: 0 100%;
 }
 
@@ -1147,9 +1235,9 @@ html:not(.motion) .scene .sun {
   z-index: 3;
   inset-inline: 0;
   margin-inline: auto;
-  top: 12svh;
+  top: max(10svh, 80px);
   width: 92vw;
-  font-size: clamp(2.2rem, 5.4vw, 4.8rem);
+  font-size: clamp(1.9rem, min(5.4vw, 7svh), 4.8rem);
 }
 .motion .iso {
   position: absolute;
