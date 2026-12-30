@@ -894,6 +894,12 @@ html:not(.motion) .scene .sun {
   letter-spacing: -0.03em;
   line-height: 1.05;
 }
+/* Keeps the words readable when the sun comes up behind them */
+.stops li {
+  text-shadow:
+    0 0 24px rgba(12, 25, 18, 0.75),
+    0 1px 6px rgba(12, 25, 18, 0.6);
+}
 .stops span {
   display: block;
   margin-top: 0.4rem;
@@ -1021,6 +1027,11 @@ html:not(.motion) .scene .sun {
 .bye .fine {
   font-size: 0.875rem;
   color: #a9c0b1;
+}
+.bye .fine a {
+  color: #f2ebdb;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 760px) {
