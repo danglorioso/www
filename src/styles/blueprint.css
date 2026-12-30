@@ -1,21 +1,6 @@
-/* The blueprint look. Everything it adds is hidden unless it's chosen. */
-.flag, .grip, .dim, .bp { display: none; }
+/* The blueprint look, on top of site.css. */
 .draw { position: relative; width: fit-content; margin: 0 auto; }
 .draw + p:not(.role) { margin-top: 0.75rem; }
-
-.looks { position: fixed; z-index: 6; bottom: calc(18px + env(safe-area-inset-bottom)); right: 18px; display: flex; padding: 4px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); }
-.looks button { min-height: 36px; padding: 0 16px; border-radius: 99px; color: var(--quiet); font-size: 0.875rem; font-weight: 500; white-space: nowrap; }
-.looks button:hover { color: var(--ink); }
-.looks [aria-pressed="true"] { background: #fff; color: #101b34; }
-.looks [aria-pressed="true"]:hover { color: #101b34; }
-/* Room for the switch under the footer's last line. Goes when the switch does. */
-@media (min-width: 701px) { html .foot.foot { padding-bottom: 88px; } }
-@media (max-width: 700px) {
-  .looks button { padding: 0 11px; font-size: 0.8125rem; }
-  .looks { right: auto; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; transition: opacity 0.2s, visibility 0.2s; }
-  /* Out of the way of the arrow until you scroll. */
-  .at-top:has(.takeoff) .looks { visibility: hidden; opacity: 0; }
-}
 
 [data-look="blueprint"] {
   --page: #113a7c;
@@ -40,14 +25,13 @@
   }
 
   /* Menu and buttons: outlined, square, like parts on the sheet */
-  .menu, .looks { border-radius: 0; background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .menu a, .looks button { border-radius: 0; }
+  .menu { border-radius: 0; background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .menu a { border-radius: 0; }
   .menu a[aria-current]::before { border-radius: 0; border-color: #fff; background: none; }
   &::view-transition-group(menu) { border-radius: 0; }
   &::view-transition-group(highlight) { border-color: #fff; border-radius: 0; background: none; }
   .btn { border-radius: 0; background: var(--page); }
   .btn.main { background: #fff; color: #113a7c; }
-  .looks [aria-pressed="true"] { color: #113a7c; }
 
   /* Measurements */
   .dim { position: absolute; z-index: 1; display: block; color: #dbe9ff; font: 400 0.75rem/1 var(--mono); pointer-events: none; }
@@ -172,14 +156,9 @@
   .ruler { position: fixed; z-index: 4; display: block; pointer-events: none; background: #0f3470; }
   .ruler.across { top: 0; left: 0; width: 100%; height: 22px; border-bottom: 1px solid #7fa6e0; }
   .ruler.down { top: 22px; left: 0; width: 22px; height: calc(100% - 22px); border-right: 1px solid #7fa6e0; }
-  /* A cross takes the place of the hand over links and buttons, and of the arrow while you measure. Planes keep the hand: a cross on a plane looks like a gunsight. */
-  --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29'%3E%3Cpath d='M14.5 0v29M0 14.5h29' stroke='%23113a7c' stroke-width='3.5'/%3E%3Cpath d='M14.5 0v29M0 14.5h29' stroke='%23ffd479' stroke-width='1.25'/%3E%3C/svg%3E") 14 14, crosshair;
-  &:not([data-dims="full"]) :is(a, button):not(.grip, .plane) { cursor: var(--cross); }
-  &.pull:not([data-dims="full"]) * { cursor: var(--cross) !important; }
-  /* Full Blueprint keeps the arrow, with lines across the whole window. */
-  .hair { display: none; position: fixed; z-index: 3; top: -100vh; left: -100vw; width: calc(200vw + 1px); height: calc(200vh + 1px); opacity: 0; transition: opacity 0.2s; pointer-events: none;
+  /* Lines across the whole window, at the pointer */
+  .hair { position: fixed; z-index: 3; top: -100vh; left: -100vw; width: calc(200vw + 1px); height: calc(200vh + 1px); opacity: 0; transition: opacity 0.2s; pointer-events: none;
     background: linear-gradient(var(--accent) 0 0) 50% 50% / 100% 1px no-repeat, linear-gradient(var(--accent) 0 0) 50% 50% / 1px 100% no-repeat; }
-  &[data-dims="full"] .hair { display: block; }
   &.near .hair { opacity: 0.34; }
   &.pull .hair { opacity: 0.6; }
   .tape { position: absolute; z-index: 3; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
@@ -189,25 +168,7 @@
   .menu { top: 38px; }
 
   /* The footer */
-  .foot { border-top: 1.5px solid #dbe9ff; padding-bottom: 28px; }
-
-  /* Blueprint: measurements only on headings and big cards, and less room where they were.
-     Full Blueprint skips all of this. */
-  &:not([data-dims="full"]) {
-    .dim.more, .dim.o, .gels::after { display: none; }
-    .head { margin-bottom: 20px; }
-    .under { margin: -12px 0 20px; }
-    .live:not(.wide) > .flag { height: 48px; }
-    .peek .live > .flag { height: 78px; }
-    .pair { gap: 84px 40px; }
-    .pair > .wide:not(:first-child) { margin-top: 30px; }
-    @media (max-width: 1080px) { .big > .dim.h { display: none; } }
-    @media (max-width: 700px) {
-      .peeks { gap: 84px; }
-      .peek .dim.w { display: none; }
-      .peek .live > .flag { height: 48px; }
-    }
-  }
+  .foot { border-top: 1.5px solid #dbe9ff; padding-bottom: 24px; }
 
   @media (prefers-reduced-motion: no-preference) {
     .dim { transition: clip-path 0.7s cubic-bezier(0.3, 0, 0.2, 1), color 0.2s; }
@@ -227,7 +188,7 @@
     .pair > :nth-child(5) > .dim.h, .pair > :nth-child(2) > .dim.h { display: none; }
   }
   @media (max-width: 700px) {
-    .ruler.down, &[data-dims="full"] .hair { display: none; }
+    .ruler.down, .hair { display: none; }
     .menu { top: auto; }
     .social.top { top: 30px; }
     main > .hello:first-child { margin-top: 36px; }
@@ -242,7 +203,7 @@
     .takeoff .round::after { top: -12px; bottom: -12px; }
     .takeoff .draw + .role { margin-top: 0.7rem; }
     .round-btn:not(.down) { left: 22px; }
-    .foot { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+    .foot { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     .hub { grid-template-columns: minmax(0, 1fr); gap: 72px; padding-top: 24px; }
     .peeks { gap: 112px; }
     .board a { padding-left: 52px; }
