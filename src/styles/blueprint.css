@@ -197,7 +197,8 @@
     .takeoff .round::before { right: -14px; left: -14px; }
     .takeoff .round::after { top: -12px; bottom: -12px; }
     .takeoff .draw + .role { margin-top: 0.7rem; }
-    .round-btn:not(.down) { left: 22px; }
+    /* On phones, pause is a bare icon across from the social ones, out of the planes' way. */
+    .round-btn:not(.down) { top: 29px; bottom: auto; left: 8px; border-color: transparent; background: none; color: var(--quiet); }
     .foot { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     .hub { grid-template-columns: minmax(0, 1fr); gap: 72px; padding-top: 24px; }
     .peeks { gap: 84px; }
