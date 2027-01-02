@@ -127,7 +127,7 @@
   .kinds .btn[aria-pressed="true"] { color: #113a7c; }
   .peeks { top: 176px; }
   .peek .dim.h { display: none; }
-  figure > .live { margin-top: 84px; }
+  figure > .live { margin-top: 6px; }
   .big .is-fantasy-scoreboard { height: auto; }
   .leader { position: absolute; z-index: 3; top: 0; left: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
   .leader polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; }
@@ -189,6 +189,7 @@
     main { width: calc(100% - 32px); }
     main .box > .dim.h { display: none; }
     .flag { height: 80px; }
+    figure > .live { margin-top: 4px; }
     .peek .live > .flag { height: 48px; }
     .peek .dim.w { display: none; }
     .takeoff { padding-top: 104px; }
