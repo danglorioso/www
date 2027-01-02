@@ -1,0 +1,107 @@
+---
+// How ParkQuest's parts connect, drawn twice: side by side for wide screens, stacked for phones.
+// Yellow is the path a logged visit takes. Checked against the ParkQuest code in January 2027.
+interface Part { at: [x: number, y: number, w: number, h: number]; name: string; does?: string; also?: string; look?: "hot" | "dashed" }
+interface Wire { d: string; look?: "hot" | "dashed"; start?: boolean; end?: boolean }
+
+const wide: { size: [number, number]; parts: Part[]; wires: Wire[] } = {
+  size: [960, 470],
+  parts: [
+    { at: [1, 20, 230, 160], name: "iPhone and iPad app", does: "React Native and Swift" },
+    { at: [17, 110, 198, 56], name: "Offline queue", does: "Holds visits until there’s signal", look: "hot" },
+    { at: [1, 222, 230, 56], name: "Shared types and rules", does: "TypeScript", look: "dashed" },
+    { at: [1, 320, 230, 70], name: "Website", does: "Next.js" },
+    { at: [375, 20, 210, 56], name: "Clerk", does: "Accounts and sign-in" },
+    { at: [375, 116, 210, 274], name: "API", does: "Next.js on Vercel", also: "139 endpoints" },
+    { at: [709, 20, 250, 60], name: "Neon PostgreSQL", does: "Visits, posts, and 33 tables in all", look: "hot" },
+    { at: [709, 94, 250, 60], name: "Cloudflare R2", does: "Photos, with GPS removed", look: "hot" },
+    { at: [709, 168, 250, 60], name: "National Park Service", does: "Park info and photos" },
+    { at: [709, 242, 250, 60], name: "National Weather Service", does: "Forecasts" },
+    { at: [709, 316, 250, 60], name: "Expo push", does: "Notifications" },
+    { at: [709, 390, 250, 60], name: "Resend", does: "Email" },
+  ],
+  wires: [
+    { d: "M116 180V222", look: "dashed" }, { d: "M116 278V320", look: "dashed" }, { d: "M231 250H375", look: "dashed" },
+    { d: "M231 355H375", start: true, end: true },
+    { d: "M480 76V116", start: true, end: true },
+    { d: "M585 310H647" }, { d: "M647 198V420" },
+    { d: "M709 198H647" , start: true }, { d: "M709 272H647", start: true }, { d: "M647 346H709", end: true }, { d: "M647 420H709", end: true },
+    { d: "M215 138H375", look: "hot", end: true },
+    { d: "M585 124H709", look: "hot", end: true }, { d: "M647 124V50H709", look: "hot", end: true },
+  ],
+};
+const tall: typeof wide = {
+  size: [360, 556],
+  parts: [
+    { at: [1, 1, 166, 58], name: "iPhone and iPad", does: "React Native, Swift" },
+    { at: [193, 1, 166, 58], name: "Website", does: "Next.js" },
+    { at: [1, 87, 166, 58], name: "Offline queue", does: "Waits for signal", look: "hot" },
+    { at: [1, 177, 358, 62], name: "API", does: "Next.js on Vercel, 139 endpoints" },
+    { at: [1, 269, 160, 58], name: "Neon PostgreSQL", does: "33 tables", look: "hot" },
+    { at: [199, 269, 160, 58], name: "Cloudflare R2", does: "Photos, GPS removed", look: "hot" },
+    { at: [1, 345, 160, 58], name: "Park Service", does: "Park info, photos" },
+    { at: [199, 345, 160, 58], name: "Weather Service", does: "Forecasts" },
+    { at: [1, 421, 160, 58], name: "Expo push", does: "Notifications" },
+    { at: [199, 421, 160, 58], name: "Resend", does: "Email" },
+    { at: [1, 497, 160, 58], name: "Clerk", does: "Sign-in" },
+    { at: [199, 497, 160, 58], name: "Shared types", does: "Used by both apps", look: "dashed" },
+  ],
+  wires: [
+    { d: "M276 59V177", start: true, end: true },
+    { d: "M180 298V526" },
+    { d: "M161 374H180", start: true }, { d: "M199 374H180", start: true },
+    { d: "M180 450H161", end: true }, { d: "M180 450H199", end: true },
+    { d: "M180 526H161", end: true }, { d: "M180 526H199", look: "dashed" },
+    { d: "M84 59V87", look: "hot", end: true }, { d: "M84 145V177", look: "hot", end: true },
+    { d: "M180 239V298", look: "hot" }, { d: "M180 298H161", look: "hot", end: true }, { d: "M180 298H199", look: "hot", end: true },
+  ],
+};
+const says = "How ParkQuest connects. The iPhone and iPad app and the website share types and rules, and both talk to one API on Vercel. Visits logged on the phone wait in an offline queue until there’s signal, then go through the API to a Neon PostgreSQL database, with photos in Cloudflare R2. The API also uses Clerk for sign-in, the National Park Service for park info, the National Weather Service for forecasts, Expo for notifications, and Resend for email.";
+---
+
+<figure class="schematic">
+  {[["wide", wide] as const, ["tall", tall] as const].map(([shape, { size, parts, wires }]) => (
+    <svg class={shape} viewBox={`0 0 ${size[0]} ${size[1]}`} role="img" aria-label={says}>
+      <defs>
+        {["plain", "hot"].map((look) => (
+          <marker id={`tip-${shape}-${look}`} class:list={["tip", look]} viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 8 4 0 8Z" /></marker>
+        ))}
+      </defs>
+      {wires.map(({ d, look, start, end }) => {
+        const tip = `url(#tip-${shape}-${look === "hot" ? "hot" : "plain"})`;
+        return <path class:list={["wire", look]} d={d} marker-start={start ? tip : undefined} marker-end={end ? tip : undefined} />;
+      })}
+      {parts.map(({ at: [x, y, w, h], name, does, also, look }) => {
+        // The phone's box has the queue inside it, so its words sit at the top. Everything else is centered.
+        const top = name === "iPhone and iPad app" ? y + 36 : y + h / 2 - (also ? 12 : 4);
+        return (
+          <g class:list={["part", look]}>
+            <rect x={x} y={y} width={w} height={h} />
+            <text class="name" x={x + w / 2} y={top}>{name}</text>
+            {does && <text x={x + w / 2} y={top + 19}>{does}</text>}
+            {also && <text x={x + w / 2} y={top + 38}>{also}</text>}
+          </g>
+        );
+      })}
+    </svg>
+  ))}
+  <figcaption><i></i>What happens when you log a visit</figcaption>
+</figure>
+
+<style>
+  svg { display: block; width: 100%; height: auto; }
+  .tall { display: none; max-width: 440px; margin: 0 auto; }
+  rect { fill: var(--card); stroke: var(--line-lit); stroke-width: 1; }
+  text { fill: var(--quiet); font-size: 13px; text-anchor: middle; }
+  .name { fill: var(--ink); font-size: 15px; font-weight: 600; }
+  .wire { fill: none; stroke: var(--line-lit); stroke-width: 1.25; }
+  .dashed rect, .wire.dashed { stroke-dasharray: 5 4; }
+  .hot rect, .wire.hot { stroke: var(--accent); stroke-width: 1.5; }
+  .tip { fill: var(--line-lit); }
+  .tip.hot { fill: var(--accent); }
+  figcaption i { display: inline-block; width: 24px; height: 2px; margin-right: 10px; background: var(--accent); vertical-align: middle; }
+  @media (max-width: 860px) {
+    .wide { display: none; }
+    .tall { display: block; }
+  }
+</style>

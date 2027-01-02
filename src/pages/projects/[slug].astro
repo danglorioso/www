@@ -5,6 +5,7 @@ import type { CollectionEntry } from "astro:content";
 import Site from "../../layouts/Site.astro";
 import Picture from "../../components/projects/Picture.astro";
 import Live from "../../components/projects/Live.astro";
+import Schematic from "../../components/projects/Schematic.astro";
 import { featured, projects } from "../../data/projects";
 
 export const prerender = true;
@@ -64,6 +65,7 @@ const alerts = [["idle", "Between alerts: four matchups with scores and win chan
 
   {project.body?.trim() && <article class="prose prose-lg prose-invert post"><Content /></article>}
 
+  {id === "parkquest" && <section><h2 class="head">How it all connects</h2><Schematic /></section>}
 
   <ul class="box rows"><li><a href={`/projects/${next}`}><b>Next project</b><span>{projects[next].name}</span></a></li></ul>
 </Site>
