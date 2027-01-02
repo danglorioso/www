@@ -71,6 +71,8 @@
 .replay.ready { opacity: 1; cursor: pointer; transition: opacity 1.2s 0.6s; }
 .replay span { padding-bottom: 3px; }
 .replay svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Ink that flies off a stamp. It's first in the stage, so it comes out from under the stamp. */
+.speck { position: absolute; border-radius: 50%; background: #fff; opacity: 0; pointer-events: none; }
 
 .slide { position: absolute; bottom: 14px; left: 50%; display: flex; align-items: center; gap: 12px; width: min(300px, 100% - 48px); height: 32px; color: var(--soft); font-size: 0.875rem; translate: -50% 0; }
 .slide input { flex: 1; min-width: 0; height: 32px; accent-color: #fff; cursor: grab; }

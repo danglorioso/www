@@ -65,6 +65,37 @@ const parts: Record<string, (card: HTMLElement) => () => void> = {
     };
     again.addEventListener("click", () => again.classList.contains("ready") && land());
 
+    // Point at a stamp and it does what it does in the app when tapped: squishes, and splashes 12 specks of ink.
+    const stage = card.querySelector<HTMLElement>(".stage")!;
+    const splash = (stamp: HTMLElement) => {
+      const size = stamp.offsetWidth;
+      stamp.animate({ scale: ["1 1", "1.12 0.88", "0.94 1.06", "1.04 0.96", "0.98 1.02", "1 1"], offset: [0, 0.14, 0.36, 0.58, 0.79, 1] }, { duration: 640, easing: "ease-out" });
+      for (let i = 0; i < 12; i++) {
+        const angle = ((i + Math.random() * 0.7) / 12) * Math.PI * 2;
+        const [x, y] = [Math.cos(angle) * size, Math.sin(angle) * size];
+        const rim = 0.44 + Math.random() * 0.06;
+        const far = 0.2 + Math.random() * 0.14;
+        const wide = (0.02 + Math.random() * 0.028) * size;
+        const speck = document.createElement("i");
+        speck.className = "speck";
+        speck.style.cssText = `left:${stamp.offsetLeft + size / 2 + x * rim - wide / 2}px;top:${stamp.offsetTop + stamp.offsetHeight / 2 + y * rim - wide / 2}px;width:${wide}px;height:${wide}px`;
+        stage.prepend(speck);
+        speck.animate([{ opacity: 1, translate: "0 0", scale: 1 }, { opacity: 0.85, offset: 0.7 }, { opacity: 0, translate: `${x * far}px ${y * far}px`, scale: 0.45 }], { duration: 640, delay: Math.random() * 70, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" }).finished.finally(() => speck.remove());
+      }
+    };
+    // The card's link covers the stamps, so go by where the pointer is.
+    let over: HTMLElement | undefined;
+    const point = (e: PointerEvent) => {
+      const now = stamps.find((s) => {
+        const r = s.getBoundingClientRect();
+        return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+      });
+      if (now && now !== over && !calm && again.classList.contains("ready")) splash(now);
+      over = now;
+    };
+    stage.addEventListener("pointermove", point);
+    stage.addEventListener("pointerdown", point);
+    stage.addEventListener("pointerleave", () => (over = undefined));
     return land;
   },
 
