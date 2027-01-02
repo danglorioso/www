@@ -1,9 +1,9 @@
 ---
 title: "Real-Time Departure Board"
-description: "A dynamic flight information display system providing real-time airport departure and arrival data with customizable layouts, multiple airport support, and professional-grade presentation for aviation enthusiasts and professionals."
+description: "An airport departure board for the browser, with a glowing LED look. It shows sample flights for now, with live data planned."
 startDate: 2025-01-02
-status: "planned"
-technologies: ["React", "TypeScript", "WebSockets", "Aviation APIs", "Real-time Data", "Next.js"]
+status: "in-progress"
+technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS"]
 categories: ["Aviation"]
 featured: false
 draft: false
@@ -13,72 +13,14 @@ favicon: "board.ico"
 priority: 2
 ---
 
-## Project Overview
+## Overview
 
-The Real-Time Departure Board project will recreate the authentic airport experience through accurate, live flight information displays that mirror professional airport systems. This tool serves aviation enthusiasts, flight simulation communities, and aviation professionals seeking real-time flight tracking capabilities.
+This is an airport departure board for the browser, modeled on the glowing displays at the gate. You can switch between five airports and see each flight's time, destination, gate, and status.
 
-## Real-Time Data Integration
+## Where It Stands
 
-### Live Flight Information
-- **Real-time departure and arrival updates** from major airports worldwide
-- **Gate information and terminal details** with automatic updates
-- **Delay notifications** with estimated departure times
-- **Aircraft type and registration data** for aviation enthusiasts
-- **Weather impact indicators** affecting flight operations
+The display is finished, but the flights are samples. The next step is connecting it to live departure data, which is why the loading and refresh steps are already in place.
 
-### Multiple Airport Support
-The system will simultaneously display information from multiple airports, allowing users to monitor hub operations, connecting flights, or compare traffic patterns across different locations.
+## How It's Built
 
-## Authentic Display Features
-
-### Professional Presentation
-- **Classic departure board styling** with authentic fonts and layouts
-- **Color-coded status indicators** (on-time, delayed, boarding, departed)
-- **Scrolling text animations** mimicking real airport displays
-- **Customizable refresh rates** for real-time accuracy
-- **Full-screen display modes** for dedicated monitoring setups
-
-### Interactive Elements
-Users will be able to filter flights by destination, airline, aircraft type, or time ranges, with search capabilities for specific flight numbers or routes of interest.
-
-## Aviation Community Features
-
-### Flight Simulation Integration
-- **VATSIM network compatibility** for online flying communities
-- **Virtual airline coordination** with real-world scheduling
-- **Training scenario support** for realistic ATC practice
-- **Historical flight data** for route planning and analysis
-
-### Spotting and Tracking
-Aviation enthusiasts will benefit from detailed aircraft information, registration tracking, and arrival predictions for airport spotting activities.
-
-## Customization and Flexibility
-
-### Display Configurations
-- **Multi-monitor support** for comprehensive airport operations centers
-- **Tablet and mobile optimization** for portable flight tracking
-- **Kiosk mode** for public display installations
-- **Theme customization** matching different airport styles and branding
-
-### Data Filtering
-Advanced filtering options will allow users to focus on specific airlines, destinations, or flight types based on their particular interests or professional needs.
-
-## Professional Applications
-
-### Airport Operations
-The system can serve as a backup or supplementary display for airport operations centers, providing redundant flight information during system maintenance or upgrades.
-
-### Training and Education
-Aviation training programs will benefit from realistic flight information displays that simulate actual airport operations environments for student familiarization.
-
-## Technical Architecture
-
-### Performance Optimization
-Real-time data processing will be optimized for minimal latency and maximum reliability, ensuring flight information updates appear instantly as they become available from aviation data sources.
-
-### Scalability Design
-The platform architecture will support multiple concurrent users and display configurations without performance degradation, suitable for both personal and institutional use.
-
-## Future Integration
-
-Planned expansions include weather radar overlay, air traffic control frequency information, and integration with flight planning tools for comprehensive aviation information management.
+It's a small Next.js app written in TypeScript. I started it in January 2025. That May I tried a split-flap version, where letters flipped into place using Framer Motion, and in December I settled on the current LED look.

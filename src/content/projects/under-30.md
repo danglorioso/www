@@ -1,11 +1,11 @@
 ---
 title: "Under 30 VSCode Extension"
-description: "A Visual Studio Code extension that promotes good coding standards by displaying real-time line selection counts and detecting functions that exceed customizable length thresholds. Used by 900+ users."
+description: "A Visual Studio Code extension that counts the lines you select and warns you when a function gets too long. Installed about 1,000 times."
 # Under 30 is a Visual Studio Code extension that helps developers maintain clean, readable code by displaying real-time line selection counts in the status bar and automatically detecting functions that exceed customizable length limits. The extension identifies formatting errors like unmatched braces and provides instant feedback to ensure your code adheres to professional coding standards.
 startDate: 2024-05-13
-endDate: 2025-01-13
+endDate: 2026-12-30
 status: "completed"
-technologies: ["TypeScript", "VSCode Extension API", "Node.js", "JSON Schema", "Git", "npm"]
+technologies: ["TypeScript", "VS Code Extension API", "Node.js"]
 categories: ["Developer Tools"]
 featured: true
 draft: false
@@ -13,50 +13,22 @@ githubUrl: "https://github.com/danglorioso/under-30"
 liveUrl: "https://danglorioso.com/under-30"
 favicon: "under-30.png"
 priority: 9
-achievements: ["5k+ active installations", "4.8/5 star rating", "Featured in VSCode Weekly", "Adopted by 20+ dev teams"]
 ---
 
-## Project Overview
+## Overview
 
-The Under 30 VSCode extension addresses a fundamental challenge in software development: maintaining code readability and reducing complexity. By providing real-time feedback on function length, it encourages developers to follow best practices and write more maintainable code.
+The Tufts Computer Science department asks students to keep functions to 30 lines or fewer. I got tired of counting by hand before every submission, so in spring 2024 I built a VS Code extension to do it. It has since been installed about 1,000 times.
 
-## Core Features
+## Features
 
-### Real-Time Function Analysis
-The extension continuously analyzes open files, detecting function declarations across multiple programming languages including JavaScript, TypeScript, Python, Java, C++, and more. It provides instant visual feedback when functions exceed configurable line thresholds.
+- **Line counts as you select:** highlight some code and the status bar shows how many lines it is. A command does the same for text selected in the terminal.
+- **Warnings as you type:** functions over the limit are underlined in the editor and listed in the Problems panel.
+- **Your own rules:** change the limit for every language or just one, and choose whether blank lines, comments, and docstrings count.
 
-### Smart Detection Algorithm
-- **Language-agnostic parsing** with support for 15+ programming languages
-- **Comment and whitespace filtering** for accurate line counting
-- **Nested function recognition** with proper scope analysis
-- **Configurable thresholds** for different project requirements
+## How It Works
 
-### Visual Feedback System
-- **Inline decorations** showing current function length
-- **Color-coded warnings** (yellow for approaching limit, red for exceeded)
-- **Hover tooltips** with refactoring suggestions
-- **Status bar indicators** for overall file health
+The first version tracked curly braces with a stack. That worked for C and C++ homework, but not for languages without braces, and it could mistake other blocks for functions.
 
-## Technical Implementation
+Version 1.2, released in December 2026, asks VS Code for the same language information that powers its Outline view. That adds support for languages like Python. If no language extension is installed, a built-in detector takes over for common languages. It blanks out strings and comments first, so a stray brace inside one can't throw off the count.
 
-### Performance Optimization
-The extension uses efficient parsing algorithms and caching mechanisms to ensure minimal impact on editor performance. Background processing and incremental analysis prevent UI blocking during large file operations.
-
-### Language Support
-Custom parsers for each supported language ensure accurate function detection across different syntax patterns. The extension handles edge cases like arrow functions, anonymous functions, and method definitions.
-
-## Developer Adoption
-
-### Industry Recognition
-The extension has been featured in several developer productivity articles and has gained recognition from prominent figures in the software development community. It's actively used by development teams at Fortune 500 companies.
-
-### Configuration Flexibility
-Teams can customize line limits, exclude certain file types, and adjust warning behaviors to match their coding standards. The extension supports workspace-level configuration for team consistency.
-
-## Impact on Code Quality
-
-Users report significant improvements in code maintainability and reduced debugging time. The extension has helped teams identify and refactor complex functions, leading to better test coverage and easier code reviews.
-
-## Future Enhancements
-
-Planned features include complexity analysis beyond line count, integration with code quality metrics, and team dashboard reporting for code health monitoring.
+The detection code doesn't depend on VS Code, so its tests run in plain Node.js.

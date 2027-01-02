@@ -1,6 +1,6 @@
 ---
 title: "Contrails - 3D Flight Visualization Map"
-description: "A 3D flight visualization map that plots historical flight paths from FlightRadar24 CSV exports as extruded, altitude-accurate tracks over an interactive globe."
+description: "An interactive 3D map of every flight I've logged, built from FlightRadar24 exports, with altitude drawn to show each climb, cruise, and descent."
 startDate: 2026-06-28
 endDate: 2026-07-30
 status: "completed"
@@ -14,26 +14,23 @@ favicon: "contrails.ico"
 priority: 6
 ---
 
-## Project Overview
+## Overview
 
-Contrails turns raw ADS-B flight logs into an interactive 3D map. Instead of a flat 2D track, each flight is rendered as an extruded path in three-dimensional space — altitude becomes height, so climbs, descents, and holding patterns are visible at a glance rather than buried in a data table.
+Most flight maps flatten a trip into a line. Contrails keeps the altitude, so you can tilt the map and see each climb, cruise, and descent from the side. Every flight on it is one I've taken.
 
-## Data Pipeline
+I had the idea on a flight home to Boston in June 2026, while watching the 3D map on the seat-back screen. I already had tracking data saved from most of my flights, so I opened my laptop and pushed the first version from the air. Most of the work happened over the following month.
 
-- **CSV ingestion** from FlightRadar24's exportable flight history format, the same data produced by ADS-B receivers like my own Raspberry Pi setup
-- **Track cleaning** to filter out incomplete or low-confidence position reports before rendering
-- **Coordinate + altitude normalization** converting raw lat/lon/altitude rows into a continuous 3D flight path
+## How It Works
 
-## 3D Visualization
+1. I export a flight's track from FlightRadar24 as a CSV file and upload it through a private admin page.
+2. The server parses it with PapaParse, skips rows without a usable position, and converts altitude from feet to meters.
+3. The path is saved to a Neon PostgreSQL database as a list of longitude, latitude, and altitude points, with a matching list of timestamps.
+4. In the browser, deck.gl draws each flight as a 3D path over a MapLibre map.
 
-- **Altitude-accurate extrusion** so climb and descent profiles are visible directly on the map, not just in a side panel
-- **Free-form camera controls** for orbiting, tilting, and zooming around individual flights or entire sessions
-- **Multi-flight overlay** for comparing several flights — or an entire day of captured traffic — on the same globe
+## Design Details
 
-## Technical Approach
+- **Adjustable height:** planes travel much farther than they climb, so at true scale a flight still looks almost flat. Altitude is exaggerated 40 times by default, and a slider changes it.
+- **Camera controls:** you can tilt nearly to the horizon, switch between 2D and 3D, or let the view orbit on its own. The orbit slows as you zoom in, because the same turning speed feels much faster up close.
+- **Flight details:** select a path to highlight it and fade the others.
 
-The frontend is built with Next.js and React, rendering flight trails through deck.gl's WebGL-powered `PathLayer` over a MapLibre GL basemap. Flight data is ingested via PapaParse from FlightRadar24 CSV exports and persisted to a serverless Postgres database on Neon, with NextAuth.js gating the admin panel used to manage uploads.
-
-## Future Development
-
-Planned additions include animated playback of flights along their tracks, side-by-side comparison of multiple sessions, and support for live-streaming positions directly from a receiver rather than exported CSVs.
+NextAuth.js protects the admin page. Everything else is public.

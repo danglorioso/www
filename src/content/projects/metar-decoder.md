@@ -1,10 +1,10 @@
 ---
 title: "METAR Aviation Weather Decoder"
-description: "An educational aviation weather tool for decoding Meteorological Aerodrome Reports (METAR) into human-readable translations with hover tooltips and real-time data integration from any ICAO airport code in the world."
+description: "An educational tool that decodes airport weather reports (METARs) into plain English. Look up the latest report for an airport, or paste in your own, and hover over any part to learn what it means."
 startDate: 2025-07-29
 endDate: 2025-09-04
 status: "completed"
-technologies: ["TypeScript", "React",  "Regular Expressions", "Weather APIs", "Tailwind CSS", "Node.js"]
+technologies: ["TypeScript", "React", "Next.js", "Regular Expressions", "Tailwind CSS", "Aviation Weather Center API", "Vercel"]
 categories: ["Aviation"]
 featured: true
 draft: false
@@ -12,71 +12,24 @@ liveUrl: "https://metar.danglorioso.com"
 githubUrl: "https://github.com/danglorioso/metar-decoder"
 favicon: "metar.ico"
 priority: 8
-achievements: ["25k+ monthly users", "Used by flight schools", "Featured in aviation forums", "Real-time weather integration"]
 ---
 
-## Project Overview
+## Overview
 
-The METAR Decoder bridges the gap between complex aviation weather reporting and pilot comprehension by providing instant, detailed translations of meteorological aerodrome reports. This essential tool serves pilots, flight instructors, and aviation enthusiasts worldwide.
+Airports publish their weather in a dense code called METAR. A report like `KBOS 210754Z 21013KT 9SM -RA OVC065 16/15` is quick to read once you know it and impenetrable until you do. This tool translates it, and teaches you to read it along the way.
 
-## Advanced Decoding Engine
+Search for an airport by code, name, or city to load its latest report, or paste in one of your own. Each part of the report is colored by what it describes, and hovering over it explains what it means.
 
-### Comprehensive METAR Parsing
-- **Full METAR specification support** covering all standard weather elements
-- **International airport integration** with ICAO code database
-- **Real-time weather data** fetched from official aviation weather services
-- **Historical weather analysis** with trend identification
-- **Multiple report format support** including TAF (Terminal Aerodrome Forecast)
+## How the Decoder Works
 
-### Intelligent Interpretation
-The system goes beyond simple translation by providing context-aware explanations that help pilots understand the operational implications of weather conditions for flight planning and safety decisions.
+The decoder is a table of regular expressions, and each entry has its own color, icon, and function that turns the match into plain English. It covers the basics, such as wind, visibility, clouds, temperature, and pressure, and also the remarks at the end of a report, which hold details like peak wind, lightning, and when rain started or stopped.
 
-## Educational Features
+Some codes need context. Sea level pressure, for example, leaves off its leading digits, so the decoder works out both possible values and picks the more plausible one.
 
-### Interactive Learning System
-- **Hover-over explanations** for each METAR component
-- **Color-coded severity indicators** for weather conditions
-- **Flight impact assessments** showing how conditions affect different aircraft types
-- **Training mode** with practice METAR reports and quizzes
+## Live Data
 
-### Visual Weather Representation
-Weather conditions are presented through intuitive icons, color schemes, and graphical representations that make complex meteorological data instantly comprehensible.
+Reports come from the National Weather Service's Aviation Weather Center through a Next.js API route. The route checks each airport code against a list generated from the site's airport database, so made-up codes never reach the weather service. Responses are cached on Vercel's CDN for 10 minutes, and a slow request is dropped after 8 seconds.
 
-## Professional Aviation Integration
+## Development
 
-### Flight Planning Support
-The tool integrates with flight planning workflows by providing quick weather assessments for departure, destination, and alternate airports with automated briefing generation.
-
-### Training Institution Adoption
-Multiple flight schools and aviation training programs use the METAR Decoder as an educational resource, citing its effectiveness in helping students understand aviation weather reporting.
-
-## Real-Time Data Integration
-
-### Live Weather Updates
-- **Automatic refresh cycles** ensuring current weather information
-- **Multiple data source redundancy** for reliability
-- **Airport-specific customization** with favorite locations
-- **Alert system** for significant weather changes
-
-### API Integration
-The platform connects with official aviation weather services including NOAA Aviation Weather Center, ensuring accuracy and regulatory compliance for professional use.
-
-## User Experience Excellence
-
-### Intuitive Interface Design
-Clean, pilot-friendly interface design prioritizes readability and quick information access, crucial factors during pre-flight planning and weather assessment procedures.
-
-### Mobile Optimization
-Responsive design ensures full functionality on mobile devices, supporting pilots who need weather information while away from desktop computers.
-
-## Aviation Community Impact
-
-The METAR Decoder has become an essential tool in the aviation community, praised for its accuracy, educational value, and contribution to flight safety through improved weather understanding.
-
-## Safety and Compliance
-
-All weather interpretations include appropriate disclaimers and references to official sources, maintaining compliance with aviation regulations while providing enhanced usability.
-
-## Future Development
-
-Planned enhancements include integration with flight tracking systems, weather radar overlay capabilities, and expanded international weather station support.
+I built most of it in August 2025. In December 2026, I came back to add the caching, code checks, and timeouts.

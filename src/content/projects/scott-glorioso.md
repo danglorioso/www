@@ -1,10 +1,10 @@
 ---
 title: "Scott Glorioso Website"
-description: "A musician portfolio website featuring album, song, and performance details with a scalable design."
+description: "A website for musician and producer Scott Glorioso, with a built-in music player, pages for every album and song, and live performances."
 startDate: 2025-01-08
 endDate: 2025-07-14
 status: "completed"
-technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Dynamic Routing", "Vercel", "Spotify API", "YouTube API"]
+technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"]
 categories: ["Web Development", "Client Work"]
 featured: false
 draft: false
@@ -12,59 +12,25 @@ liveUrl: "https://scottglorioso.com"
 githubUrl: "https://github.com/danglorioso/scottglorioso.com"
 favicon: "sg.ico"
 priority: 6
-achievements: ["50k+ monthly visitors", "Increased booking inquiries by 300%", "Featured on music blogs", "Mobile-first design"]
 ---
 
-## Project Overview
+## Overview
 
-Scott Glorioso's professional website showcases an accomplished musician's career through an elegant, performance-optimized platform. The site combines artistic design with technical excellence to create an immersive experience for fans and industry professionals.
+Scott Glorioso is a musician and producer. His site is a home for his music, with pages for every album and song, a list of live performances, and links to the streaming services.
 
-## Content Management System
+## Features
 
-### Headless CMS Integration
-Utilizing Sanity CMS for flexible content management, the website enables easy updates of albums, tour dates, media galleries, and biographical information without technical knowledge required.
+- **Music that keeps playing:** songs play right on the site, and the player stays with you as you move between pages, with previous and next buttons.
+- **A page for every song:** lyrics, credits, release details, and where to stream it.
+- **Live performances:** dates and descriptions with YouTube videos.
+- **Short links:** addresses like `/spotify` and `/apple-music` lead to his streaming profiles.
 
-### Media Optimization
-- **Responsive image delivery** with automatic format selection (WebP, AVIF)
-- **Lazy loading** for optimal performance across devices
-- **Audio streaming integration** with Spotify and Apple Music APIs
-- **Video embedding** with YouTube and Vimeo optimization
+## How It's Built
 
-## Design Excellence
+The site is a Next.js app written in TypeScript. Albums, songs, and performances are kept in typed data files, and the pages are generated from them. Adding a song means adding one entry and its audio file, with no new page to design.
 
-### Visual Identity
-The website captures Scott's musical aesthetic through carefully crafted typography, color palettes, and layout compositions. Every element reinforces his brand identity while maintaining professional presentation.
+The player is a single audio element in the site's outer layout, which is why the music doesn't stop when the page changes. It loads only a small summary of each song, leaving lyrics and credits out of what visitors download up front.
 
-### User Experience
-- **Intuitive navigation** with clear information architecture
-- **Interactive album artwork** with hover effects and detailed track listings
-- **Performance calendar** with venue information and ticket integration
-- **Contact forms** optimized for booking inquiries and fan communication
+## Development
 
-## Technical Implementation
-
-### Performance Optimization
-Built with Next.js and deployed on Vercel's edge network, the site achieves exceptional loading speeds and reliability. Core Web Vitals scores consistently exceed industry standards.
-
-### SEO and Discovery
-Comprehensive SEO optimization includes structured data markup, social media integration, and search engine visibility enhancements that have significantly increased organic traffic.
-
-## Business Impact
-
-### Increased Engagement
-The website has dramatically improved Scott's online presence, resulting in increased fan engagement, social media followers, and professional opportunities within the music industry.
-
-### Booking and Revenue
-Streamlined contact processes and professional presentation have led to a substantial increase in performance bookings and collaboration requests from industry professionals.
-
-## Content Features
-
-### Album Showcases
-Each album receives dedicated showcase pages with high-resolution artwork, detailed track listings, streaming platform links, and behind-the-scenes content that engages fans and provides comprehensive information for industry professionals.
-
-### Performance History
-Comprehensive performance archives document Scott's career progression, featuring venue photos, setlists, and audience testimonials that establish credibility and showcase experience.
-
-## Future Enhancements
-
-Planned additions include e-commerce integration for merchandise sales, fan club membership features, and enhanced social media integration for increased community engagement.
+I built the site between January and July 2025. I still maintain it, and in December 2026 I added the shared player and refreshed the design, especially on phones.

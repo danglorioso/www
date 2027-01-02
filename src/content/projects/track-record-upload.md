@@ -1,10 +1,10 @@
 ---
 title: "Track Record Upload System"
-description: "An intelligent web application that automatically detects, parses, and standardizes track meet results of various formats into clean, analyzable CSV reports for athletic performance analysis."
+description: "A web app that turns track meet results into a clean, standardized CSV, matching school and event names and flagging anything that needs a second look."
 startDate: 2025-01-02
 endDate: 2025-05-25
 status: "in-progress"
-technologies: ["Python", "FastAPI", "React", "TypeScript", "Pandas", "OpenCV", "Machine Learning", "PostgreSQL", "Docker"]
+technologies: ["Python", "FastAPI", "RapidFuzz", "Next.js", "React", "TypeScript", "Tailwind CSS", "Render", "Vercel"]
 categories: ["Data Processing"]
 draft: false
 liveUrl: "https://track.danglorioso.com"
@@ -13,59 +13,23 @@ favicon: "track.ico"
 priority: 4
 ---
 
-## Project Overview
+## Overview
 
-The Track Record Upload System revolutionizes how athletic programs handle meet results by automatically processing diverse input formats and converting them into standardized, analyzable data. This eliminates hours of manual data entry and reduces human error in performance tracking.
+High school track meets publish results as plain text, and hardly any two are laid out the same way. Column orders change, schools are abbreviated differently, and events go by several names. This tool turns a results file into a clean CSV that's ready to load into a records database. It was inspired by Jonathan McGurrin.
 
-## Intelligent Parsing Engine
+## How It Works
 
-### Multi-Format Recognition
-- **PDF document processing** with OCR capabilities for scanned results
-- **Excel spreadsheet parsing** with automatic column mapping
-- **Plain text extraction** from various meet management systems
-- **Image recognition** for photographed results boards
-- **Web scraping** from online results platforms
+1. Enter the meet's details, such as its name, date, location, and season, and upload the results file.
+2. The parser reads the file line by line. It works out the column order from each event's header row, then pulls out the place, name, grade, school, mark, heat, and wind.
+3. Event and school names are matched to standard lists that include more than 300 schools. Fuzzy matching with RapidFuzz handles abbreviations and small differences.
+4. The finished CSV downloads in the browser.
 
-### Advanced Data Processing
-- **Machine learning algorithms** for format detection and field mapping
-- **Natural language processing** for event name standardization
-- **Time format normalization** across different notation systems
-- **Athlete name disambiguation** using fuzzy matching techniques
-- **Performance validation** with automatic outlier detection
+Any row the parser isn't sure about is marked for review, so a person can check those few lines instead of the whole file.
 
-## Technical Architecture
+## Architecture
 
-### Backend Infrastructure
-Built on FastAPI with asynchronous processing capabilities, the system handles multiple file uploads simultaneously while maintaining data integrity. PostgreSQL provides robust data storage with optimized queries for performance analysis.
+The front end is a Next.js app on Vercel. The parser is a separate [Python API](https://github.com/danglorioso/track-api) built with FastAPI and hosted on Render. Render puts the free service to sleep when it isn't being used, so the site shows the API's status and lets you wake it up.
 
-### Frontend Experience
-A React-based interface provides intuitive file upload, real-time processing status, and interactive data review capabilities. Users can preview parsed results and make corrections before finalizing imports.
+## Development
 
-## Data Standardization
-
-### Universal Schema
-The system converts all input formats to a standardized schema that includes:
-- Athlete identification and demographics
-- Event categorization and specifications
-- Performance metrics with proper units
-- Meet metadata and conditions
-- Historical performance tracking
-
-### Quality Assurance
-Multiple validation layers ensure data accuracy, including automatic format checking, performance range validation, and duplicate detection across different input sources.
-
-## Athletic Program Integration
-
-### Performance Analytics
-Coaches and athletes gain access to comprehensive performance dashboards showing trends, personal records, and comparative analysis across seasons and competitions.
-
-### Team Management
-Athletic programs can track entire teams across multiple events, generating reports for recruitment, scholarship decisions, and training program optimization.
-
-## Impact and Adoption
-
-The system has transformed data management for athletic programs, reducing administrative overhead and providing unprecedented insights into athlete performance. Several NCAA Division I programs have integrated the system into their regular workflow.
-
-## Scalability and Future Development
-
-The platform is designed to handle large-scale athletic programs and has plans for integration with major meet management systems and real-time competition tracking capabilities.
+I built the interface in January 2025, then the parser and API that May.

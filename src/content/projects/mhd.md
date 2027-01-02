@@ -1,9 +1,10 @@
 ---
 title: "Massachusetts History Day"
-description: "A data visualization web application for Massachusetts Historical Society to track annual student participation. Features line/bar charts and heatmaps. Led as project manager, built for JumboCode project."
+description: "A dashboard for the Massachusetts Historical Society that charts and maps student participation in Massachusetts History Day. I was project manager for the JumboCode team that built it."
 startDate: 2025-09-05
-status: "in-progress"
-technologies: ["React", "Next.js", "TypeScript", "D3.js", "MapLibre", "Tailwind CSS", "Vercel", "Drizzle ORM"]
+endDate: 2026-06-01
+status: "completed"
+technologies: ["Next.js", "React", "TypeScript", "D3.js", "MapLibre", "PostgreSQL", "Neon", "Drizzle ORM", "Better Auth", "Resend", "Tailwind CSS", "Vercel"]
 categories: ["Non-profit", "Client Work"]
 liveUrl: "https://masshistday.vercel.app"
 githubUrl: "https://github.com/JumboCode/MHD"
@@ -12,63 +13,28 @@ favicon: "mhd.png"
 priority: 8
 ---
 
-## Project Overview
+## Overview
 
-The Comedy on the Loose website serves as the central hub for fans of the sketch comedy television show, providing comprehensive access to episodes, behind-the-scenes content, and cast information. The platform enhances viewer engagement and builds community around the show's unique brand of humor.
+Every year, students across Massachusetts research and present projects for Massachusetts History Day, a program of the Massachusetts Historical Society. This dashboard shows the people who run it who is taking part, where they are, and how that changes over time.
 
-## Content Management and Streaming
+I was the project manager for the JumboCode team that built it during the 2025–2026 school year. JumboCode is a Tufts student group that builds free software for nonprofits. Shayne Sidman was the technical lead and Tika Capon was the designer.
 
-### Episode Archive System
-- **Complete episode catalog** with searchable database
-- **Streaming integration** with YouTube and other platforms
-- **Sketch categorization** by theme and recurring characters
-- **Featured content** highlighting popular and recent episodes
+## What It Does
 
-### Dynamic Content Updates
-The Sanity CMS integration allows the production team to easily update episode information, cast details, and promotional content without technical expertise, ensuring fresh content for returning visitors.
+- **Charts:** line, bar, and pie charts built with D3, with filters and grouping.
+- **Map:** a MapLibre map of Massachusetts with schools, regions, and a heatmap of students, projects, or teachers.
+- **School profiles:** each school's history, trends, and projects in one place.
+- **Spreadsheet uploads:** staff upload the year's data and review it before it's saved.
+- **Exports:** charts and maps download as PDFs for reports.
 
-## Fan Engagement Features
+## Matching Schools Across Years
 
-### Interactive Elements
-- **Episode rating system** for community feedback
-- **Comment integration** for fan discussions
-- **Social media feeds** displaying live updates and behind-the-scenes content
-- **Newsletter subscription** for show updates and special announcements
+The same school is often typed differently from one year to the next. If each spelling became a new school, the trends would be meaningless. On upload, the app compares names loosely, ignoring punctuation and filler words, and also checks the town. When it isn't sure, it asks, then remembers the answer. Staff can also merge or rename schools later without losing their history.
 
-### Cast and Crew Spotlight
-Dedicated pages for each cast member featuring biographies, social media links, and highlight reels of their best sketches and characters from the show.
+## My Role
 
-## Performance and Accessibility
+Besides managing the project, I contributed across the codebase, including the upload flow, school pages, charts, and sign-in, as well as the handoff documents.
 
-### Streaming Optimization
-The website optimizes video delivery through intelligent player selection, adaptive bitrate streaming, and mobile-responsive video controls that work seamlessly across all devices.
+## Built to Hand Over
 
-### SEO for Discovery
-Comprehensive search engine optimization helps new viewers discover the show through organic search, with structured data markup for rich snippets and improved search result presentation.
-
-## Community Building
-
-### Fan Resources
-- **Downloadable content** including wallpapers and GIFs
-- **Merchandise information** with links to official store
-- **Event listings** for live show appearances and fan meetups
-- **Press kit access** for media and promotional use
-
-### Social Integration
-Real-time social media integration displays fan reactions, shares popular sketches, and encourages community interaction across platforms.
-
-## Technical Implementation
-
-### Performance Optimization
-Built with Next.js and deployed on Vercel, the site achieves excellent loading speeds despite heavy video content. Image optimization and efficient caching ensure smooth browsing experience.
-
-### Analytics and Insights
-Comprehensive analytics tracking provides the production team with valuable insights into viewer preferences, popular content, and audience demographics for future content planning.
-
-## Impact on Show Success
-
-The website has become an integral part of the show's success, driving viewership through improved discoverability and providing a central gathering place for the growing fan community.
-
-## Future Enhancements
-
-Planned features include live streaming capabilities for special events, expanded merchandise integration, and enhanced fan interaction tools to further strengthen community engagement.
+The app is designed for the society to run on its own. It comes with a full user manual and a deployment guide that needs only a web browser. Administrators sign in with a one-time email code, so there are no passwords to manage.

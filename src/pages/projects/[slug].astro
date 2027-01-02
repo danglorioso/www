@@ -1,6 +1,6 @@
 ---
-// One page per project. Words live in src/data/projects.ts.
-import { getCollection } from "astro:content";
+// One page per project. The summary lives in src/data/projects.ts, the article in src/content/projects.
+import { getCollection, render } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import Site from "../../layouts/Site.astro";
 import Picture from "../../components/projects/Picture.astro";
@@ -17,7 +17,9 @@ export async function getStaticPaths() {
   return entries.map((project, i) => ({ params: { slug: project.id }, props: { project, next: entries[(i + 1) % entries.length].id } }));
 }
 
-const { project: { id, data }, next } = Astro.props;
+const { project, next } = Astro.props;
+const { id, data } = project;
+const { Content } = await render(project);
 const p = projects[id];
 const month = (d: Date) => d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const store = data.liveUrl?.includes("marketplace.visualstudio") || id === "under-30";
@@ -58,6 +60,10 @@ const alerts = [["idle", "Between alerts: four matchups with scores and win chan
       {p.fact && <div><dt>So far</dt><dd>{p.fact[0]} {p.fact[1]}</dd></div>}
     </dl>
   </section>
+
+
+  {project.body?.trim() && <article class="prose prose-lg prose-invert post"><Content /></article>}
+
 
   <ul class="box rows"><li><a href={`/projects/${next}`}><b>Next project</b><span>{projects[next].name}</span></a></li></ul>
 </Site>

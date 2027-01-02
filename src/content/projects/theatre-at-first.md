@@ -1,87 +1,34 @@
 ---
 title: "Theatre@FIRST"
-description: "An inventory management system for Theatre@FIRST—a community theatre in Somerville, MA—to track costumes, props, and furniture with photo uploads, location tracking, and condition monitoring. Created on a team of 10 developers."
+description: "An inventory app for Theatre@First, a community theatre in Somerville, MA, to photograph, tag, and search its costumes, props, and furniture. Built on a JumboCode team."
 startDate: 2023-09-02
 endDate: 2024-05-15
 status: "completed"
-technologies: ["React", "TypeScript", "Node.js", "PostgreSQL", "Tailwind CSS", "Neon", "Drizzle ORM", "Clerk"]
+technologies: ["Next.js", "React", "TypeScript", "PostgreSQL", "Neon", "Drizzle ORM", "Cloudflare R2", "Clerk", "Tailwind CSS"]
 categories: ["Non-profit", "Client Work"]
 githubUrl: "https://github.com/JumboCode/Theatre-At-First"
 favicon: "theatre.jpg"
 priority: 4
-achievements: ["Streamlined inventory tracking for 500+ items", "Reduced search time by 80%", "Photo upload & categorization system", "Location-based organization", "Condition tracking workflow"]
 ---
 
-## Project Overview
+## Overview
 
-Theatre@FIRST is an all-volunteer community theatre based in Somerville, MA, founded in 2003. As part of JumboCode's 2023-2024 cohort, I worked on a team to develop a comprehensive inventory management system to help them track their extensive collection of costumes, props, furniture, and other theatrical materials.
+Theatre@First is an all-volunteer community theatre in Somerville, Massachusetts. Over the years it has collected a lot of costumes, props, and furniture. This app is a shared, searchable inventory, so volunteers can see what the theatre already owns.
 
-## The Problem
+It was my first JumboCode project, built during the 2023–2024 school year with Liam Strand (project manager), Amitav Nott (tech lead), An Tran (designer), and a team of student developers. JumboCode is a Tufts student group that builds free software for nonprofits.
 
-Theatre@FIRST had accumulated large quantities of theatrical items over their 20+ years of operation, but lacked an effective system to track what they owned, where items were stored, and what condition they were in. This made it difficult for designers to:
-- Check item availability for productions
-- Locate specific pieces within the theatre
-- Assess the condition of items before use
-- Plan for repairs or replacements
+## What It Does
 
-## Our Solution
+- **Add items on the spot:** take a photo in the browser, then add a name, description, category, and tags.
+- **Find items:** browse the collection as a grid, search it, and filter by category or tag.
+- **Keep it current:** edit an item's details, tags, and status as things change.
 
-We built a web-based inventory management system that allows Theatre@FIRST staff and volunteers to:
+## How It Works
 
-### Core Features
-- **Item Cataloging**: Add detailed information about each inventory item including name, category, description, and tags
-- **Photo Management**: Upload and manage multiple photos per item using Cloudinary integration
-- **Location Tracking**: Assign specific storage locations within the theatre building
-- **Condition Monitoring**: Track item condition (pristine, good, needs repair, unusable) with notes
-- **Search & Filter**: Advanced search functionality by category, location, condition, and tags
-- **Check-in/Check-out**: Track when items are borrowed for productions
+The app uses Next.js and TypeScript, with a PostgreSQL database on Neon and Drizzle ORM. Photos go straight from the browser to Cloudflare R2: the server hands out an upload link that works for five minutes, so large files never pass through it. Clerk handles sign-in.
 
-### Technical Implementation
-- **Frontend**: Built with React and TypeScript for type-safe, maintainable code
-- **Backend**: Node.js/Express API with RESTful endpoints
-- **Database**: MongoDB for flexible document storage of item data
-- **Styling**: Tailwind CSS for responsive, modern UI design
-- **Image Storage**: Cloudinary integration for optimized photo uploads and management
+## My Contributions
 
-## Team Collaboration
+I worked on the item search and its API route with Oliver Bello, the user summary with Brandon Dionisio, and the header and footer with Nehir Ozden.
 
-This project was developed as part of JumboCode, where I worked alongside:
-- **Leadership**: Liam Strand (Project Manager), Amitavv Nott (Tech Lead), An Tran (Designer)
-- **Development Team**: 10 student developers including myself
-- **Methodology**: Agile development with weekly sprints and client check-ins
-
-## Impact & Results
-
-The inventory system successfully addressed Theatre@FIRST's organizational challenges:
-- Catalogued 500+ existing inventory items
-- Reduced item search time from hours to minutes
-- Enabled better production planning through accurate availability data
-- Created a sustainable system for ongoing inventory management
-- Provided training materials for volunteer staff
-
-## Personal Contributions
-
-As a developer on this project, I contributed to:
-- Frontend component development and state management
-- Database schema design and API endpoint implementation
-- Photo upload functionality and image optimization
-- Search and filtering features
-- User interface design and responsive layouts
-- Testing and quality assurance
-
-## Technical Challenges
-
-### Image Management
-Implementing efficient photo uploads while maintaining performance required careful optimization of image compression and cloud storage integration.
-
-### Data Relationships
-Designing flexible database schemas to handle diverse inventory types while maintaining query performance across thousands of items.
-
-### User Experience
-Creating an intuitive interface that volunteers of varying technical skill levels could use effectively.
-
-## Community Impact
-
-This project directly supports Theatre@FIRST's mission of providing quality live theatre to the Davis Square community. By streamlining their operations, we enabled them to focus more time on creative work and less on administrative tasks.
-
-The system continues to be actively used by Theatre@FIRST, helping them manage productions and maintain their extensive collection of theatrical materials for future shows.
+JumboCode students picked the project back up in fall 2026 and are still improving it.

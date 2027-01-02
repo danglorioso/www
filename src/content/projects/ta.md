@@ -1,96 +1,27 @@
 ---
 title: "TA Grading Assignment"
-description: "A simple tool for distributing student submission among TAs for grading to ensure fair workloads."
+description: "A simple tool that divides student submissions fairly among course assistants for grading."
 startDate: 2025-09-19
 status: "completed"
-categories: []
+categories: ["Education"]
 featured: false
-technologies: ["TypeScript", "Next.js"]
+technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"]
 liveUrl: "https://ta.danglorioso.com"
 githubUrl: "https://github.com/danglorioso/ta-grading"
 favicon: "ta.ico"
 priority: 5
 ---
 
-## Project Overview
+## Overview
 
-The Status Page Monitoring System provides comprehensive visibility into the health and performance of all projects and services, offering real-time monitoring, historical analysis, and transparent communication during incidents. This critical infrastructure component ensures service reliability and user confidence.
+I'm a course assistant for Algorithms at Tufts, where each assignment brings in a large stack of submissions to divide among the graders. Enter the number of submissions and the graders' names, and this tool gives everyone a range to grade, ready to copy and send.
 
-## Real-Time Monitoring Infrastructure
+## How It Works
 
-### Multi-Service Tracking
-- **Website availability monitoring** with global checkpoint distribution
-- **API endpoint health checks** with response time measurement
-- **Database performance tracking** with query analysis
-- **CDN performance metrics** across multiple geographic regions
-- **Third-party service dependency monitoring** including external APIs
+Everyone gets an equal share. If the total doesn't divide evenly, the extra submissions go to graders picked at random, so nobody has more than one extra and it isn't always the same people. The order of graders is shuffled too, using a Fisher–Yates shuffle, so no one always gets the same part of the pile.
 
-### Advanced Detection Algorithms
-Intelligent monitoring systems detect anomalies, performance degradation, and service interruptions before they impact users, enabling proactive response and resolution.
+It all runs in the browser, so names are never sent to a server.
 
-## Performance Analytics
+## Development
 
-### Comprehensive Metrics
-- **Uptime percentage calculations** with historical trending
-- **Response time analysis** showing performance variations
-- **Error rate tracking** with categorized failure analysis
-- **Geographic performance data** revealing regional issues
-- **Capacity utilization monitoring** for resource planning
-
-### Historical Data Analysis
-Detailed historical performance data enables trend identification, capacity planning, and service improvement initiatives based on real usage patterns.
-
-## Incident Management
-
-### Automated Alert System
-- **Multi-channel notifications** via email, SMS, and webhooks
-- **Escalation procedures** for critical service outages
-- **Team collaboration tools** for coordinated incident response
-- **Resolution tracking** with detailed timeline documentation
-
-### Public Communication
-Transparent incident reporting keeps users informed during service disruptions, building trust through honest communication and regular updates.
-
-## User Experience Features
-
-### Clean Dashboard Design
-Intuitive interface provides at-a-glance service status with color-coded indicators, making it easy for both technical and non-technical users to understand system health.
-
-### Subscription Management
-Users can subscribe to specific service notifications, receiving alerts only for services they depend on, reducing notification fatigue while maintaining awareness.
-
-## Integration Capabilities
-
-### API-First Architecture
-RESTful API enables integration with external monitoring tools, allowing teams to incorporate status data into their own dashboards and alerting systems.
-
-### Webhook Support
-Real-time webhook notifications enable automated responses to service events, supporting integration with ChatOps platforms, ticketing systems, and custom automation workflows.
-
-## Reliability Engineering
-
-### Monitoring the Monitors
-The status page itself includes redundant monitoring to ensure the monitoring system remains available even during infrastructure issues, maintaining transparency during critical incidents.
-
-### Data Retention and Analysis
-Long-term data retention supports service level agreement reporting, performance trend analysis, and evidence-based infrastructure improvement decisions.
-
-## Business Impact
-
-### Customer Confidence
-Transparent service monitoring and communication has significantly improved customer confidence and reduced support inquiries during minor service interruptions.
-
-### Operational Efficiency
-Automated monitoring and alerting has reduced mean time to detection and resolution for service issues, improving overall system reliability.
-
-## Security and Compliance
-
-### Access Controls
-Role-based access controls ensure sensitive operational data remains secure while maintaining public transparency for service status information.
-
-### Data Privacy
-All monitoring data collection and storage complies with privacy regulations while providing necessary operational insights for service improvement.
-
-## Future Enhancements
-
-Planned improvements include predictive analytics for proactive issue detection, enhanced mobile applications, and expanded integration with cloud infrastructure monitoring services.
+I built it in September 2025, during my first month on the course staff, and have made small improvements since. The latest copies the finished list as text.
