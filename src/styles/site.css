@@ -82,6 +82,7 @@ main > * { min-width: 0; }
 .btn:hover { border-color: var(--line-lit); }
 .btn.main { border-color: #fff; background: #fff; color: #101b34; }
 .btn.main:hover { border-color: #dbe5f7; background: #dbe5f7; }
+.badge, .badge img { display: block; height: 44px; }
 
 .activity { padding: 24px; }
 .activity header, .activity footer { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }

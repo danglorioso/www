@@ -36,7 +36,8 @@ const alerts = [["idle", "Between alerts: four matchups with scores and win chan
     <p>{p.about}</p>
     {(open || data.githubUrl) && (
       <p class="go">
-        {open && <a class="btn main" href={data.liveUrl}>{store ? "Install it" : "Open it"}</a>}
+        {p.appStore && <a class="badge" href={p.appStore}><img src="/badges/app-store-badge.svg" alt="Download on the App Store" width="149" height="44" /></a>}
+        {open && <a class:list={["btn", !p.appStore && "main"]} href={data.liveUrl}>{store ? "Install it" : p.appStore ? "Open the website" : "Open it"}</a>}
         {data.githubUrl && !open && <a class="btn" href={data.githubUrl}>Read the code</a>}
       </p>
     )}

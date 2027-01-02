@@ -12,6 +12,8 @@ export interface Project {
   signIn?: boolean;
   /** A number worth showing on the project's page. */
   fact?: [string, string, string?];
+  /** Its page on the App Store. */
+  appStore?: string;
 }
 
 /** The big ones, in the order they appear. Everything else goes in the list. */
@@ -36,6 +38,7 @@ export const projects: Record<string, Project> = {
       { title: "65 stamps", text: "Each park has its own, and it lands on your passport page when you log a visit." },
     ],
     fact: ["139", "API endpoints and a 33-table relational database", "Backend"],
+    appStore: "https://apps.apple.com/us/app/parkquest-national-park-log/id6778208311",
   },
   contrails: {
     name: "Contrails",
