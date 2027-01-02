@@ -23,6 +23,8 @@ const { id, data } = project;
 const { Content } = await render(project);
 const p = projects[id];
 const month = (d: Date) => d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+// Something a visitor can open. Then the code link goes in the facts, and the top keeps to opening it.
+const open = !!data.liveUrl && !p.signIn;
 const store = data.liveUrl?.includes("marketplace.visualstudio") || id === "under-30";
 const alerts = [["idle", "Between alerts: four matchups with scores and win chances"], ["details", "The details: Dan leads 98.2 to 91.0, with a 54% chance to win"], ["field-goal", "Field goal from 47 yards, B. Aubrey, plus 4 points"], ["lead-change", "Lead change: Double Dan-ger"]];
 ---
@@ -32,10 +34,10 @@ const alerts = [["idle", "Between alerts: four matchups with scores and win chan
     <h1>{p.name}</h1>
     <p class="role">{p.line}</p>
     <p>{p.about}</p>
-    {(data.liveUrl && !p.signIn || data.githubUrl) && (
+    {(open || data.githubUrl) && (
       <p class="go">
-        {data.liveUrl && !p.signIn && <a class="btn main" href={data.liveUrl}>{store ? "Install it" : "Open it"}</a>}
-        {data.githubUrl && <a class="btn" href={data.githubUrl}>Read the code</a>}
+        {open && <a class="btn main" href={data.liveUrl}>{store ? "Install it" : "Open it"}</a>}
+        {data.githubUrl && !open && <a class="btn" href={data.githubUrl}>Read the code</a>}
       </p>
     )}
   </header>
@@ -59,6 +61,7 @@ const alerts = [["idle", "Between alerts: four matchups with scores and win chan
       <div><dt>Made with</dt><dd>{data.technologies.join(", ")}</dd></div>
       <div><dt>Started</dt><dd>{month(data.startDate)}</dd></div>
       {p.fact && <div><dt>{p.fact[2] ?? "So far"}</dt><dd>{p.fact[0]} {p.fact[1]}</dd></div>}
+      {open && data.githubUrl && <div><dt>See more</dt><dd><a class="link" href={data.githubUrl}>Code on GitHub</a></dd></div>}
     </dl>
   </section>
 
