@@ -14,6 +14,8 @@ export interface Project {
   fact?: [string, string, string?];
   /** Its page on the App Store. */
   appStore?: string;
+  /** A longer page about it, on this site. */
+  showcase?: string;
 }
 
 /** The big ones, in the order they appear. Everything else goes in the list. */
@@ -39,6 +41,7 @@ export const projects: Record<string, Project> = {
     ],
     fact: ["139", "API endpoints and a 33-table relational database", "Backend"],
     appStore: "https://apps.apple.com/us/app/parkquest-national-park-log/id6778208311",
+    showcase: "/showcase/parkquest",
   },
   contrails: {
     name: "Contrails",

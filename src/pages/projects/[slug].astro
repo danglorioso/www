@@ -6,6 +6,7 @@ import Site from "../../layouts/Site.astro";
 import Picture from "../../components/projects/Picture.astro";
 import Live from "../../components/projects/Live.astro";
 import Schematic from "../../components/projects/Schematic.astro";
+import Tour from "../../components/projects/Tour.astro";
 import { featured, projects } from "../../data/projects";
 
 export const prerender = true;
@@ -66,6 +67,7 @@ const alerts = [["idle", "Between alerts: four matchups with scores and win chan
     </dl>
   </section>
 
+  {p.showcase && <Tour href={p.showcase} />}
 
   {project.body?.trim() && <article class="prose prose-lg prose-invert post"><Content /></article>}
 
