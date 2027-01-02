@@ -57,7 +57,7 @@ const alerts = [["idle", "Between alerts: four matchups with scores and win chan
     <dl class="facts">
       <div><dt>Made with</dt><dd>{data.technologies.join(", ")}</dd></div>
       <div><dt>Started</dt><dd>{month(data.startDate)}</dd></div>
-      {p.fact && <div><dt>So far</dt><dd>{p.fact[0]} {p.fact[1]}</dd></div>}
+      {p.fact && <div><dt>{p.fact[2] ?? "So far"}</dt><dd>{p.fact[0]} {p.fact[1]}</dd></div>}
     </dl>
   </section>
 

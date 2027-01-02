@@ -11,7 +11,7 @@ export interface Project {
   /** The live site is only for the client, so don't link to it. */
   signIn?: boolean;
   /** A number worth showing on the project's page. */
-  fact?: [string, string];
+  fact?: [string, string, string?];
 }
 
 /** The big ones, in the order they appear. Everything else goes in the list. */
@@ -29,13 +29,13 @@ export const projects: Record<string, Project> = {
   parkquest: {
     name: "ParkQuest",
     line: "A passport for all 65 national parks.",
-    about: "Log a trip, get the park’s stamp, and see how many of the 65 you have left. It’s an iPhone and iPad app, a website, and the server behind both.",
+    about: "Keep track of the parks you’ve been to, learn about new ones from people who have visited, and plan your next trip. Available on iPhone, iPad, and the web.",
     points: [
       { title: "On the App Store", text: "Written in React Native, with Swift modules where JavaScript wasn’t enough." },
       { title: "One server for everything", text: "The phone and the website talk to the same API and share the same types and rules." },
       { title: "65 stamps", text: "Each park has its own, and it lands on your passport page when you log a visit." },
     ],
-    fact: ["1,385", "commits in the first year"],
+    fact: ["139", "API endpoints and a 33-table relational database", "Backend"],
   },
   contrails: {
     name: "Contrails",
