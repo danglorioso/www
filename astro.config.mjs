@@ -12,6 +12,7 @@ try {
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://danglorioso.com',
   output: 'server',
   vite: { define: { 'import.meta.env.UPDATED': JSON.stringify(updated) } },
   // It covers the look switcher at the bottom of /looks.

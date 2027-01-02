@@ -21,6 +21,8 @@ const { title, description, whole } = Astro.props;
 // When the site's code last changed, not today's date. It's set in astro.config.mjs.
 const updated = new Date(import.meta.env.UPDATED).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
 const here = Astro.url.pathname;
+const path = here.replace(/(\.html|\/)$/, "") || "/";
+const address = new URL(path, Astro.site).href;
 const nav = [["/", "DG"], ["/about", "About"], ["/projects", "Projects"], ["/blog", "Blog"], ["/contact", "Contact"]];
 const current = (href: string) => (href === "/" ? here === "/" : here.startsWith(href));
 ---
@@ -34,6 +36,7 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <link rel="canonical" href={address} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
