@@ -28,12 +28,12 @@ export const kinds: Record<string, string[]> = {
 export const projects: Record<string, Project> = {
   parkquest: {
     name: "ParkQuest",
-    line: "A passport for all 64 national parks.",
-    about: "Log a trip, get the park’s stamp, and see how many of the 64 you have left. It’s an iPhone and iPad app, a website, and the server behind both.",
+    line: "A passport for all 65 national parks.",
+    about: "Log a trip, get the park’s stamp, and see how many of the 65 you have left. It’s an iPhone and iPad app, a website, and the server behind both.",
     points: [
       { title: "On the App Store", text: "Written in React Native, with Swift modules where JavaScript wasn’t enough." },
       { title: "One server for everything", text: "The phone and the website talk to the same API and share the same types and rules." },
-      { title: "64 stamps", text: "Each park has its own, and it lands on your passport page when you log a visit." },
+      { title: "65 stamps", text: "Each park has its own, and it lands on your passport page when you log a visit." },
     ],
     fact: ["1,385", "commits in the first year"],
   },
