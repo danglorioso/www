@@ -66,7 +66,11 @@
   .on-parkquest:hover .phone:nth-of-type(6) { translate: -50% -12px; }
   .on-parkquest:hover .phone:nth-of-type(7) { translate: 38% 10px; rotate: 8deg; }
 }
-.on-parkquest .btn { position: absolute; z-index: 2; bottom: 18px; left: 50%; translate: -50% 0; }
+.replay { position: absolute; z-index: 2; right: 14px; bottom: 10px; display: flex; align-items: center; gap: 7px; padding: 8px; color: #fff; font-size: 0.9375rem; line-height: 1; opacity: 0; cursor: default; transition: opacity 0.4s; }
+/* It waits a moment, then comes in slowly. Leaving is quicker. */
+.replay.ready { opacity: 1; cursor: pointer; transition: opacity 1.2s 0.6s; }
+.replay span { padding-bottom: 3px; }
+.replay svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .slide { position: absolute; bottom: 14px; left: 50%; display: flex; align-items: center; gap: 12px; width: min(300px, 100% - 48px); height: 32px; color: var(--soft); font-size: 0.875rem; translate: -50% 0; }
 .slide input { flex: 1; min-width: 0; height: 32px; accent-color: #fff; cursor: grab; }
@@ -117,6 +121,8 @@
   .stamp:nth-of-type(4) { display: none; }
   .on-parkquest .phone { width: 132px; border-width: 3px; border-radius: 21px; top: 142px; }
   .on-parkquest .phone:nth-of-type(6) { top: 120px; }
+  /* The phones fill the bottom here, so it goes under the last stamp. */
+  .replay { top: 108px; right: 8px; bottom: auto; }
 }
 
 /* Projects: the departure board and the project beside it */

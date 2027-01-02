@@ -53,12 +53,18 @@ export function identify(name: string) {
 const parts: Record<string, (card: HTMLElement) => () => void> = {
   parkquest(card) {
     const stamps = [...card.querySelectorAll<HTMLElement>(".stamp")];
-    const land = () =>
-      stamps.forEach((s, i) => {
+    const again = card.querySelector<HTMLButtonElement>("[data-again]")!;
+    // Replay fades in once the last stamp is down, and out while they land.
+    const land = () => {
+      again.classList.remove("ready");
+      const landing = stamps.map((s, i) => {
         s.getAnimations().forEach((a) => a.cancel());
-        s.animate([{ opacity: 0, scale: 2.1, rotate: "18deg" }, { opacity: 1, scale: 0.94, rotate: "0deg", offset: 0.7 }, { opacity: 1, scale: 1, rotate: "0deg" }], { duration: 380, delay: 120 + i * 260, easing: "cubic-bezier(0.5, 0, 0.8, 0.6)", fill: "backwards" });
+        return s.animate([{ opacity: 0, scale: 2.1, rotate: "18deg" }, { opacity: 1, scale: 0.94, rotate: "0deg", offset: 0.7 }, { opacity: 1, scale: 1, rotate: "0deg" }], { duration: 380, delay: 120 + i * 260, easing: "cubic-bezier(0.5, 0, 0.8, 0.6)", fill: "backwards" }).finished;
       });
-    card.querySelector("[data-again]")!.addEventListener("click", land);
+      Promise.all(landing).then(() => again.classList.add("ready"), () => {});
+    };
+    again.addEventListener("click", () => again.classList.contains("ready") && land());
+
     return land;
   },
 

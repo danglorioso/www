@@ -214,7 +214,7 @@ button[disabled] { opacity: 0.6; }
 .foot a:hover { color: var(--ink); }
 
 /* Point at a link and a line runs in under it from the left. Point away and it runs out to the right. */
-.menu > a, .foot a:not(.marked a), .marked span, .activity footer a, .words h3, .rows b, .link, .post a {
+.menu > a, .foot a:not(.marked a), .marked span, .activity footer a, .words h3, .rows b, .replay span, .link, .post a {
   --run: linear-gradient(currentColor, currentColor);
   background: var(--run) 100% 100% / 0 1.5px no-repeat content-box;
   transition: color 0.2s, background-size 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -227,7 +227,7 @@ button[disabled] { opacity: 0.6; }
 /* Links inside a sentence always keep a faint line, so they can be told from the words around them. */
 .link, .post a { background-image: var(--run), linear-gradient(var(--line-lit), var(--line-lit)); background-size: 0 1.5px, 100% 1px; text-decoration: none; }
 @media (hover: hover) {
-  .menu > a:hover, .foot a:not(.marked a):hover, .marked a:hover span, .activity footer a:hover, .words:hover h3, .project:hover h3, .live:has(.over:hover) h3, .rows a:hover b { background-position-x: 0; background-size: 100% 1.5px; }
+  .menu > a:hover, .foot a:not(.marked a):hover, .marked a:hover span, .activity footer a:hover, .words:hover h3, .project:hover h3, .live:has(.over:hover) h3, .rows a:hover b, .replay.ready:hover span { background-position-x: 0; background-size: 100% 1.5px; }
   .link:hover, .post a:hover { background-position-x: 0; background-size: 100% 1.5px, 100% 1px; }
 }
 

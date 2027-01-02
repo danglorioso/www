@@ -29,7 +29,7 @@ const widths = Array.from({ length: 40 }, (_, i) => 38 + ((i * 37) % 53));
         {["explore", "passport", "feed"].map((s) => <img class="phone" src={`/projects/shots/parkquest-${s}.webp`} alt="" width="560" height="1217" />)}
         {/* The words below are the same link, so screen readers and the Tab key skip this one. */}
         {!bare && <a class="over" href={`/projects/${id}`} tabindex="-1" aria-hidden="true"></a>}
-        <button class="btn" type="button" data-again>Stamp again</button>
+        <button class="replay" type="button" data-again><span>Replay</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.3 8.7A5.3 5.3 0 1 1 8 3.4h1.6M7.3.9l2.5 2.5-2.5 2.5" /></svg></button>
       </>
     )}
     {id === "contrails" && (
