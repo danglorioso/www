@@ -79,3 +79,14 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
     <Blueprint />
   </body>
 </html>
+<script>
+  // Links that leave the site open in a new tab, wherever they are: the menu, a page, or a post.
+  // These pages are on this site, but only send you somewhere else.
+  const away = ["/github", "/linkedin", "/under-30", "/header-hero", "/status"];
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+    const mine = a.host === location.host || /^(www\.)?danglorioso\.com$/.test(a.host);
+    if (!/^https?:$/.test(a.protocol) || (mine && !away.includes(a.pathname.replace(/\/$/, "")))) continue;
+    a.target = "_blank";
+    a.rel = "noopener";
+  }
+</script>
