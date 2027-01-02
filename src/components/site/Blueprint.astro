@@ -98,10 +98,10 @@
   addEventListener("resize", resized);
   resized();
 
-  // The tape measures any empty stretch of paper.
+  // The tape measures any empty stretch of paper. Words, and the gaps inside an article, are left alone so they can be selected.
   const intro = document.querySelector<HTMLElement>("[data-clear]");
   function paper(t: EventTarget | null, x: number, y: number) {
-    if (!(t instanceof Element) || t.closest("a, button, input, .box, .menu, .foot, .hello, h1, h2, h3, p, img")) return false;
+    if (!(t instanceof Element) || t.closest("a, button, input, textarea, select, label, article, .box, .menu, .foot, .hello, h1, h2, h3, p, li, dl, img")) return false;
     // The words at the top of Home let the pointer through to the planes, so check their place.
     const words = intro?.getBoundingClientRect();
     return !words || x < words.left || x > words.right || y < words.top || y > words.bottom;
@@ -148,6 +148,8 @@
     tape.classList.remove("out");
     if (!paper(e.target, e.clientX, e.clientY)) return;
     e.preventDefault();
+    // That also stops the browser from clearing what was selected, so do it here.
+    getSelection()?.removeAllRanges();
     (document.activeElement as HTMLElement | null)?.blur();
     from = { x: e.clientX, y: e.clientY + scrollY };
     aim();

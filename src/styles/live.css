@@ -1,7 +1,7 @@
 /* Home: the planes at the top, and the project cards you can use. */
 .takeoff { position: relative; display: grid; align-content: center; min-height: min(100svh, 860px); margin-top: -150px; padding: 110px 0 60px; }
 .takeoff .hello { position: relative; pointer-events: none; }
-.takeoff .hello a { pointer-events: auto; }
+.takeoff .hello :is(a, h1, p:not(.go)) { pointer-events: auto; }
 .sky { position: absolute; inset: 0 calc(50% - 50vw); overflow: hidden; }
 .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .plane { position: absolute; top: 0; left: 0; width: 0; height: 0; color: var(--ink); }
