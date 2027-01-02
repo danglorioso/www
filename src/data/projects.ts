@@ -87,7 +87,7 @@ export const projects: Record<string, Project> = {
     line: "Your league’s scores, over the game.",
     about: "An Apple TV app that floats a small scoreboard over whatever you’re watching. When a starter in your league scores or a lead changes hands, it lights up and tells you who.",
     points: [
-      { title: "No server", text: "The Apple TV checks ESPN itself every 30 seconds, then compares each player with the last check." },
+      { title: "No server", text: "The Apple TV checks ESPN itself every 10 seconds, then compares each player with the last check." },
       { title: "A video, really", text: "tvOS lets only video float over other apps. So the app draws its scoreboard as the frames of one." },
       { title: "Calm on a busy Sunday", text: "Points that land together share one card per team, so alerts don’t pile up." },
     ],
@@ -118,7 +118,7 @@ export const projects: Record<string, Project> = {
   lyrics: {
     name: "Hooked On",
     line: "Type a word. Find every lyric it lives in.",
-    about: "Pick an artist and a word, and it searches their songs for every line that uses it.",
+    about: "Pick an artist and a word, and it searches their songs for every line that uses it. Search isn’t working on the live site right now.",
     points: [],
     shot: "lyrics",
     shotAlt: "Hooked On, asking for an artist and a keyword",
@@ -134,14 +134,14 @@ export const projects: Record<string, Project> = {
   "header-hero": {
     name: "Header Hero",
     line: "Fills in the comment at the top of every file.",
-    about: "A VS Code extension that adds a header to one file or a whole folder, with the name and date filled in. It skips files that already have one.",
+    about: "A VS Code extension that adds a header to one file or a whole folder, with the filename and date filled in.",
     points: [],
     fact: ["145", "installs from the VS Code Marketplace, as of December 2026"],
   },
   "comedy-on-the-loose": {
     name: "Comedy on the Loose",
     line: "The home of a sketch comedy show.",
-    about: "Episodes, airing times, and everything else about the TV show Comedy on the Loose, in one place.",
+    about: "Episodes, sketches, and airing times for the TV show I co-created, in one place.",
     points: [],
   },
   "scott-glorioso": {
@@ -167,13 +167,13 @@ export const projects: Record<string, Project> = {
   "theatre-at-first": {
     name: "Theatre@First",
     line: "Where a community theatre keeps its costumes.",
-    about: "Tracks costumes, props, and furniture, with a photo and a location for each. Built on a JumboCode team of 10 developers.",
+    about: "Tracks costumes, props, and furniture, with a photo and tags for each. Built on a JumboCode team.",
     points: [],
   },
   status: {
     name: "Status",
     line: "Tells me when something breaks.",
-    about: "One page that checks whether each of my projects is up.",
+    about: "It checks each of my projects every 5 minutes, and alerts me when one goes down.",
     points: [],
     shot: "status",
     shotAlt: "A list of projects with a colored dot for each one’s status",
