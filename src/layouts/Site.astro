@@ -21,8 +21,12 @@ const { title, description, whole } = Astro.props;
 // When the site's code last changed, not today's date. It's set in astro.config.mjs.
 const updated = new Date(import.meta.env.UPDATED).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
 const here = Astro.url.pathname;
+// The page's one true address, and its picture for when the link is shared (see scripts/og.mjs).
 const path = here.replace(/(\.html|\/)$/, "") || "/";
 const address = new URL(path, Astro.site).href;
+const pictures = Object.keys(import.meta.glob("/public/og/**/*.jpg"));
+const own = `/og${path === "/" ? "/home" : path}.jpg`;
+const picture = new URL(pictures.includes(`/public${own}`) ? own : "/og/home.jpg", Astro.site).href;
 const nav = [["/", "DG"], ["/about", "About"], ["/projects", "Projects"], ["/blog", "Blog"], ["/contact", "Contact"]];
 const current = (href: string) => (href === "/" ? here === "/" : here.startsWith(href));
 ---
@@ -36,6 +40,14 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:type" content={path.startsWith("/blog/") ? "article" : "website"} />
+    <meta property="og:site_name" content="Dan Glorioso" />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={picture} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={address} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
@@ -82,6 +94,7 @@ const current = (href: string) => (href === "/" ? here === "/" : here.startsWith
     <Blueprint />
   </body>
 </html>
+
 <script>
   // Links that leave the site open in a new tab, wherever they are: the menu, a page, or a post.
   // These pages are on this site, but only send you somewhere else.
